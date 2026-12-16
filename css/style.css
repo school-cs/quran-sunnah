@@ -1517,3 +1517,8 @@ html.lang-en .about-ar{ display:none; }
   #prayer .touch-count, #morning .touch-count, #evening .touch-count, #sleep .touch-count, #tasbeeh .touch-count{ font-size:40px; }
   #tasbeeh .zikrText, #tasbeehUI .zikrText{ height:44px !important; min-height:44px !important; max-height:44px !important; }
 }
+
+/* ✅ صفحة الأحاديث النبوية الجامعة */
+#hadith > button{ grid-column:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:14px 12px; }
+#hadith > button .tile-src{ line-height:1.6; }
+#hadith .back-btn{ min-height:40px; width:auto; background:var(--card); box-shadow:none; }

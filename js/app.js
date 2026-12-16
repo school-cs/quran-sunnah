@@ -1040,7 +1040,7 @@ const NAV_TABS = {
   home:"home", dua:"home", jawamiDua:"home", sunnahDua:"home", quran:"home", favorites:"home", search:"home", settings:"home",
   azkarHub:"azkar", morning:"azkar", evening:"azkar", prayer:"azkar", sleep:"azkar",
   tasbeeh:"tasbeeh", prayersTime:"prayersTime",
-  library:"library", names:"library", asma2:"library", fadail:"library", adab:"library", tarhib:"library"
+  library:"library", names:"library", asma2:"library", hadith:"library", fadail:"library", adab:"library", tarhib:"library"
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
@@ -1397,7 +1397,7 @@ function buildSearchIndex(){
     const s = card.querySelector(".hadith-source");
     const pg = card.closest(".view");
     const h = pg ? pg.querySelector("h2") : null;
-    const type = h ? h.textContent.replace(/^\S+\s/, "") : "حديث";
+    const type = h ? h.textContent.replace(/^[^\p{L}]+/u, "").trim() : "حديث";
     if (t) add(t.textContent.replace(/\s+/g, " ").trim(), s ? s.textContent.trim() : "", type);
   });
   asmaAllah.forEach(a => add(`${a.name}\n${a.description}`, "شرح السعدي", "أسماء الله الحسنى"));
@@ -1851,8 +1851,8 @@ function getNextPrayer(prayers) {
 /* =========================================================
    🌟 بناء صفحات فضائل الأعمال والأذكار من البيانات
    ========================================================= */
-const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "duaa", "dhikr"];
-const ADAB_ORDER = ["mahasin", "yawmi"];
+const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "hajj", "duaa", "dhikr"];
+const ADAB_ORDER = ["mahasin", "muamalat", "yawmi"];
 const TARHIB_ORDER = ["salahWarn", "masawi", "zeena"];
 /* صفحات الأحاديث: فضائل الأعمال، والأخلاق والآداب (نفس طريقة العرض والبحث) */
 const HPAGES = {
@@ -2511,8 +2511,25 @@ function updateReciteUI(msg){
   }
 }
 
+/* 🔓 فتح الصوت داخل ضغطة المستخدم نفسها (قبل أي انتظار):
+   في التطبيق المثبّت وبعض المتصفحات يُرفض التشغيل إذا بدأ بعد تحميل البيانات */
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlockReciteAudio(){
+  ensureReciteAudio();
+  if (recite.unlocked) return;
+  try {
+    recite.silent = true;
+    recite.audio.muted = true;
+    recite.audio.src = SILENT_WAV;
+    const p = recite.audio.play();
+    const done = () => { recite.audio.muted = false; recite.silent = false; recite.unlocked = true; };
+    if (p && p.then) p.then(done, done); else done();
+  } catch (e) { recite.audio.muted = false; recite.silent = false; }
+}
+
 async function toggleRecite(){
   if (recite.active) { stopRecite(); return; }
+  unlockReciteAudio();
 
   try { await loadAyatData(); } catch (e) {
     if (typeof showToast === "function") showToast("تعذّر تحميل بيانات الآيات. تأكد من الاتصال.");
@@ -2553,7 +2570,9 @@ function altAyahUrl(url, step){
 function ensureReciteAudio(){
   if (recite.audio) return;
   recite.audio = new Audio();
-  const isSilent = () => false;
+  recite.audio.preload = "auto";
+  recite.audio.setAttribute("playsinline", "");
+  const isSilent = () => !!recite.silent;
   recite.audio.addEventListener("ended", () => { if (!isSilent()) onAyahEnded(); });
   recite.audio.addEventListener("error", () => {
     if (isSilent()) return;
@@ -2565,7 +2584,7 @@ function ensureReciteAudio(){
       reciteFallback();
     }, 150);
   });
-  recite.audio.addEventListener("playing", () => { if (!isSilent()) { recite.playing = true; updateReciteUI(); } });
+  recite.audio.addEventListener("playing", () => { if (!isSilent()) { clearTimeout(recite.stallT); recite.playing = true; updateReciteUI(); } });
   recite.audio.addEventListener("pause", () => { if (!isSilent()) { recite.playing = false; updateReciteUI(); } });
 }
 function reciteFallback(){
@@ -2575,7 +2594,7 @@ function reciteFallback(){
       recite.srcStep = step;
       recite.curTry = alt;
       recite.audio.src = alt;
-      const p = recite.audio.play(); if (p && p.catch) p.catch(() => {});
+      playCurrent();
       return;
     }
     recite.playing = false;
@@ -2583,13 +2602,25 @@ function reciteFallback(){
 }
 function startAudio(url){
   ensureReciteAudio();
+  recite.silent = false; recite.audio.muted = false;
   recite.baseUrl = url; recite.srcStep = 0; recite.curTry = url;
   recite.audio.src = url;
   recite.playing = true;
   updateReciteUI();
+  playCurrent();
+}
+/* تشغيل المصدر الحالي، وإن لم يبدأ خلال 8 ثوانٍ (مصدر بطيء أو محجوب) يُجرّب المصدر الاحتياطي */
+function playCurrent(){
+  clearTimeout(recite.stallT);
+  const tryUrl = recite.curTry;
+  recite.stallT = setTimeout(() => {
+    if (!recite.active || recite.curTry !== tryUrl || !recite.audio || recite.audio.currentTime > 0) return;
+    reciteFallback();
+  }, 8000);
   const pr = recite.audio.play();
   if (pr && pr.catch) pr.catch(err => {
-    if (err && err.name === "NotAllowedError") { recite.playing = false; updateReciteUI("اضغط ▶ لبدء التلاوة"); }
+    if (err && err.name === "NotAllowedError") { clearTimeout(recite.stallT); recite.playing = false; updateReciteUI("اضغط ▶ لبدء التلاوة"); }
+    else if (err && err.name === "NotSupportedError" && recite.curTry === tryUrl) reciteFallback();
   });
 }
 
@@ -2626,7 +2657,7 @@ function reciteToggle(){
   if (recite.playing) recite.audio.pause();
   else {
     if (recite.audio.error || !recite.audio.src) playAyah(recite.s, recite.a, false);
-    else recite.audio.play().catch(() => {});
+    else { recite.audio.muted = false; recite.audio.play().catch(() => {}); }
   }
 }
 function toggleReciteRepeat(){
@@ -2636,6 +2667,7 @@ function toggleReciteRepeat(){
 }
 function stopRecite(){
   recite.active = false; recite.playing = false;
+  clearTimeout(recite.stallT);
   if (typeof clearReciteTimer === "function") clearReciteTimer();
   reciteRange.on = false;
   if (recite.audio) { recite.audio.pause(); recite.audio.removeAttribute("src"); recite.audio.load(); }
@@ -2751,6 +2783,7 @@ async function tafsirStep(dir){
   openTafsir(ns, na);
 }
 async function playFromTafsir(){
+  unlockReciteAudio();
   const { s, a } = tafsirState;
   closeSheet();
   if (!recite.active) {
@@ -2856,6 +2889,7 @@ function openRepeatSheet(){
     </div>`);
 }
 async function startReciteRange(s){
+  unlockReciteAudio();
   let from = +document.getElementById("rpFrom").value, to = +document.getElementById("rpTo").value;
   if (to < from) [from, to] = [to, from];
   Object.assign(reciteRange, { on:true, s, from, to, times:+document.getElementById("rpTimes").value, each:+document.getElementById("rpEach").value, loop:1, eachDone:1 });
@@ -3330,6 +3364,7 @@ async function tadOpenMushaf(){
   if (t.unit === "page") openMushaf(p); else openMushafAtAyah(s, a);
 }
 async function tadListen(){
+  unlockReciteAudio();
   const t = getTad(); if (!t) return;
   const [s, a, p] = await tadFirst();
   openMushaf(p);
@@ -3614,6 +3649,7 @@ function hifzRangeOf(kind){
 function hifzOpen(kind){ const r = hifzRangeOf(kind); if (r) openMushafAtAyah(r.s, r.a); }
 function hifzTafsir(){ const r = hifzRangeOf("new"); if (r) openTafsir(r.s, r.a); }
 async function hifzListen(kind){
+  unlockReciteAudio();
   const r = hifzRangeOf(kind); if (!r) return;
   openMushafAtAyah(r.s, r.a);
   setTimeout(async () => {

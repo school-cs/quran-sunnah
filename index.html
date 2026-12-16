@@ -146,7 +146,7 @@
     <div class="about-ar">
     <p>
       تطبيق «القرآن الكريم والسنة النبوية» يجمع المصحف الشريف مع التلاوة والتفسير،
-      والأذكار والأدعية، وأحاديث فضائل الأعمال، وأسماء الله الحسنى، مع سبحة إلكترونية ومواقيت الصلاة.
+      والأذكار والأدعية، والأحاديث النبوية من صحيحي البخاري ومسلم، وأسماء الله الحسنى، مع سبحة إلكترونية ومواقيت الصلاة.
     </p>
 
     <h4 class="about-h">القرآن الكريم</h4>
@@ -164,9 +164,9 @@
       <li>الأدعية من السنة النبوية وجوامع الدعاء، ومصدر كل دعاء مذكور تحته.</li>
     </ul>
 
-    <h4 class="about-h">الأحاديث</h4>
+    <h4 class="about-h">الأحاديث النبوية</h4>
     <ul>
-      <li>أحاديث «فضائل الأعمال والأذكار» و«الأخلاق والآداب» و«التحذير والترهيب» من صحيحي البخاري ومسلم، ورقم كل حديث مذكور تحته.</li>
+      <li>جميع الأحاديث من صحيحي البخاري ومسلم.</li>
     </ul>
 
     <h4 class="about-h">أسماء الله الحسنى</h4>
@@ -204,7 +204,7 @@
     </ul>
     </div>
     <div class="about-en" data-noi18n dir="ltr" lang="en">
-    <p>The “Quran &amp; Sunnah” app brings together the Holy Mushaf with recitation and tafsir, adhkar and supplications, hadiths on the virtues of deeds, and the Beautiful Names of Allah, with an electronic tasbih and prayer times.</p>
+    <p>The “Quran &amp; Sunnah” app brings together the Holy Mushaf with recitation and tafsir, adhkar and supplications, Prophetic hadiths from Sahih al-Bukhari and Sahih Muslim, and the Beautiful Names of Allah, with an electronic tasbih and prayer times.</p>
     <h4 class="about-h">The Holy Quran</h4>
     <ul>
       <li>Pages of the Madinah Mushaf in Uthmani script (604 pages), published by the <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">King Fahd Glorious Quran Printing Complex</a>.</li>
@@ -218,9 +218,9 @@
       <li>Morning, evening, after-prayer and bedtime adhkar from “Hisn al-Muslim” by Sheikh Sa‘id bin Ali bin Wahf al-Qahtani.</li>
       <li>Supplications from the Sunnah and comprehensive supplications, with the source of each one shown below it.</li>
     </ul>
-    <h4 class="about-h">Hadiths</h4>
+    <h4 class="about-h">Prophetic Hadiths</h4>
     <ul>
-      <li>The hadiths in “Virtues of Deeds &amp; Adhkar”, “Manners &amp; Character” and “Warnings” are from Sahih al-Bukhari and Sahih Muslim, with each hadith’s number shown below it.</li>
+      <li>All hadiths are from Sahih al-Bukhari and Sahih Muslim.</li>
     </ul>
     <h4 class="about-h">The Beautiful Names of Allah</h4>
     <ul>
@@ -526,26 +526,34 @@
  <small class="tile-src">محمد مصطفى</small>
   </button>
 
+<button onclick="navigate('hadith')">
+  <span>الأحاديث النبوية</span>
+</button>
+</div>
+
+<!-- 📜 الأحاديث النبوية (صفحة جامعة لأقسام الأحاديث) -->
+<div id="hadith" class="dashboard view hidden">
+  <div style="grid-column:1/-1;">
+    <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
+  </div>
+  <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
+    الأحاديث النبوية من صحيحي البخاري ومسلم
+  </div>
 <button onclick="navigate('fadail')">
   <span>فضائل الأعمال والأذكار</span>
-  <small class="tile-src">من صحيحي البخاري ومسلم</small>
 </button>
-
 <button onclick="navigate('adab')">
   <span>الأخلاق والآداب</span>
-  <small class="tile-src">من صحيحي البخاري ومسلم</small>
 </button>
-
 <button onclick="navigate('tarhib')">
   <span>التحذير والترهيب</span>
-  <small class="tile-src">من صحيحي البخاري ومسلم</small>
 </button>
 </div>
 
 <!-- 🌟 فضائل الأعمال والأذكار (تُبنى صفحاتها من js/data.js) -->
 <div id="fadail" class="view hidden">
-  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
-  <h2>🌟 فضائل الأعمال والأذكار</h2>
+  <button class="back-btn" onclick="navigate('hadith')">⬅ الأحاديث</button>
+  <h2>فضائل الأعمال والأذكار</h2>
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="fadailIndex" aria-label="أقسام الفضائل"></nav>
   <div class="fadail-tools">
@@ -563,8 +571,8 @@
 
 <!-- 🤝 الأخلاق والآداب (قسم مستقل، يُبنى من js/data.js) -->
 <div id="adab" class="view hidden">
-  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
-  <h2>🤝 الأخلاق والآداب</h2>
+  <button class="back-btn" onclick="navigate('hadith')">⬅ الأحاديث</button>
+  <h2>الأخلاق والآداب</h2>
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="adabIndex" aria-label="أقسام الأخلاق والآداب"></nav>
   <div class="fadail-tools">
@@ -582,8 +590,8 @@
 
 <!-- ⚠️ التحذير والترهيب (قسم مستقل، يُبنى من js/data.js) -->
 <div id="tarhib" class="view hidden">
-  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
-  <h2>⚠️ التحذير والترهيب</h2>
+  <button class="back-btn" onclick="navigate('hadith')">⬅ الأحاديث</button>
+  <h2>التحذير والترهيب</h2>
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="tarhibIndex" aria-label="أقسام التحذير والترهيب"></nav>
   <div class="fadail-tools">
