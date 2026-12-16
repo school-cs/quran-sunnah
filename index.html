@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ar-SA" dir="rtl">
+  
+<head>
+
+  <!-- ✅ الترميز والعنوان -->
+  <meta charset="UTF-8">
+  <title>القرآن الكريم والسنة النبوية</title>
+
+  <!-- ✅ SEO -->
+  <link rel="canonical" href="https://school-cs.github.io/quran-sunnah/">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="تطبيق القرآن الكريم والسنة النبوية">
+  <meta name="description" content="تطبيق شامل للقرآن الكريم والسنة النبوية يحتوي على الأذكار والدعاء والسبحة الإلكترونية ومواقيت الصلاة، يعمل بدون إنترنت">
+  <!-- ✅ ألوان التطبيق -->
+  <meta name="theme-color" content="#0f766e">
+
+  <!-- ✅ دعم iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- ✅ Open Graph (المشاركة) -->
+<meta property="og:title" content="القرآن الكريم والسنة النبوية">
+<meta property="og:description" content="المصحف الشريف مع التلاوة والتفسير، والأذكار والأدعية، وأحاديث الفضائل من الصحيحين، ويعمل دون إنترنت">
+<meta property="og:image" content="https://school-cs.github.io/quran-sunnah/icon-512-v2.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://school-cs.github.io/quran-sunnah/">
+  <!-- ✅ كلمات مفتاحية -->
+  <meta name="keywords" content="القرآن الكريم, السنة النبوية, أذكار, دعاء, سبحة, مواقيت الصلاة">
+
+  <!-- ✅ الجوال -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ✅ PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="القرآن والسنة">
+<link rel="apple-touch-icon" href="icon-512-v2.png">
+
+  <!-- ✅ الخط -->
+  <link rel="preload" href="fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+
+  <!-- ✅ Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "القرآن الكريم والسنة النبوية",
+    "applicationCategory": "ReligiousApplication",
+    "operatingSystem": "All"
+  }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n.js"></script>
+  
+</head>
+<body>
+<h1 class="sr-only">
+القرآن الكريم والسنة النبوية – تطبيق إسلامي بدون إنترنت
+</h1>
+<div class="app" role="main">
+  <div class="header-wrap">
+  <header>
+<strong> القرآن الكريم والسنة النبوية</strong>
+  <button class="header-btn" onclick="navigate('settings')" aria-label="الإعدادات">⚙️</button>
+  </header>
+    <!-- ✅ شريط الآيات -->
+<div id="ayahBar" class="ayah-bar" onclick="showAyahBar(1)" title="اضغط للنص التالي">
+    <div class="ayah-label"><span id="ayahLabel"></span><small>اضغط للتالي ‹</small></div>
+    <div id="ayahText" class="ayah-text"></div>
+  </div>
+</div>
+    <!-- ✅ الصفحة الرئيسية (Dashboard) -->
+
+<div id="home" class="dashboard">
+
+  <div id="smartCard" class="smart-card">
+    <div class="smart-kicker" id="smartKicker">الآن</div>
+    <div class="smart-title" id="smartTitle">—</div>
+    <button class="smart-go" id="smartGo">ابدأ</button>
+    <div class="smart-prayer" id="smartPrayer" onclick="navigate('prayersTime')">
+      <span id="smartPrayerName">🕰️ الصلاة القادمة</span>
+      <strong id="smartPrayerTime">—</strong>
+    </div>
+  </div>
+
+  <div id="occasionBar" class="occasion-bar hidden" style="grid-column:1/-1;"></div>
+  <div id="dailyHadith" class="daily-card" style="grid-column:1/-1;"></div>
+  <div id="weekCard" class="week-card" style="grid-column:1/-1;"></div>
+
+  <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
+    اختر القسم
+  </div>
+
+  <button class="home-tile c-teal" onclick="navigate('quran')">
+    <span class="tile-ic">📖</span>
+    <span>القرآن الكريم</span>
+  </button>
+  <button class="home-tile c-purple" onclick="navigate('dua')">
+    <span class="tile-ic">🤲</span>
+    <span>الدعاء</span>
+  </button>
+  <button class="home-tile c-amber" onclick="navigate('morning')">
+    <span class="tile-ic">🌅</span>
+    <span>أذكار الصباح</span>
+  </button>
+  <button class="home-tile c-blue" onclick="navigate('evening')">
+    <span class="tile-ic">🌙</span>
+    <span>أذكار المساء</span>
+  </button>
+  <button class="home-tile c-teal" onclick="navigate('prayer')">
+    <span class="tile-ic">🕌</span>
+    <span>أذكار الصلاة</span>
+  </button>
+  <button class="home-tile c-purple" onclick="navigate('sleep')">
+    <span class="tile-ic">🌌</span>
+    <span>أذكار النوم</span>
+  </button>
+  <button class="home-tile c-blue" onclick="navigate('library')">
+    <span class="tile-ic">📚</span>
+    <span>المكتبة</span>
+  </button>
+  <button class="home-tile c-teal" onclick="navigate('tasbeeh')">
+    <span class="tile-ic">📿</span>
+    <span>السبحة</span>
+  </button>
+  <button class="home-tile c-amber" onclick="navigate('prayersTime')">
+    <span class="tile-ic">🕰️</span>
+    <span>مواقيت الصلاة</span>
+  </button>
+  <button class="home-tile c-amber" onclick="navigate('favorites')">
+    <span class="tile-ic">⭐</span>
+    <span>المفضلة</span>
+  </button>
+  <button class="home-tile c-blue" onclick="navigate('search')">
+    <span class="tile-ic">🔍</span>
+    <span>البحث</span>
+  </button>
+  <button class="home-tile c-gray" onclick="navigate('settings')">
+    <span class="tile-ic">⚙️</span>
+    <span>الإعدادات</span>
+  </button>
+<section class="info-section" style="grid-column:1/-1;">
+  <details>
+    <summary>عن التطبيق</summary>
+    <div class="about-ar">
+    <p>
+      تطبيق «القرآن الكريم والسنة النبوية» يجمع المصحف الشريف مع التلاوة والتفسير،
+      والأذكار والأدعية، وأحاديث فضائل الأعمال، وأسماء الله الحسنى، مع سبحة إلكترونية ومواقيت الصلاة.
+    </p>
+
+    <h4 class="about-h">القرآن الكريم</h4>
+    <ul>
+      <li>صفحات المصحف الشريف بالرسم العثماني من مصحف المدينة النبوية (604 صفحات)، الصادر عن <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a>.</li>
+      <li>التلاوة بصوت الشيخ محمود خليل الحصري (مرتّل)، من موقع <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a>.</li>
+      <li>التفسير من كتاب «تيسير الكريم الرحمن في تفسير كلام المنان»، تأليف الشيخ عبد الرحمن بن ناصر السعدي (ت 1376هـ). والنص الإلكتروني من مكتبة <a href="https://qul.tarteel.ai" target="_blank" rel="noopener">QUL</a> عبر مستودع tafsir_api على GitHub.</li>
+      <li>كل ما يُعرض من آيات في المصحف والتلاوة وختمة التدبّر وخطة الحفظ ونتائج البحث هو من صفحات مصحف المدينة نفسها.</li>
+      <li>يُستخدم نص مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Tanzil Quran Text، بترخيص المشاع الإبداعي، دون أي تعديل) في الخلفية للبحث في القرآن فقط، ومنه نُقل نص أدعية القرآن الكريم المكتوبة في صفحة الدعاء.</li>
+    </ul>
+
+    <h4 class="about-h">الأذكار والأدعية</h4>
+    <ul>
+      <li>أذكار الصباح والمساء والصلاة والنوم من كتاب «حصن المسلم من أذكار الكتاب والسنة»، تأليف الشيخ سعيد بن علي بن وهف القحطاني.</li>
+      <li>الأدعية من السنة النبوية وجوامع الدعاء، ومصدر كل دعاء مذكور تحته.</li>
+    </ul>
+
+    <h4 class="about-h">الأحاديث</h4>
+    <ul>
+      <li>أحاديث «فضائل الأعمال والأذكار» من صحيحي البخاري ومسلم، ورقم كل حديث مذكور تحته.</li>
+    </ul>
+
+    <h4 class="about-h">أسماء الله الحسنى</h4>
+    <ul>
+      <li>من كتاب «تيسير الكريم الرحمن في تفسير كلام المنان» للشيخ عبد الرحمن بن ناصر السعدي.</li>
+      <li>ومن كتاب «أسماء الله الحسنى» لمحمد مصطفى.</li>
+    </ul>
+
+    <h4 class="about-h">مصادر أخرى</h4>
+    <ul>
+      <li>الخطوط: IBM Plex Sans Arabic وAmiri Quran وAmiri (لرمز ﷺ)، مضمّنة في التطبيق برخصة SIL Open Font License.</li>
+      <li>مواقيت الصلاة من خدمة <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan.com</a> حسب موقعك، والتاريخ الهجري بتقويم أم القرى من نظام الجهاز.</li>
+    </ul>
+
+    <h4 class="about-h">الخصوصية</h4>
+    <ul>
+      <li>كل بياناتك (المفضلة، الختمة، خطة الحفظ، الإحصاءات، الإعدادات) محفوظة على جهازك فقط، ولا تُرسل إلى أي جهة، ولا يوجد تسجيل دخول ولا إعلانات ولا تتبّع.</li>
+      <li>الموقع الجغرافي يُستخدم لحساب مواقيت الصلاة فقط، ولا يُحفظ إلا على جهازك.</li>
+    </ul>
+
+    <h4 class="about-h">الاستخدام</h4>
+    <ul>
+      <li>يعمل بدون إنترنت بعد أول فتح، عدا التلاوة ومواقيت الصلاة.</li>
+      <li>في صفحة القرآن: الختمة والورد اليومي، وختمة التدبّر، وخطة الحفظ والمراجعة مع الاستماع والتكرار.</li>
+      <li>لقراءة المصحف والتفسير كاملين بدون إنترنت: من صفحة القرآن اضغط «بلا إنترنت» ثم «حفظ المصحف والتفسير».</li>
+      <li>من الإعدادات يمكنك حفظ نسخة احتياطية من المفضلة والختمة، واسترجاعها عند تغيير الجوال.</li>
+    </ul>
+
+    <h4 class="about-h">التثبيت على الجهاز</h4>
+    <ul>
+      <li><b>أندرويد:</b> افتح الموقع في كروم أو متصفح سامسونج، ثم من القائمة ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li>
+      <li><b>آيفون وآيباد:</b> افتح الموقع في سفاري، ثم اضغط زر المشاركة ⬆️ واختر «إضافة إلى الشاشة الرئيسية». (التثبيت من سفاري فقط)</li>
+      <li><b>الكمبيوتر:</b> افتحه في كروم أو إيدج، ثم اضغط أيقونة التثبيت في شريط العنوان. ويعمل أيضًا في فايرفوكس وسفاري دون تثبيت.</li>
+      <li>يُنصح بالتثبيت، خاصة في الآيفون، ليحتفظ الجهاز بالملفات المحفوظة ولا يحذفها.</li>
+    </ul>
+    </div>
+    <div class="about-en" data-noi18n dir="ltr" lang="en">
+    <p>The “Quran &amp; Sunnah” app brings together the Holy Mushaf with recitation and tafsir, adhkar and supplications, hadiths on the virtues of deeds, and the Beautiful Names of Allah, with an electronic tasbih and prayer times.</p>
+    <h4 class="about-h">The Holy Quran</h4>
+    <ul>
+      <li>Pages of the Madinah Mushaf in Uthmani script (604 pages), published by the <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">King Fahd Glorious Quran Printing Complex</a>.</li>
+      <li>Recitation by Sheikh Mahmoud Khalil Al-Husary (murattal), from <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a>.</li>
+      <li>Tafsir from “Taysir al-Karim al-Rahman” by Sheikh Abdul-Rahman al-Sa‘di (d. 1376 AH); digital text from the <a href="https://qul.tarteel.ai" target="_blank" rel="noopener">QUL</a> library via the tafsir_api repository on GitHub.</li>
+      <li>Every ayah shown in the Mushaf, recitation, contemplation khatma, memorization plan and search results comes from the Madinah Mushaf pages themselves.</li>
+      <li>The <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> Quran text (Creative Commons Attribution 3.0, unmodified) is used in the background for search only, and for the written Quranic supplications on the Dua page.</li>
+    </ul>
+    <h4 class="about-h">Adhkar &amp; Supplications</h4>
+    <ul>
+      <li>Morning, evening, after-prayer and bedtime adhkar from “Hisn al-Muslim” by Sheikh Sa‘id bin Ali bin Wahf al-Qahtani.</li>
+      <li>Supplications from the Sunnah and comprehensive supplications, with the source of each one shown below it.</li>
+    </ul>
+    <h4 class="about-h">Hadiths</h4>
+    <ul>
+      <li>The hadiths in “Virtues of Deeds &amp; Adhkar” are from Sahih al-Bukhari and Sahih Muslim, with each hadith’s number shown below it.</li>
+    </ul>
+    <h4 class="about-h">The Beautiful Names of Allah</h4>
+    <ul>
+      <li>From “Taysir al-Karim al-Rahman” by Sheikh Abdul-Rahman al-Sa‘di.</li>
+      <li>And from the book “Asma’ Allah al-Husna” by Muhammad Mustafa.</li>
+    </ul>
+    <h4 class="about-h">Other sources</h4>
+    <ul>
+      <li>Fonts: IBM Plex Sans Arabic, Amiri Quran and Amiri (for ﷺ), bundled with the app under the SIL Open Font License.</li>
+      <li>Prayer times from <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan.com</a> based on your location; the Hijri date uses the Umm al-Qura calendar from your device.</li>
+    </ul>
+    <h4 class="about-h">Privacy</h4>
+    <ul>
+      <li>All your data (favorites, khatma, memorization plan, statistics, settings) is stored only on your device and is never sent anywhere. No sign-in, no ads, no tracking.</li>
+      <li>Your location is used only to calculate prayer times and is stored only on your device.</li>
+    </ul>
+    <h4 class="about-h">Usage</h4>
+    <ul>
+      <li>Works offline after the first visit, except recitation and prayer times.</li>
+      <li>On the Quran page: khatma and daily portion, contemplation khatma, and a memorization &amp; review plan with listening and repetition.</li>
+      <li>To read the whole Mushaf and tafsir offline: on the Quran page tap “Offline”, then “Save the Mushaf and tafsir”.</li>
+      <li>From Settings you can save a backup of your favorites and khatma, and restore it when you change phones.</li>
+    </ul>
+    <h4 class="about-h">Installing on your device</h4>
+    <ul>
+      <li><b>Android:</b> open the site in Chrome or Samsung Internet, then from the ⋮ menu choose “Add to Home screen” or “Install app”.</li>
+      <li><b>iPhone &amp; iPad:</b> open the site in Safari, tap the Share button ⬆️ and choose “Add to Home Screen” (installation works from Safari only).</li>
+      <li><b>Computer:</b> open it in Chrome or Edge and click the install icon in the address bar. It also works in Firefox and Safari without installing.</li>
+      <li>Installing is recommended, especially on iPhone, so the device keeps the saved files.</li>
+    </ul>
+    </div>
+    <button type="button" class="share-app-btn" onclick="shareApp()">📤 شارك التطبيق</button>
+  </details>
+
+  <details>
+    <summary>📿 ما هي السبحة الإلكترونية؟ وكيف تُستخدم كتطبيق</summary>
+
+    <h3>📱 ما هي السبحة الإلكترونية؟</h3>
+    <p>
+      السبحة الإلكترونية أداة رقمية حديثة صُمِّمت لمساعدة المسلم على التسبيح
+      وذكر الله بسهولة وانتظام. تعمل كعدّاد تسبيح إلكتروني دقيق،
+      ويمكن استخدامها على الهاتف الجوال أو عبر المتصفح،
+      وتُعد بديلًا عمليًا للسبحة التقليدية.
+    </p>
+
+    <h3>✅ مميزات عدّاد التسبيح الإلكتروني</h3>
+    <ul>
+      <li>✅ يعمل بدون اتصال بالإنترنت</li>
+      <li>📱 مناسب للجوال</li>
+      <li>🔢 عدّاد واضح ودقيق</li>
+      <li>💾 حفظ تلقائي</li>
+      <li>📊 إحصائيات يومية</li>
+    </ul>
+  </details>
+</section>
+
+</div>
+   
+    
+    <div id="quran" class="view hidden">
+  <h2>القرآن الكريم</h2>
+
+  <div class="mushaf-home">
+    <!-- شريط أدوات القرآن: مربعات صغيرة في سطر واحد، والمحتوى يظهر تحتها عند الاختيار -->
+    <div class="q-tiles" role="tablist">
+      <button class="q-tile" id="qtRead" onclick="openMushaf(getMushafLast())"><span class="qt-ic">📖</span><b id="mushafContinueTitle">القراءة</b><small id="qtReadInfo">الفاتحة</small></button>
+      <button class="q-tile" id="qtMark" onclick="openMushafBookmark()"><span class="qt-ic">🔖</span><b>العلامة</b><small id="mushafMarkInfo">لا توجد</small></button>
+      <button class="q-tile" id="qtKhatma" onclick="toggleQuranPanel('khatma')"><span class="qt-ic">📅</span><b>الختمة</b><small id="qtKhatmaInfo">ابدأ</small></button>
+      <button class="q-tile" id="qtTad" onclick="toggleQuranPanel('tad')"><span class="qt-ic">🌱</span><b>التدبّر</b><small id="qtTadInfo">ابدأ</small></button>
+      <button class="q-tile" id="qtHifz" onclick="toggleQuranPanel('hifz')"><span class="qt-ic">📗</span><b>الحفظ</b><small id="qtHifzInfo">ابدأ</small></button>
+      <button class="q-tile" id="qtOffline" onclick="toggleQuranPanel('offline')"><span class="qt-ic">⬇️</span><b>بلا إنترنت</b><small id="qtOfflineInfo">حفظ</small></button>
+    </div>
+    <span id="mushafContinueInfo" hidden></span>
+
+    <div class="q-panel" id="qpKhatma" hidden><div class="khatma-card" id="khatmaCard"></div></div>
+    <div class="q-panel" id="qpTad" hidden><div class="khatma-card tadabbur-card" id="tadabburCard"></div></div>
+    <div class="q-panel" id="qpHifz" hidden><div class="khatma-card hifz-card" id="hifzCard"></div></div>
+    <div class="q-panel" id="qpOffline" hidden>
+      <div class="mushaf-offline">
+        <p id="mushafOfflineInfo">الصفحات التي تقرؤها تُحفظ تلقائيًا لتفتح بدون إنترنت.</p>
+        <button id="mushafDlBtn" onclick="downloadMushaf()">⬇️ حفظ المصحف والتفسير للقراءة بدون إنترنت (حوالي 126 ميجابايت)</button>
+        <div class="mushaf-progress hidden" id="mushafProgress"><span id="mushafProgressBar"></span></div>
+      </div>
+    </div>
+
+    <form class="mushaf-go" onsubmit="event.preventDefault(); goMushafPageInput();">
+      <input type="number" id="mushafGoPage" min="1" max="604" inputmode="numeric" placeholder="انتقال إلى صفحة رقم…" aria-label="رقم الصفحة">
+      <button type="submit">انتقال</button>
+    </form>
+
+    <div class="mushaf-tabs" role="tablist">
+      <button id="mushafTabSurah" class="active" onclick="setMushafTab('surah')">السور</button>
+      <button id="mushafTabJuz" onclick="setMushafTab('juz')">الأجزاء</button>
+      <button id="mushafTabSearch" onclick="setMushafTab('search')">البحث في القرآن</button>
+    </div>
+    <input type="search" id="mushafFilter" class="mushaf-filter" placeholder="🔍 ابحث عن سورة" oninput="renderMushafList()">
+    <input type="search" id="quranSearch" class="mushaf-filter" placeholder="🔍 اكتب كلمة من القرآن، مثل: الصبر" oninput="scheduleQuranSearch()" style="display:none">
+    <p class="qs-info" id="quranSearchInfo" style="display:none"></p>
+    <div id="mushafList" class="mushaf-list"></div>
+
+  </div>
+</div>
+<div id="dua" class="view hidden">
+  <h2>🤲 الدعاء</h2>
+
+  <button onclick="navigate('sunnahDua')">◈ الأدعية من القرآن الكريم والسنة النبوية</button>
+  <button onclick="navigate('jawamiDua')">◈ جوامع الدعاء</button>
+</div>
+
+<div id="sunnahDua" class="view hidden">
+  <button class="back-btn" onclick="navigate('dua')">⬅ الدعاء</button>
+  <h2>🤲 الأدعية من القرآن الكريم والسنة النبوية</h2>
+  <p class="dua-intro">أدعية القرآن الكريم مع اسم السورة ورقم الآية، وأدعية السنة النبوية مع مصدرها ورقم الحديث. اضغط على الدعاء لنسخه أو مشاركته.</p>
+  <div class="dua-content" id="sunnahDuaContent"></div>
+</div>
+
+ <div id="jawamiDua" class="view hidden">
+<button class="back-btn" onclick="navigate('dua')">⬅ الدعاء</button>
+
+  <h2 class="dua-title">🤲 جوامع الدعاء</h2>
+  <p class="dua-intro">
+    أدعية جامعة تشمل الثناء على الله، والتوحيد، والاستعاذة، وسؤال خيري الدنيا والآخرة.
+  </p>
+
+  <div class="dua-content" id="jawamiDuaContent"></div>
+
+</div>
+  
+<div id="prayer" class="view hidden">
+  <h2>🕌 أذكار الصلاة</h2>
+
+  <div class="azkar-progress">
+    <div class="azkar-progress-label"><span id="prayerProgressLabel"></span><span id="prayerProgressPct"></span></div>
+    <div class="bar"><span id="prayerProgressBar"></span></div>
+    <div class="azkar-tools">
+      <button class="mini-btn" onclick="undoAzkar('prayer')">↶ تراجع</button>
+      <button class="mini-btn" onclick="restartAzkar('prayer')">↺ من البداية</button>
+    </div>
+  </div>
+
+  <div class="zikrText" id="prayerZikrBox"></div>
+
+  <div class="touch" id="prayerTouch"
+       role="button"
+       tabindex="0"
+       aria-label="اضغط لتكرار الذكر بعد الصلاة"
+       onclick="handleMainTap()"
+       onkeydown="if(event.key === 'Enter' || event.key === ' ') handleMainTap();">
+
+    <div class="touch-count" id="prayerTouchCount" aria-live="polite">
+      0 / 0
+    </div>
+
+    <div class="touch-label">
+      للاستمرار
+    </div>
+  </div>
+
+  <div id="prayerFinishMsg" class="complete hidden">
+    الحمد لله الذي بنعمته تتم الصالحات
+  </div>
+</div>
+<div id="morning" class="view hidden">
+
+  <h2>🌅 أذكار الصباح</h2>
+
+  <div class="azkar-progress">
+    <div class="azkar-progress-label"><span id="morningProgressLabel"></span><span id="morningProgressPct"></span></div>
+    <div class="bar"><span id="morningProgressBar"></span></div>
+    <div class="azkar-tools">
+      <button class="mini-btn" onclick="undoAzkar('morning')">↶ تراجع</button>
+      <button class="mini-btn" onclick="restartAzkar('morning')">↺ من البداية</button>
+    </div>
+  </div>
+
+  <div class="zikrText" id="morningZikrBox"></div>
+
+<div class="center" id="morningCounter">
+  <div class="touch-wrapper">
+    <div class="touch"
+         role="button"
+         tabindex="0"
+         aria-label="اضغط لتكرار الذكر"
+         onclick="handleMainTap()"
+         onkeydown="if(event.key === 'Enter' || event.key === ' ') handleMainTap();">
+
+      <div class="touch-count" id="morningTouchCount" aria-live="polite">
+        0 / 0
+      </div>
+
+      <div class="touch-label">
+        للتكرار
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <div id="morningFinishMsg" class="complete hidden">
+    الحمد لله الذي بنعمته تتم الصالحات
+  </div>
+
+</div>
+<div id="evening" class="view hidden">
+  <h2>🌙 أذكار المساء</h2>
+
+  <div class="azkar-progress">
+    <div class="azkar-progress-label"><span id="eveningProgressLabel"></span><span id="eveningProgressPct"></span></div>
+    <div class="bar"><span id="eveningProgressBar"></span></div>
+    <div class="azkar-tools">
+      <button class="mini-btn" onclick="undoAzkar('evening')">↶ تراجع</button>
+      <button class="mini-btn" onclick="restartAzkar('evening')">↺ من البداية</button>
+    </div>
+  </div>
+
+  <div class="zikrText" id="eveningZikrBox"></div>
+
+ <div class="center" id="eveningCounter">
+  <div class="touch-wrapper">
+    <div class="touch"
+         role="button"
+         tabindex="0"
+         aria-label="اضغط لتكرار الذكر"
+         onclick="handleMainTap()"
+         onkeydown="if(event.key === 'Enter' || event.key === ' ') handleMainTap();">
+
+      <div class="touch-count" id="eveningTouchCount" aria-live="polite">
+        0 / 0
+      </div>
+
+      <div class="touch-label">
+        للتكرار
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <div id="eveningFinishMsg" class="complete hidden">
+    الحمد لله الذي بنعمته تتم الصالحات
+  </div>
+</div>
+
+<div id="sleep" class="view hidden">
+  <h2> أذكار النوم</h2>
+
+  <div class="azkar-progress">
+    <div class="azkar-progress-label"><span id="sleepProgressLabel"></span><span id="sleepProgressPct"></span></div>
+    <div class="bar"><span id="sleepProgressBar"></span></div>
+    <div class="azkar-tools">
+      <button class="mini-btn" onclick="undoAzkar('sleep')">↶ تراجع</button>
+      <button class="mini-btn" onclick="restartAzkar('sleep')">↺ من البداية</button>
+    </div>
+  </div>
+
+  <div class="zikrText" id="sleepZikrBox"></div>
+<div class="center" id="sleepCounter">
+  <div class="touch-wrapper">
+    <div class="touch"
+         role="button"
+         tabindex="0"
+         aria-label="اضغط لتكرار الذكر"
+         onclick="handleMainTap()"
+         onkeydown="if(event.key === 'Enter' || event.key === ' ') handleMainTap();">
+
+      <div class="touch-count" id="sleepTouchCount" aria-live="polite">
+        0 / 0
+      </div>
+
+      <div class="touch-label">
+        للتكرار
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <div id="sleepFinishMsg" class="complete hidden">
+    الحمد لله الذي بنعمته تتم الصالحات
+  </div>
+</div>
+<!-- ⭐ المفضلة -->
+<div id="favorites" class="view hidden">
+  <h2>⭐ المفضلة</h2>
+  <div id="favoritesContent"></div>
+</div>
+
+<!-- 🔍 البحث -->
+<div id="search" class="view hidden">
+  <h2>🔍 البحث</h2>
+  <input id="searchInput" class="search-input" type="search"
+         placeholder="ابحث في الأدعية والأحاديث والأذكار والأسماء…"
+         oninput="runSearch(this.value)">
+  <div id="searchResults"></div>
+</div>
+
+<!-- 📿 مركز الأذكار -->
+<div id="azkarHub" class="dashboard view hidden">
+  <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
+    الأذكار
+  </div>
+  <button onclick="navigate('morning')"><span>🌅 أذكار الصباح</span></button>
+  <button onclick="navigate('evening')"><span>🌙 أذكار المساء</span></button>
+  <button onclick="navigate('prayer')"><span>🕌 أذكار الصلاة</span></button>
+  <button onclick="navigate('sleep')"><span>🌌 أذكار النوم</span></button>
+</div>
+
+<!-- 📚 المكتبة -->
+<div id="library" class="dashboard view hidden">
+  <div style="grid-column:1/-1;text-align:center;
+              font-weight:bold;font-size:16px;opacity:.75;">
+    اختر من المكتبة
+  </div>
+
+<button onclick="navigate('names')">
+    <span>أسماء الله الحسنى</span>
+    <small class="tile-src">شرح السعدي</small>
+  </button>
+
+<button onclick="navigate('asma2')">
+ <span>أسماء الله الحسنى</span>
+ <small class="tile-src">محمد مصطفى</small>
+  </button>
+
+<button onclick="navigate('fadail')">
+  <span>فضائل الأعمال والأذكار</span>
+  <small class="tile-src">من صحيحي البخاري ومسلم</small>
+</button>
+</div>
+
+<!-- 🌟 فضائل الأعمال والأذكار (تُبنى صفحاتها من js/data.js) -->
+<div id="fadail" class="view hidden">
+  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
+  <h2>🌟 فضائل الأعمال والأذكار</h2>
+  <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
+  <nav class="fadail-index" id="fadailIndex" aria-label="أقسام الفضائل"></nav>
+  <div class="fadail-tools">
+    <input id="fadailSearch" type="search" placeholder="🔍 ابحث في الأحاديث…" oninput="filterFadail()" autocomplete="off">
+    <div class="fadail-filter" id="fadailFilter">
+      <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all')">الكل</button>
+      <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both')">متفق عليه</button>
+      <button type="button" class="ff-btn" data-f="b" onclick="setFadailFilter('b')">البخاري</button>
+      <button type="button" class="ff-btn" data-f="m" onclick="setFadailFilter('m')">مسلم</button>
+    </div>
+    <div class="fadail-result hidden" id="fadailResult"></div>
+  </div>
+  <div id="fadailList"></div>
+</div>
+
+ <!-- صفحة أسماء الله الحسنى -->
+<div id="names" class="view hidden">
+  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
+  <h2>📖 أسماء الله الحسنى</h2>
+  <p class="asma-source-note">من شرح الشيخ عبدالرحمن السعدي في «تيسير الكريم الرحمن»</p>
+
+  <div id="asmaContainer"></div>
+</div>
+
+<!-- ✅ Canvas لإنشاء الصورة (مخفي) -->
+<canvas id="asmaCanvas" style="display:none"></canvas>
+
+<!-- 📘 أسماء الله الحسنى (محمد مصطفى) -->
+<div id="asma2" class="view hidden">
+
+  <button class="back-btn" onclick="navigate('library')">⬅ المكتبة
+  </button>
+
+  <h2>📖 أسماء الله الحسنى</h2>
+  <p class="asma-source-note">من كتاب «أسماء الله الحسنى» لمحمد مصطفى</p>
+
+<div id="asma2Content" class="asma2-content"></div>
+
+</div>
+
+<!-- 🧭 الشريط السفلي -->
+<nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
+  <button data-tab="home" onclick="navigate('home')"><span class="nav-ic">🏠</span>الرئيسية</button>
+  <button data-tab="azkar" onclick="navigate('azkarHub')"><span class="nav-ic">📿</span>الأذكار</button>
+  <button data-tab="tasbeeh" onclick="navigate('tasbeeh')"><span class="nav-ic">🔢</span>السبحة</button>
+  <button data-tab="prayersTime" onclick="navigate('prayersTime')"><span class="nav-ic">🕰️</span>المواقيت</button>
+  <button data-tab="library" onclick="navigate('library')"><span class="nav-ic">📚</span>المكتبة</button>
+</nav>
+
+<!-- Toast -->
+<div id="toast" class="toast">✅ تم النسخ</div>
+
+<!-- 📿 السبحة -->
+<div id="tasbeeh" class="view hidden">
+
+  <div id="tasbeehUI">
+
+    <div class="top-panel">
+    
+<select id="zikr" onchange="changeZikr()">
+  <option value="">اختر الذكر</option>
+  <option>لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.</option>
+  <option>لا إله إلا الله وحده لا شريك له، الله أكبر كبيرًا، والحمد لله كثيرًا، سبحان الله رب العالمين، لا حول ولا قوة إلا بالله العزيز الحكيم.</option>
+  <option>سبحان الله العظيم وبحمده.</option>
+  <option>سبحان الله وبحمده.</option>
+  <option>سبحان الله العظيم، سبحان الله وبحمده.</option>
+  <option>سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.</option>
+  <option>سبحان الله والحمد لله ولا إله إلا الله والله أكبر.</option>
+  <option>الحمد لله حمدًا كثيرًا طيبًا مباركًا فيه.</option>
+  <option>لا حول ولا قوة إلا بالله.</option>
+  <option>أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه.</option>
+  <option>اللهم اغفر لي ولوالدي ولجميع المسلمين والمسلمات والمؤمنين والمؤمنات الأحياء منهم والأموات.</option>
+  <option>اللهم ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار.</option>
+  <option>اللهم صل على محمد وعلى آل محمد كما صليت على آل إبراهيم وبارك على محمد وعلى آل محمد كما باركت على آل إبراهيم في العالمين إنك حميد مجيد.</option>
+</select>
+
+    <div class="custom-row">
+      <input id="customZikrInput" type="text" placeholder="✍️ أضف ذكرًا خاصًا بك">
+      <button class="mini-btn" onclick="addCustomZikr()">＋ إضافة</button>
+      <button class="mini-btn" id="deleteCustomZikrBtn" style="display:none" onclick="deleteCustomZikr()">🗑️ حذف</button>
+    </div>  
+     
+
+     <div class="counter-buttons">
+  <button class="count-btn" onclick="setMax(10)" aria-label="العدد 10">10</button>
+  <button class="count-btn" onclick="setMax(33)" aria-label="العدد 33">33</button>
+  <button class="count-btn" onclick="setMax(100)" aria-label="العدد 100">100</button>
+</div>
+<div class="custom-row custom-max">
+  <input id="customMax" type="number" min="1" inputmode="numeric" placeholder="عدد مخصص">
+  <button class="mini-btn" onclick="setCustomMax()">تعيين</button>
+</div>
+
+      <div id="zikrText" class="zikrText"></div>
+    <div class="current-limit">
+  الحد الحالي: <span id="maxLabel">100</span>
+</div>
+   <div class="center">
+  <div class="touch-wrapper">
+    <div class="touch"
+         role="button"
+         tabindex="0"
+         aria-label="اضغط للتسبيح"
+         onclick="handleMainTap()"
+         onkeydown="if(event.key === 'Enter' || event.key === ' ') handleMainTap();">
+
+      <div class="touch-count" id="touchCount" aria-live="polite">
+        0
+      </div>
+
+      <div class="touch-label">
+        للتسبيح
+      </div>
+
+    </div>
+  </div>
+</div>
+
+   <footer>
+  <button onclick="clearCount()">مسح العدّادات</button>
+
+  <!-- ✅ إجمالي الأذكار اليوم -->
+  <div id="todayTotal" class="stat-card" style="display:none;text-align:center;"></div>
+
+  <!-- ✅ بطاقات الإحصائيات -->
+  <div id="weeklyStats" class="weekly"></div>
+  <div id="tasbeehStats" class="stats"></div>
+</footer>
+
+</div> <!-- top-panel -->
+</div> <!-- tasbeehUI -->
+
+</div> <!-- tasbeeh -->
+
+<div id="prayersTime" class="view hidden">
+    <h2>🕰️ مواقيت الصلاة</h2>
+
+  <div id="locationStatus" class="zikrText">
+    📍 جارٍ تحديد موقعك…
+  </div>
+
+  <!-- ✅ عدّاد الصلاة القادمة -->
+  <div id="nextPrayerBox" class="zikrText" style="text-align:center; display:none; white-space:pre-line;">
+    ⏳ جارٍ حساب الصلاة القادمة…
+  </div>
+
+  <div id="prayerTimesBox" class="dashboard hidden">
+    <button data-prayer="Fajr"><span>الفجر</span> <strong id="fajr"></strong></button>
+    <button data-prayer="Sunrise" class="sunrise"><span>الشروق</span> <strong id="sunrise"></strong></button>
+    <button data-prayer="Dhuhr"><span>الظهر</span> <strong id="dhuhr"></strong></button>
+    <button data-prayer="Asr"><span>العصر</span> <strong id="asr"></strong></button>
+    <button data-prayer="Maghrib"><span>المغرب</span> <strong id="maghrib"></strong></button>
+    <button data-prayer="Isha"><span>العشاء</span> <strong id="isha"></strong></button>
+  </div>
+</div> <!-- نهاية prayerTimes -->
+
+<div id="settings" class="view hidden">
+  <h2>⚙️ الإعدادات</h2>
+
+  <div class="cal-today" id="calToday" onclick="openCalendar()">
+    <div class="ct-h"><span class="ct-ic">📅</span><b id="calHijri"></b></div>
+    <div class="ct-g" id="calGreg"></div>
+    <span class="ct-more">عرض التقويم الشهري ◀</span>
+  </div>
+
+  <div class="settings">
+    <label for="langMode">🌐 اللغة / Language</label>
+    <select id="langMode" onchange="setLang(this.value)">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <div class="settings">
+    <label for="hijriOffset">🌙 تعديل التاريخ الهجري</label>
+    <select id="hijriOffset" onchange="setHijriOffset(this.value)">
+      <option value="-2">قبل يومين</option>
+      <option value="-1">قبل يوم</option>
+      <option value="0">بدون تعديل (تقويم أم القرى)</option>
+      <option value="1">بعد يوم</option>
+      <option value="2">بعد يومين</option>
+    </select>
+  </div>
+
+  <div class="settings">
+    <label for="themeMode">🌓 المظهر</label>
+    <select id="themeMode" onchange="setThemeMode(this.value)">
+      <option value="auto">تلقائي (حسب إعداد الجوال)</option>
+      <option value="light">فاتح</option>
+      <option value="dark">داكن</option>
+    </select>
+  </div>
+
+  <div class="settings">
+    <label for="completionMode">
+      🔔 تنبيه الاكتمال
+    </label>
+
+    <select id="completionMode" onchange="setCompletionMode(this.value)">
+      <option value="none">بدون تنبيه</option>
+      <option value="vibrate">اهتزاز</option>
+      <option value="sound">صوت</option>
+    </select>
+  </div>
+<div class="settings">
+  <label for="tapVibrate">📳 اهتزاز خفيف مع كل ضغطة</label>
+  <select id="tapVibrate" onchange="setTapVibrate(this.value)">
+    <option value="on">مفعّل</option>
+    <option value="off">متوقف</option>
+  </select>
+</div>
+<div class="settings">
+  <label for="fontSize">
+    🔤 حجم الخط
+  </label>
+
+  <select id="fontSize" onchange="setFontSize(this.value)">
+  <option value="small">صغير</option>
+  <option value="medium">متوسط (افتراضي)</option>
+  <option value="large">كبير</option>
+  <option value="xlarge">كبير جدًا</option>
+</select>
+</div>
+<div class="settings share-row">
+  <label>📤 شارك التطبيق</label>
+  <button type="button" class="share-app-btn" onclick="shareApp()">مشاركة الرابط</button>
+</div>
+<div class="settings backup-row">
+  <label>💾 النسخة الاحتياطية</label>
+  <div class="backup-btns">
+    <button type="button" onclick="exportBackup()">حفظ نسخة</button>
+    <button type="button" onclick="document.getElementById('backupFile').click()">استرجاع نسخة</button>
+    <input type="file" id="backupFile" accept="application/json,.json" hidden onchange="importBackup(this)">
+  </div>
+  <small class="backup-note">تحفظ المفضلة والختمة وختمة التدبّر والإعدادات في ملف، لاسترجاعها عند تغيير الجوال.</small>
+</div>
+
+</div>
+ </div>
+
+
+<!-- 📖 قارئ المصحف -->
+<div id="mushafReader" class="mushaf-reader hidden" dir="rtl" aria-label="قارئ المصحف">
+  <div class="mr-top">
+    <button onclick="closeMushaf()" aria-label="إغلاق">✕</button>
+    <div class="mr-title"><b id="mrSurah"></b><small id="mrJuz"></small></div>
+    <button id="mrPlayBtn" onclick="toggleRecite()" aria-label="الاستماع بصوت الشيخ الحصري">🎧</button>
+    <button id="mrTafsirBtn" onclick="openPageTafsir()" aria-label="تفسير السعدي">📘</button>
+    <button id="mrMarkBtn" onclick="toggleMushafBookmark()" aria-label="وضع علامة">🔖</button>
+    <button id="mrZoomBtn" onclick="toggleMushafZoom()" aria-label="تكبير">🔍</button>
+  </div>
+  <div class="mr-stage" id="mrStage">
+    <div class="mr-page" id="mrPage">
+      <img id="mrImg" alt="صفحة من المصحف" draggable="false">
+      <svg id="mrHl" class="mr-hl" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <div class="mr-loading" id="mrLoading">جارٍ تحميل الصفحة…</div>
+  </div>
+  <div class="mr-audio hidden" id="mrAudio">
+    <button id="raPlay" onclick="reciteToggle()" aria-label="إيقاف مؤقت">⏸</button>
+    <div class="ra-info"><b id="raTitle">الشيخ محمود خليل الحصري</b><small id="raAyah"></small></div>
+    <button id="raTafsir" onclick="openTafsir(recite.s, recite.a)" aria-label="تفسير الآية">📘</button>
+    <button id="raRepeat" onclick="openRepeatSheet()" aria-label="التكرار والحفظ">🔁</button>
+    <button id="raTimer" onclick="openTimerSheet()" aria-label="مؤقت الإيقاف">⏲</button>
+    <button onclick="stopRecite()" aria-label="إيقاف التلاوة">⏹</button>
+  </div>
+  <div class="mr-bottom">
+    <button onclick="mushafStep(-1)" aria-label="الصفحة السابقة">▶ السابقة</button>
+    <div class="mr-slider">
+      <input type="range" id="mrRange" min="1" max="604" value="1" aria-label="الصفحة" oninput="mushafRangePreview(this.value)" onchange="showMushafPage(+this.value)">
+      <small id="mrPageNo"></small>
+    </div>
+    <button onclick="mushafStep(1)" aria-label="الصفحة التالية">التالية ◀</button>
+  </div>
+</div>
+<!-- نافذة سفلية عامة (التفسير، المؤقت، التكرار، الختمة) -->
+<div id="sheet" class="sheet hidden" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><b id="sheetTitle"></b><button onclick="closeSheet()" aria-label="إغلاق">✕</button></div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+  <script src="js/data.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
