@@ -87,7 +87,6 @@
 
   <div id="occasionBar" class="occasion-bar hidden" style="grid-column:1/-1;"></div>
   <div id="dailyHadith" class="daily-card" style="grid-column:1/-1;"></div>
-  <div id="weekCard" class="week-card" style="grid-column:1/-1;"></div>
 
   <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
     اختر القسم
@@ -167,7 +166,7 @@
 
     <h4 class="about-h">الأحاديث</h4>
     <ul>
-      <li>أحاديث «فضائل الأعمال والأذكار» من صحيحي البخاري ومسلم، ورقم كل حديث مذكور تحته.</li>
+      <li>أحاديث «فضائل الأعمال والأذكار» و«الأخلاق والآداب» و«التحذير والترهيب» من صحيحي البخاري ومسلم، ورقم كل حديث مذكور تحته.</li>
     </ul>
 
     <h4 class="about-h">أسماء الله الحسنى</h4>
@@ -221,7 +220,7 @@
     </ul>
     <h4 class="about-h">Hadiths</h4>
     <ul>
-      <li>The hadiths in “Virtues of Deeds &amp; Adhkar” are from Sahih al-Bukhari and Sahih Muslim, with each hadith’s number shown below it.</li>
+      <li>The hadiths in “Virtues of Deeds &amp; Adhkar”, “Manners &amp; Character” and “Warnings” are from Sahih al-Bukhari and Sahih Muslim, with each hadith’s number shown below it.</li>
     </ul>
     <h4 class="about-h">The Beautiful Names of Allah</h4>
     <ul>
@@ -376,7 +375,7 @@
     </div>
 
     <div class="touch-label">
-      للاستمرار
+      اضغط للعدّ
     </div>
   </div>
 
@@ -413,7 +412,7 @@
       </div>
 
       <div class="touch-label">
-        للتكرار
+        اضغط للعدّ
       </div>
 
     </div>
@@ -453,7 +452,7 @@
       </div>
 
       <div class="touch-label">
-        للتكرار
+        اضغط للعدّ
       </div>
 
     </div>
@@ -492,7 +491,7 @@
       </div>
 
       <div class="touch-label">
-        للتكرار
+        اضغط للعدّ
       </div>
 
     </div>
@@ -550,6 +549,16 @@
   <span>فضائل الأعمال والأذكار</span>
   <small class="tile-src">من صحيحي البخاري ومسلم</small>
 </button>
+
+<button onclick="navigate('adab')">
+  <span>الأخلاق والآداب</span>
+  <small class="tile-src">من صحيحي البخاري ومسلم</small>
+</button>
+
+<button onclick="navigate('tarhib')">
+  <span>التحذير والترهيب</span>
+  <small class="tile-src">من صحيحي البخاري ومسلم</small>
+</button>
 </div>
 
 <!-- 🌟 فضائل الأعمال والأذكار (تُبنى صفحاتها من js/data.js) -->
@@ -569,6 +578,44 @@
     <div class="fadail-result hidden" id="fadailResult"></div>
   </div>
   <div id="fadailList"></div>
+</div>
+
+<!-- 🤝 الأخلاق والآداب (قسم مستقل، يُبنى من js/data.js) -->
+<div id="adab" class="view hidden">
+  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
+  <h2>🤝 الأخلاق والآداب</h2>
+  <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
+  <nav class="fadail-index" id="adabIndex" aria-label="أقسام الأخلاق والآداب"></nav>
+  <div class="fadail-tools">
+    <input id="adabSearch" type="search" placeholder="🔍 ابحث في الأحاديث…" oninput="filterFadail('adab')" autocomplete="off">
+    <div class="fadail-filter" id="adabFilter">
+      <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all','adab')">الكل</button>
+      <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both','adab')">متفق عليه</button>
+      <button type="button" class="ff-btn" data-f="b" onclick="setFadailFilter('b','adab')">البخاري</button>
+      <button type="button" class="ff-btn" data-f="m" onclick="setFadailFilter('m','adab')">مسلم</button>
+    </div>
+    <div class="fadail-result hidden" id="adabResult"></div>
+  </div>
+  <div id="adabList"></div>
+</div>
+
+<!-- ⚠️ التحذير والترهيب (قسم مستقل، يُبنى من js/data.js) -->
+<div id="tarhib" class="view hidden">
+  <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
+  <h2>⚠️ التحذير والترهيب</h2>
+  <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
+  <nav class="fadail-index" id="tarhibIndex" aria-label="أقسام التحذير والترهيب"></nav>
+  <div class="fadail-tools">
+    <input id="tarhibSearch" type="search" placeholder="🔍 ابحث في الأحاديث…" oninput="filterFadail('tarhib')" autocomplete="off">
+    <div class="fadail-filter" id="tarhibFilter">
+      <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all','tarhib')">الكل</button>
+      <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both','tarhib')">متفق عليه</button>
+      <button type="button" class="ff-btn" data-f="b" onclick="setFadailFilter('b','tarhib')">البخاري</button>
+      <button type="button" class="ff-btn" data-f="m" onclick="setFadailFilter('m','tarhib')">مسلم</button>
+    </div>
+    <div class="fadail-result hidden" id="tarhibResult"></div>
+  </div>
+  <div id="tarhibList"></div>
 </div>
 
  <!-- صفحة أسماء الله الحسنى -->

@@ -72,7 +72,7 @@ const I18N_EN = {
   "أدعية جامعة تشمل الثناء على الله، والتوحيد، والاستعاذة، وسؤال خيري الدنيا والآخرة.": "Comprehensive supplications covering praise of Allah, His Oneness, seeking refuge, and asking for the good of this life and the next.",
   // الأذكار
   "🕌 أذكار الصلاة": "🕌 After-prayer adhkar", "🌅 أذكار الصباح": "🌅 Morning adhkar", "🌙 أذكار المساء": "🌙 Evening adhkar", "🌌 أذكار النوم": "🌌 Bedtime adhkar",
-  "↶ تراجع": "↶ Undo", "↺ من البداية": "↺ Restart", "للاستمرار": "to continue", "للتكرار": "to repeat", "للتسبيح": "to count",
+  "↶ تراجع": "↶ Undo", "↺ من البداية": "↺ Restart", "للاستمرار": "to continue", "للتكرار": "to repeat", "للتسبيح": "to count", "اضغط للعدّ": "Tap to count",
   "اضغط لتكرار الذكر بعد الصلاة": "Tap to repeat the after-prayer dhikr", "اضغط لتكرار الذكر": "Tap to repeat the dhikr", "اضغط للتسبيح": "Tap to count",
   "تم الاستكمال من حيث توقفت": "Resumed where you left off", "انتهت الأذكار، اضغط «من البداية»": "Adhkar finished – tap “Restart”", "اكتملت الأذكار": "Adhkar complete",
   // السبحة
@@ -80,7 +80,7 @@ const I18N_EN = {
   "＋ إضافة": "＋ Add", "🗑️ حذف": "🗑️ Delete", "عدد مخصص": "Custom count", "الحد الحالي:": "Current target:", "مسح العدّادات": "Reset counters",
   "اكتب الذكر أولًا": "Type the dhikr first", "تمت إضافة الذكر ✅": "Dhikr added ✅", "تم حذف الذكر": "Dhikr deleted", "اكتب عددًا صحيحًا": "Enter a whole number",
   "📿 لا توجد إحصائيات اليوم": "📿 No statistics today", "📿 إجمالي الأذكار اليوم:": "📿 Total dhikr today:", "مرة": "times",
-  "📊 آخر 7 أيام:": "📊 Last 7 days:", "🔥 أيام متتالية:": "🔥 Day streak:",
+  "📊 آخر 7 أيام:": "📊 Last 7 days:", "📆 أيام متتالية:": "📆 Day streak:",
   // المكتبة
   "أسماء الله الحسنى": "The Beautiful Names of Allah", "شرح السعدي": "As-Sa'di's explanation", "محمد مصطفى": "Muhammad Mustafa",
   "فضائل الأعمال والأذكار": "Virtues of deeds & dhikr", "من صحيحي البخاري ومسلم": "From Bukhari & Muslim",
@@ -98,7 +98,7 @@ const I18N_EN = {
   "أذكار بعد الصلاة": "After-prayer adhkar", "🕌 أذكار بعد الصلاة": "🕌 After-prayer adhkar",
   "أذكار الصباح والمساء": "Morning & evening adhkar", "🌅 أذكار الصباح والمساء": "🌅 Morning & evening adhkar",
   "🌌 أذكار النوم": "🌌 Bedtime adhkar",
-  "أقسام الفضائل": "Virtue topics",
+  "أقسام الفضائل": "Virtue topics", "🤝 الأخلاق والآداب": "🤝 Manners & Character", "أقسام الأخلاق والآداب": "Manners topics", "محاسن الأخلاق": "Good character", "التحذير من مساوئ الأخلاق": "Warnings against bad character", "التحذير من تضييع الصلاة": "Warning against neglecting prayer", "أحاديث «فضائل الأعمال والأذكار» و«الأخلاق والآداب» و«التحذير والترهيب» من صحيحي البخاري ومسلم، ورقم كل حديث مذكور تحته.": "Hadiths in “Virtues of deeds & dhikr”, “Manners & Character” and “Warnings” are from Sahih al-Bukhari and Sahih Muslim, each with its number beneath it.", "التحذير والترهيب": "Warnings", "⚠️ التحذير والترهيب": "⚠️ Warnings", "أقسام التحذير والترهيب": "Warning topics",
   "قراءة القرآن": "Reciting the Quran", "الصلاة": "Prayer", "الصيام": "Fasting", "الصدقة": "Charity",
   "أحاديث من صحيحي البخاري ومسلم": "Hadiths from Sahih al-Bukhari and Sahih Muslim",
   "تطبيق «القرآن الكريم والسنة النبوية» يجمع المصحف الشريف مع التلاوة والتفسير، والأذكار والأدعية، وأحاديث فضائل الأعمال، وأسماء الله الحسنى، مع سبحة إلكترونية ومواقيت الصلاة.": "The “Quran & Sunnah” app brings together the Holy Mushaf with recitation and tafsir, adhkar and supplications, hadiths on the virtues of deeds, and the Beautiful Names of Allah, with an electronic tasbih and prayer times.",
@@ -216,7 +216,7 @@ const I18N_EN = {
 
 const I18N_RULES = [
   [/^🌱 ختمة التدبّر · (آية كل يوم|آيتان كل يوم|صفحة كل يوم)$/, m => `🌱 Contemplation · ${({"آية كل يوم":"a verse a day","آيتان كل يوم":"two verses a day","صفحة كل يوم":"a page a day"})[m[1]]}`],
-  [/^(\d+) يوم(?: · 🔥 (\d+) متتالية)?$/, m => `${m[1]} days` + (m[2] ? ` · 🔥 ${m[2]} in a row` : "")],
+  [/^(\d+) يوم(?: · 📆 (\d+) متتالية)?$/, m => `${m[1]} days` + (m[2] ? ` · 📆 ${m[2]} in a row` : "")],
   [/^أنجزت ([\d.]+)٪ من القرآن$/, m => `${m[1]}% of the Quran done`],
   [/^📄 صفحة (\d+) · سورة (.+)$/, m => `📄 Page ${m[1]} · Surah ${surahListEn(m[2])}`],
   [/^صفحة (\d+) من (\d+)$/, m => `Page ${m[1]} of ${m[2]}`],

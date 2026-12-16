@@ -1,6 +1,8 @@
 /* 📌 صفحات «أكمل من حيث توقفت» (تُعرّف أولًا لأن التوجيه قد يعمل أثناء التحميل) */
 const RESUME_VIEWS = {
   fadail: "#fadailList .hadith-card",
+  adab: "#adabList .hadith-card",
+  tarhib: "#tarhibList .hadith-card",
   names: "#asmaContainer .hadith-card",
   asma2: "#asma2Content .hadith-card"
 };
@@ -33,6 +35,8 @@ function lsJSON(key, def, ok){
 }
 const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const isArr = Array.isArray;
+/* ✅ نص العداد في الأذكار: «3 من 33» */
+function cntTxt(c, r){ return (typeof currentLang === "function" && currentLang() === "en") ? `${c} of ${r}` : `${c} من ${r}`; }
 // ✅ تسجيل الراوتر مبكرًا: لو تعطل جزء لاحق تبقى أزرار الأقسام تعمل
 window.addEventListener("hashchange", () => handleRoute());
 let max = parseInt(localStorage.getItem('max') || '100');
@@ -105,7 +109,7 @@ function showPrayerZikr(){
 
   document.getElementById("prayerZikrBox").textContent = z.text;
 
- prayerTouchCountEl.innerText = `${prayerCount} / ${z.repeat}`;
+ prayerTouchCountEl.innerText = cntTxt(prayerCount, z.repeat);
   updateAzkarProgress("prayer", prayerIndex, prayerCount, azkarPrayer);
 }
   function showMorningZikr(){
@@ -118,7 +122,7 @@ function showPrayerZikr(){
 
   document.getElementById("morningZikrBox").textContent = z.text;
 
-  morningTouchCountEl.innerText = `${morningCount} / ${z.repeat}`;
+  morningTouchCountEl.innerText = cntTxt(morningCount, z.repeat);
   updateAzkarProgress("morning", morningIndex, morningCount, azkarMorning);
    
 }
@@ -132,7 +136,7 @@ function showEveningZikr(){
 
   document.getElementById("eveningZikrBox").textContent = z.text;
 
-  eveningTouchCountEl.innerText = `${eveningCount} / ${z.repeat}`;
+  eveningTouchCountEl.innerText = cntTxt(eveningCount, z.repeat);
   updateAzkarProgress("evening", eveningIndex, eveningCount, azkarEvening);
  
 }
@@ -147,7 +151,7 @@ function showSleepZikr(){
 
   document.getElementById("sleepZikrBox").textContent = z.text;
 
- sleepTouchCountEl.innerText = `${sleepCount} / ${z.repeat}`;
+ sleepTouchCountEl.innerText = cntTxt(sleepCount, z.repeat);
   updateAzkarProgress("sleep", sleepIndex, sleepCount, azkarSleep);
 } 
   function handlePrayerTap() {
@@ -158,7 +162,7 @@ function showSleepZikr(){
   document.getElementById("prayerZikrBox").textContent = z.text;
 
   // ✅ العدّ يظهر فقط في زر التسبيح
-  prayerTouchCountEl.innerText = `${prayerCount} / ${z.repeat}`;
+  prayerTouchCountEl.innerText = cntTxt(prayerCount, z.repeat);
   updateAzkarProgress("prayer", prayerIndex, prayerCount, azkarPrayer);
 
   if (prayerCount < z.repeat) return;
@@ -187,7 +191,7 @@ function handleMorningTap(){
   document.getElementById("morningZikrBox").textContent = z.text;
 
   // ✅ العدّ يظهر فقط في زر التسبيح
-  morningTouchCountEl.innerText = `${morningCount} / ${z.repeat}`;
+  morningTouchCountEl.innerText = cntTxt(morningCount, z.repeat);
   updateAzkarProgress("morning", morningIndex, morningCount, azkarMorning);
 
   if (morningCount < z.repeat) return;
@@ -213,7 +217,7 @@ function handleEveningTap(){
 
   document.getElementById("eveningZikrBox").textContent = z.text;
 
- eveningTouchCountEl.innerText = `${eveningCount} / ${z.repeat}`;
+ eveningTouchCountEl.innerText = cntTxt(eveningCount, z.repeat);
   updateAzkarProgress("evening", eveningIndex, eveningCount, azkarEvening);
 
   if (eveningCount < z.repeat) return;
@@ -241,7 +245,7 @@ function handleEveningTap(){
   document.getElementById("sleepZikrBox").textContent = z.text;
 
   // تحديث العداد
-sleepTouchCountEl.innerText = `${sleepCount} / ${z.repeat}`;
+sleepTouchCountEl.innerText = cntTxt(sleepCount, z.repeat);
   updateAzkarProgress("sleep", sleepIndex, sleepCount, azkarSleep);
 
 
@@ -428,7 +432,7 @@ function showAyahBar(step = 0) {
   if (!window._dailyList){
     window._dailyList = rotatingTexts.filter(x => x.type === "ayah");
     if (typeof fadail !== "undefined"){
-      fadail.forEach(c => c.items.forEach(it =>
+      fadail.concat(typeof adab !== "undefined" ? adab : [], typeof tarhib !== "undefined" ? tarhib : []).forEach(c => c.items.forEach(it =>
         window._dailyList.push({ type: "hadith", text: it.text, ref: it.ref })));
     }
   }
@@ -896,7 +900,7 @@ function backHome() {
 
   isHomeActive = true;
   renderSmartCard();
-  try { renderOccasionBar(); renderDailyHadith(); renderWeekCard(); } catch (e) {}
+  try { renderOccasionBar(); renderDailyHadith(); } catch (e) {}
   showAyahBar();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -951,7 +955,7 @@ function renderAzkar(key){
   const z = st.list[st.i];
   if (!z) return;
   document.getElementById(key + "ZikrBox").textContent = z.text;
-  document.getElementById(key + "TouchCount").innerText = `${st.c} / ${z.repeat}`;
+  document.getElementById(key + "TouchCount").innerText = cntTxt(st.c, z.repeat);
   updateAzkarProgress(key, st.i, st.c, st.list);
 }
 
@@ -1036,7 +1040,7 @@ const NAV_TABS = {
   home:"home", dua:"home", jawamiDua:"home", sunnahDua:"home", quran:"home", favorites:"home", search:"home", settings:"home",
   azkarHub:"azkar", morning:"azkar", evening:"azkar", prayer:"azkar", sleep:"azkar",
   tasbeeh:"tasbeeh", prayersTime:"prayersTime",
-  library:"library", names:"library", asma2:"library", fadail:"library"
+  library:"library", names:"library", asma2:"library", fadail:"library", adab:"library", tarhib:"library"
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
@@ -1263,7 +1267,7 @@ function renderWeekly(){
   box.innerHTML = "";
   const head = document.createElement("div");
   head.className = "weekly-head";
-  head.innerHTML = `<span>📊 آخر 7 أيام: <strong>${week}</strong></span><span>🔥 أيام متتالية: <strong>${streak}</strong></span>`;
+  head.innerHTML = `<span>📊 آخر 7 أيام: <strong>${week}</strong></span><span>📆 أيام متتالية: <strong>${streak}</strong></span>`;
   const bars = document.createElement("div");
   bars.className = "weekly-bars";
   days.forEach(d => {
@@ -1515,6 +1519,8 @@ function handleRoute() {
   }
 
   // ✅ روابط أقسام الفضائل القديمة: صفحة واحدة ثم الانتقال إلى القسم
+  if (route === "fadail-akhlaq") { location.replace("#adab"); return; }
+  if (route === "fadail-salahWarn") { location.replace("#tarhib"); return; }
   if (route.startsWith("fadail-")) {
     const sec = route.slice(7);
     openView("fadail");
@@ -1845,31 +1851,41 @@ function getNextPrayer(prayers) {
 /* =========================================================
    🌟 بناء صفحات فضائل الأعمال والأذكار من البيانات
    ========================================================= */
-const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "akhlaq", "duaa", "dhikr"];
+const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "duaa", "dhikr"];
+const ADAB_ORDER = ["mahasin"];
+const TARHIB_ORDER = ["salahWarn", "masawi"];
+/* صفحات الأحاديث: فضائل الأعمال، والأخلاق والآداب (نفس طريقة العرض والبحث) */
+const HPAGES = {
+  fadail: { data: () => (typeof fadail !== "undefined" ? fadail : []), order: FADAIL_ORDER, pre: "fadail", sec: "fsec-" },
+  adab:   { data: () => (typeof adab !== "undefined" ? adab : []),     order: ADAB_ORDER,   pre: "adab",   sec: "asec-" },
+  tarhib: { data: () => (typeof tarhib !== "undefined" ? tarhib : []), order: TARHIB_ORDER, pre: "tarhib", sec: "tsec-" }
+};
 /* أسماء الأقسام القديمة تُحوَّل إلى القسم الذي دُمجت فيه */
 const FADAIL_ALIAS = { rawatib:"salah", witr:"salah", tatawwu:"siyam", azkarSalah:"dhikr", azkarSabah:"dhikr", azkarNawm:"dhikr" };
 function fadailCountLabel(n){
   return n === 1 ? "حديث واحد" : n === 2 ? "حديثان" : (n <= 10 ? n + " أحاديث" : n + " حديثًا");
 }
-function buildFadail(){
-  const index = document.getElementById("fadailIndex");
-  const list = document.getElementById("fadailList");
-  if (!index || !list || typeof fadail === "undefined") return;
-  const cats = FADAIL_ORDER.map(id => fadail.find(c => c.id === id)).filter(Boolean)
-    .concat(fadail.filter(c => !FADAIL_ORDER.includes(c.id)));
+function buildFadail(key){
+  const P = HPAGES[key || "fadail"];
+  const index = document.getElementById(P.pre + "Index");
+  const list = document.getElementById(P.pre + "List");
+  const D = P.data();
+  if (!index || !list || !D.length) return;
+  const cats = P.order.map(id => D.find(c => c.id === id)).filter(Boolean)
+    .concat(D.filter(c => !P.order.includes(c.id)));
   cats.forEach(cat => {
     // رابط سريع في أعلى الصفحة
     const chip = document.createElement("button");
     chip.className = "fadail-chip";
     chip.dataset.cat = cat.id;
     chip.textContent = cat.title;
-    chip.onclick = () => scrollToFadail(cat.id);
+    chip.onclick = () => scrollToFadail(cat.id, false, key);
     index.appendChild(chip);
 
     // عنوان القسم ثم أحاديثه
     const sec = document.createElement("section");
     sec.className = "fadail-section";
-    sec.id = "fsec-" + cat.id;
+    sec.id = P.sec + cat.id;
     const h = document.createElement("h3");
     h.className = "fadail-sec";
     h.innerHTML = '<span class="fs-title"></span><small class="fs-count"></small>';
@@ -1880,7 +1896,7 @@ function buildFadail(){
     cat.items.forEach((it, n) => {
       const card = document.createElement("div");
       card.className = "hadith-card";
-      card.dataset.rid = "fadail:" + cat.id + ":" + n;
+      card.dataset.rid = P.pre + ":" + cat.id + ":" + n;
       card.dataset.rlabel = cat.title + " — الحديث " + toArabicDigits(n + 1);
       if (it.head){
         const hd = document.createElement("div");
@@ -1927,19 +1943,22 @@ function normAr(t){
     .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
     .replace(/\s+/g, " ").toLowerCase();
 }
-let fadailFilterVal = "all";
-function setFadailFilter(f){
-  fadailFilterVal = f;
-  document.querySelectorAll("#fadailFilter .ff-btn").forEach(b => b.classList.toggle("active", b.dataset.f === f));
-  filterFadail();
+const hFilterVal = { fadail: "all", adab: "all", tarhib: "all" };
+function setFadailFilter(f, key){
+  key = key || "fadail";
+  hFilterVal[key] = f;
+  document.querySelectorAll("#" + key + "Filter .ff-btn").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+  filterFadail(key);
 }
-function filterFadail(){
-  const qEl = document.getElementById("fadailSearch");
+function filterFadail(key){
+  key = key || "fadail";
+  const P = HPAGES[key];
+  const qEl = document.getElementById(P.pre + "Search");
   const q = normAr(qEl ? qEl.value.trim() : "");
   const words = q ? q.split(" ").filter(Boolean) : [];
-  const f = fadailFilterVal;
+  const f = hFilterVal[key];
   let shown = 0;
-  document.querySelectorAll("#fadailList .fadail-section").forEach(sec => {
+  document.querySelectorAll("#" + P.pre + "List .fadail-section").forEach(sec => {
     let n = 0;
     sec.querySelectorAll(".hadith-card").forEach(card => {
       const ok = (f === "all" || card.dataset.src === f) && words.every(w => card.dataset.q.includes(w));
@@ -1950,25 +1969,28 @@ function filterFadail(){
     sec.classList.toggle("hidden", n === 0);
     const cnt = sec.querySelector(".fs-count");
     if (cnt) cnt.textContent = fadailCountLabel(n);
-    const chip = document.querySelector('#fadailIndex .fadail-chip[data-cat="' + sec.id.slice(5) + '"]');
+    const chip = document.querySelector('#' + P.pre + 'Index .fadail-chip[data-cat="' + sec.id.slice(P.sec.length) + '"]');
     if (chip) chip.classList.toggle("hidden", n === 0);
   });
-  const res = document.getElementById("fadailResult");
+  const res = document.getElementById(P.pre + "Result");
   const active = words.length || f !== "all";
   if (res){
     res.classList.toggle("hidden", !active);
     res.textContent = shown ? "عدد النتائج: " + toArabicDigits(shown) : "لا توجد نتائج مطابقة";
   }
-  document.getElementById("fadail")?.classList.toggle("fadail-filtering", !!active);
+  document.getElementById(key)?.classList.toggle("fadail-filtering", !!active);
 }
 
-function scrollToFadail(id, instant){
-  const el = document.getElementById("fsec-" + (FADAIL_ALIAS[id] || id));
+function scrollToFadail(id, instant, key){
+  const P = HPAGES[key || "fadail"];
+  const el = document.getElementById(P.sec + (key && key !== "fadail" ? id : (FADAIL_ALIAS[id] || id)));
   if (!el) return;
   const top = el.getBoundingClientRect().top + window.scrollY - 70;
   window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
 }
-buildFadail();
+buildFadail("fadail");
+buildFadail("adab");
+buildFadail("tarhib");
 
 /* ✅ زر نسخ/مشاركة لكل حديث */
 document.querySelectorAll(".hadith-card").forEach(card => {
@@ -3145,7 +3167,7 @@ async function renderTadabburCard(){
         return f[0] === l[0] ? "سورة " + quranSurahs[f[0] - 1].n + " " + toArabicDigits(f[1]) + (l[1] !== f[1] ? "–" + toArabicDigits(l[1]) : "")
           : "سورة " + quranSurahs[f[0] - 1].n + " " + toArabicDigits(f[1]) + " وسورة " + quranSurahs[l[0] - 1].n + " " + toArabicDigits(l[1]); })();
   box.innerHTML = `
-    <div class="kh-top"><b>🌱 ختمة التدبّر · ${tadUnitLabel(t.unit)}</b><small>${t.days ? toArabicDigits(t.days) + " يوم" + (t.streak > 1 ? " · 🔥 " + toArabicDigits(t.streak) + " متتالية" : "") : ""}</small></div>
+    <div class="kh-top"><b>🌱 ختمة التدبّر · ${tadUnitLabel(t.unit)}</b><small>${t.days ? toArabicDigits(t.days) + " يوم" + (t.streak > 1 ? " · 📆 " + toArabicDigits(t.streak) + " متتالية" : "") : ""}</small></div>
     <div class="kh-bar"><span style="width:${pct}%"></span></div>
     <div class="kh-row"><span>أنجزت ${pct}٪ من القرآن</span></div>
     <div class="kh-row kh-range">${doneToday ? "✅ تدبّرت ورد اليوم · التالي: " : "ورد اليوم: "}${where}</div>
@@ -3154,7 +3176,7 @@ async function renderTadabburCard(){
       <button onclick="openTadEdit()">تعديل</button>
     </div>`;
   tadFullHtml = `
-    <div class="kh-top"><b>🌱 ختمة التدبّر · ${tadUnitLabel(t.unit)}</b><small>${t.days ? t.days + " يوم" + (t.streak > 1 ? " · 🔥 " + t.streak + " متتالية" : "") : ""}</small></div>
+    <div class="kh-top"><b>🌱 ختمة التدبّر · ${tadUnitLabel(t.unit)}</b><small>${t.days ? t.days + " يوم" + (t.streak > 1 ? " · 📆 " + t.streak + " متتالية" : "") : ""}</small></div>
     <div class="kh-bar"><span style="width:${pct}%"></span></div>
     <div class="kh-row kh-range">أنجزت ${pct}٪ من القرآن</div>
     ${doneToday ? `<div class="td-done">✅ تدبّرت ورد اليوم، أحسن الله إليك. هذا وِرد الغد إن أحببت أن تتقدّم:</div>` : ""}
@@ -3450,7 +3472,7 @@ async function renderHifzCard(){
       </div>
     </div>` : "";
   box.innerHTML = `
-    <div class="kh-top"><b>📗 خطة الحفظ · ${hifzUnitLabel(h.unit)}</b><small>${h.days ? toArabicDigits(h.days) + " يوم" + (h.streak > 1 ? " · 🔥 " + toArabicDigits(h.streak) + " متتالية" : "") : ""}</small></div>
+    <div class="kh-top"><b>📗 خطة الحفظ · ${hifzUnitLabel(h.unit)}</b><small>${h.days ? toArabicDigits(h.days) + " يوم" + (h.streak > 1 ? " · 📆 " + toArabicDigits(h.streak) + " متتالية" : "") : ""}</small></div>
     <div class="kh-bar"><span style="width:${pct}%"></span></div>
     <div class="kh-row"><span>حفظت ${toArabicDigits(memorized)} آية (${pct}٪ من القرآن)</span></div>
     <div class="kh-row kh-range">${doneToday ? "✅ أتممت ورد اليوم · التالي: " : "الحفظ الجديد: "}${hifzRangeLabel(seq, nw[0], nw[1])}${rec || far ? " · مع المراجعة" : ""}</div>
@@ -3459,7 +3481,7 @@ async function renderHifzCard(){
       <button onclick="openHifzEdit()">تعديل</button>
     </div>`;
   hifzFullHtml = `
-    <div class="kh-top"><b>📗 خطة الحفظ · ${hifzUnitLabel(h.unit)}</b><small>${h.days ? toArabicDigits(h.days) + " يوم" + (h.streak > 1 ? " · 🔥 " + toArabicDigits(h.streak) + " متتالية" : "") : ""}</small></div>
+    <div class="kh-top"><b>📗 خطة الحفظ · ${hifzUnitLabel(h.unit)}</b><small>${h.days ? toArabicDigits(h.days) + " يوم" + (h.streak > 1 ? " · 📆 " + toArabicDigits(h.streak) + " متتالية" : "") : ""}</small></div>
     <div class="kh-bar"><span style="width:${pct}%"></span></div>
     <div class="kh-row kh-range">حفظت ${toArabicDigits(memorized)} آية (${pct}٪ من القرآن)</div>
     ${doneToday ? `<div class="td-done">✅ أتممت ورد اليوم، بارك الله فيك. هذا ورد الغد إن أحببت أن تتقدّم:</div>` : ""}
@@ -3737,7 +3759,8 @@ function importBackup(input){
 function allFadailItems(){
   const out = [];
   if (typeof fadail === "undefined") return out;
-  const cats = FADAIL_ORDER.map(id => fadail.find(c => c.id === id)).filter(Boolean);
+  const cats = FADAIL_ORDER.map(id => fadail.find(c => c.id === id)).filter(Boolean)
+    .concat(typeof adab !== "undefined" ? adab : [], typeof tarhib !== "undefined" ? tarhib : []);
   cats.forEach(c => c.items.forEach(it => out.push({ cat: c.title, ...it })));
   return out;
 }
@@ -3848,7 +3871,7 @@ function shareApp(){
   }
 }
 
-try { renderDailyHadith(); renderWeekCard(); } catch (e) {}
+try { renderDailyHadith(); } catch (e) {}
 
 
 /* =========================================================

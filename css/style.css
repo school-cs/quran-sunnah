@@ -62,6 +62,8 @@ font-family: 'Salawat', 'IBM Plex Arabic', Tahoma, Arial, sans-serif;  font-weig
 
   background:
     radial-gradient(circle at top,#f0fdfa 0%,var(--bg) 60%);
+  background-color:var(--bg);
+  background-repeat:no-repeat;
 }
 
 /* =========================================================
@@ -89,6 +91,8 @@ body.night{
 
   background:
     radial-gradient(circle at top,#020617 0%,#000 70%);
+  background-color:#000;
+  background-repeat:no-repeat;
 }
 
 /* =========================================================
@@ -709,7 +713,8 @@ body.night .smart-card .smart-go{ background:#22d3ee; color:#020617; }
 /* =========================================================
    🆕 شريط التنقل السفلي
    ========================================================= */
-body{ padding-bottom:84px; }
+/* ✅ مسافة أسفل المحتوى بقدر الشريط السفلي حتى لا يغطي آخر سطر */
+.app{ padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
 .bottom-nav{
   position:fixed; bottom:0; left:0; right:0;
   z-index:1000;
@@ -1465,3 +1470,46 @@ body.night .hz-test .mcrop:not(.revealed)::after{ color:#5eead4; background:rgba
 .about-en{ display:none; text-align:left; }
 html.lang-en .about-en{ display:block; }
 html.lang-en .about-ar{ display:none; }
+
+/* =========================================================
+   📿 عداد الأذكار: أصغر وثابت فوق الشريط السفلي
+   ========================================================= */
+#prayer .touch,
+#morning .touch,
+#evening .touch,
+#sleep .touch{
+  height:130px; min-height:130px;
+  gap:2px;
+  box-shadow:0 6px 18px rgba(0,0,0,.12);
+}
+#prayer .touch-count,
+#morning .touch-count,
+#evening .touch-count,
+#sleep .touch-count{ font-size:46px; line-height:1.1; }
+#prayer .zikrText,
+#morning .zikrText,
+#evening .zikrText,
+#sleep .zikrText{
+  /* ✅ مربع النص يأخذ ما يتبقى من الشاشة حتى يظهر العداد كاملًا على أي جوال */
+  max-height:max(110px, calc(100vh - 500px)) !important;
+  max-height:max(110px, calc(100dvh - 500px)) !important;
+}
+
+/* 📿 السبحة: العداد ثابت فوق الشريط السفلي في الشاشات القصيرة */
+@media (max-height:800px){
+  #tasbeeh .zikrText{ min-height:100px; max-height:100px; }
+  #tasbeeh .touch{ min-height:160px; height:160px; }
+  #tasbeeh .touch-count{ font-size:52px; }
+}
+@media (max-height:700px){
+  #tasbeeh .zikrText{ min-height:60px; max-height:60px; }
+  #tasbeeh .touch{ min-height:140px; height:140px; }
+  #tasbeeh .touch-count{ font-size:46px; }
+}
+/* الشاشات القصيرة جدًا */
+@media (max-height:600px){
+  #tasbeeh .zikrText{ min-height:40px; max-height:40px; }
+  #tasbeeh .touch{ min-height:96px; height:96px; }
+  #prayer .touch, #morning .touch, #evening .touch, #sleep .touch{ height:112px; min-height:112px; }
+  #prayer .touch-count, #morning .touch-count, #evening .touch-count, #sleep .touch-count{ font-size:40px; }
+}
