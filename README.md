@@ -33,7 +33,7 @@
 | المحتوى | المصدر |
 |---|---|
 | صفحات المصحف | مصحف المدينة النبوية، الصادر عن [مجمع الملك فهد لطباعة المصحف الشريف](https://qurancomplex.gov.sa) |
-| التلاوة | الشيخ محمود خليل الحصري (مرتّل)، من [EveryAyah.com](https://everyayah.com) |
+| التلاوة | الشيخ محمود خليل الحصري (مرتّل)، من [EveryAyah.com](https://everyayah.com)، ومصدران احتياطيان للتلاوة نفسها: [QuranicAudio](https://quranicaudio.com) و[Islamic Network](https://alquran.cloud) |
 | التفسير | «تيسير الكريم الرحمن» للشيخ عبد الرحمن السعدي، والنص الإلكتروني من [QUL](https://qul.tarteel.ai) |
 | نص القرآن للبحث ولأدعية القرآن | [Tanzil.net](https://tanzil.net) |
 | الأذكار | «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني |

@@ -1490,26 +1490,30 @@ html.lang-en .about-ar{ display:none; }
 #morning .zikrText,
 #evening .zikrText,
 #sleep .zikrText{
-  /* ✅ مربع النص يأخذ ما يتبقى من الشاشة حتى يظهر العداد كاملًا على أي جوال */
-  max-height:max(110px, calc(100vh - 500px)) !important;
-  max-height:max(110px, calc(100dvh - 500px)) !important;
+  /* ✅ مقاس ثابت لمربع الذكر في كل الأذكار (لا يتغير بطول النص)، ويُمرَّر النص الطويل داخله */
+  height:clamp(110px, calc(100vh - 500px), 340px) !important;
+  height:clamp(110px, calc(100dvh - 500px), 340px) !important;
+  min-height:0 !important;
+  max-height:none !important;
 }
 
-/* 📿 السبحة: العداد ثابت فوق الشريط السفلي في الشاشات القصيرة */
-@media (max-height:800px){
-  #tasbeeh .zikrText{ min-height:100px; max-height:100px; }
-  #tasbeeh .touch{ min-height:160px; height:160px; }
-  #tasbeeh .touch-count{ font-size:52px; }
+/* =========================================================
+   📿 مقاس موحّد للعداد في الأذكار والسبحة
+   ========================================================= */
+#prayer .touch, #morning .touch, #evening .touch, #sleep .touch, #tasbeeh .touch{
+  height:130px; min-height:130px; max-width:320px; margin:0 auto; gap:2px;
 }
+#prayer .touch-count, #morning .touch-count, #evening .touch-count, #sleep .touch-count, #tasbeeh .touch-count{
+  font-size:46px; line-height:1.1;
+}
+/* مربع الذكر في السبحة بمقاس ثابت */
+#tasbeeh .zikrText, #tasbeehUI .zikrText{ height:100px !important; min-height:100px !important; max-height:100px !important; }
 @media (max-height:700px){
-  #tasbeeh .zikrText{ min-height:60px; max-height:60px; }
-  #tasbeeh .touch{ min-height:140px; height:140px; }
-  #tasbeeh .touch-count{ font-size:46px; }
+  #tasbeeh .zikrText, #tasbeehUI .zikrText{ height:64px !important; min-height:64px !important; max-height:64px !important; }
 }
-/* الشاشات القصيرة جدًا */
+/* الشاشات القصيرة جدًا: نفس المقاس الأصغر للجميع */
 @media (max-height:600px){
-  #tasbeeh .zikrText{ min-height:40px; max-height:40px; }
-  #tasbeeh .touch{ min-height:96px; height:96px; }
-  #prayer .touch, #morning .touch, #evening .touch, #sleep .touch{ height:112px; min-height:112px; }
-  #prayer .touch-count, #morning .touch-count, #evening .touch-count, #sleep .touch-count{ font-size:40px; }
+  #prayer .touch, #morning .touch, #evening .touch, #sleep .touch, #tasbeeh .touch{ height:110px; min-height:110px; }
+  #prayer .touch-count, #morning .touch-count, #evening .touch-count, #sleep .touch-count, #tasbeeh .touch-count{ font-size:40px; }
+  #tasbeeh .zikrText, #tasbeehUI .zikrText{ height:44px !important; min-height:44px !important; max-height:44px !important; }
 }

@@ -1852,8 +1852,8 @@ function getNextPrayer(prayers) {
    🌟 بناء صفحات فضائل الأعمال والأذكار من البيانات
    ========================================================= */
 const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "duaa", "dhikr"];
-const ADAB_ORDER = ["mahasin"];
-const TARHIB_ORDER = ["salahWarn", "masawi"];
+const ADAB_ORDER = ["mahasin", "yawmi"];
+const TARHIB_ORDER = ["salahWarn", "masawi", "zeena"];
 /* صفحات الأحاديث: فضائل الأعمال، والأخلاق والآداب (نفس طريقة العرض والبحث) */
 const HPAGES = {
   fadail: { data: () => (typeof fadail !== "undefined" ? fadail : []), order: FADAIL_ORDER, pre: "fadail", sec: "fsec-" },
@@ -2513,6 +2513,7 @@ function updateReciteUI(msg){
 
 async function toggleRecite(){
   if (recite.active) { stopRecite(); return; }
+
   try { await loadAyatData(); } catch (e) {
     if (typeof showToast === "function") showToast("تعذّر تحميل بيانات الآيات. تأكد من الاتصال.");
     return;
@@ -2537,22 +2538,59 @@ function playAyah(s, a, withBasmala){
   setMediaSession();
 }
 
-function startAudio(url){
-  if (!recite.audio) {
-    recite.audio = new Audio();
-    recite.audio.addEventListener("ended", onAyahEnded);
-    recite.audio.addEventListener("error", () => {
-      recite.playing = false;
-      updateReciteUI("تعذّر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم اضغط ▶");
-    });
-    recite.audio.addEventListener("playing", () => { recite.playing = true; updateReciteUI(); });
-    recite.audio.addEventListener("pause", () => { recite.playing = false; updateReciteUI(); });
+/* مصادر احتياطية لنفس التلاوة (الحصري مرتّل): إن تعذّر مصدر جُرّب الذي بعده */
+function altAyahUrl(url, step){
+  const m = /(\d{3})(\d{3})\.mp3$/.exec(url || "");
+  if (!m) return null;
+  const s = +m[1], a = +m[2];
+  if (step === 1) return "https://mirrors.quranicaudio.com/everyayah/Husary_128kbps/" + m[1] + m[2] + ".mp3";
+  if (step === 2 && recite.counts && recite.counts[s]) {
+    let g = a; for (let i = 1; i < s; i++) g += recite.counts[i] || 0;
+    return "https://cdn.islamic.network/quran/audio/128/ar.husary/" + g + ".mp3";
   }
+  return null;
+}
+function ensureReciteAudio(){
+  if (recite.audio) return;
+  recite.audio = new Audio();
+  const isSilent = () => false;
+  recite.audio.addEventListener("ended", () => { if (!isSilent()) onAyahEnded(); });
+  recite.audio.addEventListener("error", () => {
+    if (isSilent()) return;
+    const failed = recite.curTry, au = recite.audio;
+    // نتأكد أن الخطأ حقيقي في المصدر الحالي (وليس من تبديل سريع بين الآيات)
+    setTimeout(() => {
+      if (recite.curTry !== failed || au.src !== new URL(failed, location.href).href) return;
+      if (!au.error || au.error.code === 1 || au.readyState > 0) return;
+      reciteFallback();
+    }, 150);
+  });
+  recite.audio.addEventListener("playing", () => { if (!isSilent()) { recite.playing = true; updateReciteUI(); } });
+  recite.audio.addEventListener("pause", () => { if (!isSilent()) { recite.playing = false; updateReciteUI(); } });
+}
+function reciteFallback(){
+    const step = (recite.srcStep || 0) + 1;
+    const alt = altAyahUrl(recite.baseUrl, step);
+    if (alt) {
+      recite.srcStep = step;
+      recite.curTry = alt;
+      recite.audio.src = alt;
+      const p = recite.audio.play(); if (p && p.catch) p.catch(() => {});
+      return;
+    }
+    recite.playing = false;
+    updateReciteUI("تعذّر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم اضغط ▶");
+}
+function startAudio(url){
+  ensureReciteAudio();
+  recite.baseUrl = url; recite.srcStep = 0; recite.curTry = url;
   recite.audio.src = url;
   recite.playing = true;
   updateReciteUI();
   const pr = recite.audio.play();
-  if (pr && pr.catch) pr.catch(() => { recite.playing = false; updateReciteUI(); });
+  if (pr && pr.catch) pr.catch(err => {
+    if (err && err.name === "NotAllowedError") { recite.playing = false; updateReciteUI("اضغط ▶ لبدء التلاوة"); }
+  });
 }
 
 function nextAyahOf(s, a){
@@ -2823,6 +2861,7 @@ async function startReciteRange(s){
   Object.assign(reciteRange, { on:true, s, from, to, times:+document.getElementById("rpTimes").value, each:+document.getElementById("rpEach").value, loop:1, eachDone:1 });
   recite.repeat = false;
   closeSheet();
+
   if (!recite.active) {
     try { await loadAyatData(); } catch (e) { return; }
     buildAyatIndex(); recite.active = true;
