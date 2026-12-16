@@ -1853,12 +1853,12 @@ function getNextPrayer(prayers) {
    ========================================================= */
 const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "hajj", "duaa", "dhikr"];
 const ADAB_ORDER = ["mahasin", "muamalat", "yawmi"];
-const TARHIB_ORDER = ["salahWarn", "masawi", "zeena"];
+const TARHIB_ORDER = ["all"];
 /* صفحات الأحاديث: فضائل الأعمال، والأخلاق والآداب (نفس طريقة العرض والبحث) */
 const HPAGES = {
   fadail: { data: () => (typeof fadail !== "undefined" ? fadail : []), order: FADAIL_ORDER, pre: "fadail", sec: "fsec-" },
   adab:   { data: () => (typeof adab !== "undefined" ? adab : []),     order: ADAB_ORDER,   pre: "adab",   sec: "asec-" },
-  tarhib: { data: () => (typeof tarhib !== "undefined" ? tarhib : []), order: TARHIB_ORDER, pre: "tarhib", sec: "tsec-" }
+  tarhib: { data: () => (typeof tarhib !== "undefined" ? tarhib : []), order: TARHIB_ORDER, pre: "tarhib", sec: "tsec-", flat: true }
 };
 /* أسماء الأقسام القديمة تُحوَّل إلى القسم الذي دُمجت فيه */
 const FADAIL_ALIAS = { rawatib:"salah", witr:"salah", tatawwu:"siyam", azkarSalah:"dhikr", azkarSabah:"dhikr", azkarNawm:"dhikr" };
@@ -1867,20 +1867,22 @@ function fadailCountLabel(n){
 }
 function buildFadail(key){
   const P = HPAGES[key || "fadail"];
-  const index = document.getElementById(P.pre + "Index");
+  const index = document.getElementById(P.pre + "Index") || document.createElement("nav");
   const list = document.getElementById(P.pre + "List");
   const D = P.data();
   if (!index || !list || !D.length) return;
   const cats = P.order.map(id => D.find(c => c.id === id)).filter(Boolean)
     .concat(D.filter(c => !P.order.includes(c.id)));
   cats.forEach(cat => {
-    // رابط سريع في أعلى الصفحة
+    // رابط سريع في أعلى الصفحة (الصفحات بلا أقسام لا تحتاجه)
+    if (!P.flat) {
     const chip = document.createElement("button");
     chip.className = "fadail-chip";
     chip.dataset.cat = cat.id;
     chip.textContent = cat.title;
     chip.onclick = () => scrollToFadail(cat.id, false, key);
     index.appendChild(chip);
+    }
 
     // عنوان القسم ثم أحاديثه
     const sec = document.createElement("section");
@@ -1892,7 +1894,7 @@ function buildFadail(key){
     h.querySelector(".fs-title").textContent = cat.title;
     h.querySelector(".fs-count").textContent = fadailCountLabel(cat.items.length);
     sec.dataset.total = cat.items.length;
-    sec.appendChild(h);
+    if (!P.flat) sec.appendChild(h);
     cat.items.forEach((it, n) => {
       const card = document.createElement("div");
       card.className = "hadith-card";
