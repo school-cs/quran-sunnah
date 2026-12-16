@@ -2586,8 +2586,16 @@ function ensureReciteAudio(){
       reciteFallback();
     }, 150);
   });
-  recite.audio.addEventListener("playing", () => { if (!isSilent()) { clearTimeout(recite.stallT); recite.playing = true; updateReciteUI(); } });
+  recite.audio.addEventListener("playing", () => { if (!isSilent()) { clearTimeout(recite.stallT); recite.playing = true; updateReciteUI(); reciteSoundHint(); } });
   recite.audio.addEventListener("pause", () => { if (!isSilent()) { recite.playing = false; updateReciteUI(); } });
+}
+/* 🔊 تنبيه لمرة واحدة: بعض المتصفحات تكتم صوت المواقع دون أي رسالة */
+function reciteSoundHint(){
+  try {
+    if (localStorage.getItem("reciteHint")) return;
+    localStorage.setItem("reciteHint", "1");
+  } catch (e) { return; }
+  if (typeof showToast === "function") showToast("🔊 إذا لم تسمع التلاوة: ارفع صوت الوسائط، وتأكد أن الصوت مسموح للموقع في إعدادات المتصفح");
 }
 function reciteFallback(){
     const step = (recite.srcStep || 0) + 1;
@@ -2600,7 +2608,7 @@ function reciteFallback(){
       return;
     }
     recite.playing = false;
-    updateReciteUI("تعذّر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم اضغط ▶");
+    updateReciteUI("تعذّر تشغيل التلاوة. تأكد من الاتصال بالإنترنت، وأن الصوت مسموح للموقع في إعدادات المتصفح، ثم اضغط ▶");
 }
 function startAudio(url){
   ensureReciteAudio();
