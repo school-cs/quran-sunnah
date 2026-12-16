@@ -21,10 +21,25 @@ let ayahTimer = null;     // مؤقّت شريط الآيات
   completionMode = val;
   localStorage.setItem('completionMode', val);
 }
+/* ✅ قراءة آمنة من التخزين: أي قيمة تالفة أو بصيغة قديمة تُتجاهل ولا توقف التطبيق */
+function lsJSON(key, def, ok){
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw == null) return def;
+    const v = JSON.parse(raw);
+    if (ok && !ok(v)) { localStorage.removeItem(key); return def; }
+    return v;
+  } catch (e) { try { localStorage.removeItem(key); } catch (_) {} return def; }
+}
+const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const isArr = Array.isArray;
+// ✅ تسجيل الراوتر مبكرًا: لو تعطل جزء لاحق تبقى أزرار الأقسام تعمل
+window.addEventListener("hashchange", () => handleRoute());
 let max = parseInt(localStorage.getItem('max') || '100');
+if (!(max > 0)) max = 100;
 let count = 0, currentZikr = '';
 const today = new Date().toLocaleDateString('en-CA'); // ✅ تاريخ محلي وليس UTC
-const stats = JSON.parse(localStorage.getItem('stats') || '{}');
+const stats = lsJSON('stats', {}, isObj);
 let audioCtx = null;
 
 /* ✅ DOM Cache */
@@ -615,6 +630,7 @@ function setFontSize(size){
 
 
 window.onload = () => {
+ try {
 
   /* ✅ التحقق من يوم جديد */
   const todayKey = today;
@@ -661,6 +677,7 @@ window.onload = () => {
 
   const tapSel = document.getElementById("tapVibrate");
   if (tapSel) tapSel.value = tapVibrate;
+} catch (e) { console.error(e); }
 handleRoute(); // ✅ تفعيل الراوتر عند تحميل الصفحة
 
 };
@@ -1043,7 +1060,7 @@ function formatTime12(hm){
   return `${h}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 function getCachedPrayers(){
-  try { return JSON.parse(localStorage.getItem("lastPrayerTimes") || "null"); }
+  try { return lsJSON("lastPrayerTimes", null, isObj); }
   catch(e){ return null; }
 }
 function currentSuggestion(){
@@ -1135,7 +1152,7 @@ if (window.matchMedia){
    📿 السبحة: ذكر خاص + عدد مخصص
    ========================================================= */
 function getCustomZikr(){
-  try { return JSON.parse(localStorage.getItem("customZikr") || "[]"); }
+  try { return lsJSON("customZikr", [], v => isArr(v) && v.every(x => typeof x === "string")); }
   catch(e){ return []; }
 }
 function loadCustomZikr(){
@@ -1202,7 +1219,7 @@ function setCustomMax(){
    📊 سجل أسبوعي للسبحة
    ========================================================= */
 function getHistory(){
-  try { return JSON.parse(localStorage.getItem("tasbeehHistory") || "{}"); }
+  try { return lsJSON("tasbeehHistory", {}, isObj); }
   catch(e){ return {}; }
 }
 function addHistory(){
@@ -1270,7 +1287,7 @@ function renderWeekly(){
    ⭐ المفضلة
    ========================================================= */
 function getFavorites(){
-  try { return JSON.parse(localStorage.getItem("favorites") || "[]"); }
+  try { return lsJSON("favorites", [], v => isArr(v) && v.every(x => isObj(x) && typeof x.text === "string")); }
   catch(e){ return []; }
 }
 function isFav(text){
@@ -1516,7 +1533,7 @@ function handleRoute() {
 }
 
 // ✅ الاستماع لتغير الرابط
-window.addEventListener("hashchange", handleRoute);
+// (مسجَّل في أعلى الملف حتى يعمل التنقل دائمًا)
    
    /* =========================
    أدوات مساعدة
@@ -2812,7 +2829,7 @@ function rangeNext(){
    ========================================================= */
 function todayKey(d = new Date()){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function daysBetween(a, b){ return Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 86400000); }
-function getKhatma(){ try { return JSON.parse(localStorage.getItem("khatma") || "null"); } catch (e) { return null; } }
+function getKhatma(){ return lsJSON("khatma", null, v => isObj(v) && v.days > 0 && typeof v.reached === "number" && typeof v.start === "string"); }
 function saveKhatma(k){ if (k) localStorage.setItem("khatma", JSON.stringify(k)); else localStorage.removeItem("khatma"); }
 
 function khatmaStatus(k){
@@ -2977,22 +2994,41 @@ function openMushafAtAyah(s, a){
    📅 التقويم الهجري (أم القرى) والميلادي
    ========================================================= */
 function getHijriOffset(){ return parseInt(localStorage.getItem("hijriOffset") || "0", 10) || 0; }
-function setHijriOffset(v){ localStorage.setItem("hijriOffset", String(parseInt(v, 10) || 0)); renderCalendarToday(); }
+function setHijriOffset(v){ localStorage.setItem("hijriOffset", String(parseInt(v, 10) || 0)); renderCalendarToday(); try { renderOccasionBar(); } catch (e) {} }
 function calLocale(){ return (typeof currentLang === "function" && currentLang() === "en") ? "en" : "ar"; }
+/* أسماء الشهور مكتوبة هنا: متصفحات أندرويد لا تحمل دائمًا أسماء التقويم الهجري بالعربية */
+const H_MONTHS_AR = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+const H_MONTHS_EN = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhu al-Qadah","Dhu al-Hijjah"];
+const G_MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const G_MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const G_WD_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const G_WD_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+/* التاريخ الهجري بالأرقام فقط (أم القرى) مع تعديل المستخدم */
+function hijriNum(date){
+  try {
+    const d = new Date(date); d.setDate(d.getDate() + getHijriOffset());
+    const o = {};
+    new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"numeric", year:"numeric" })
+      .formatToParts(d).forEach(p => o[p.type] = p.value);
+    const r = { d: parseInt(o.day, 10), m: parseInt(o.month, 10), y: parseInt(o.year, 10) };
+    return r.d && r.m && r.y ? r : null;
+  } catch (e) { return null; }
+}
 function hijriParts(date){
-  const d = new Date(date); d.setDate(d.getDate() + getHijriOffset());
-  const f = new Intl.DateTimeFormat(calLocale() + "-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"long", year:"numeric" });
-  const parts = {}; f.formatToParts(d).forEach(p => parts[p.type] = p.value);
-  const num = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"numeric" }).formatToParts(d);
-  num.forEach(p => { if (p.type === "day") parts.dayNum = +p.value; if (p.type === "month") parts.monthNum = +p.value; });
-  return parts;
+  const n = hijriNum(date);
+  if (!n) return { day: "", month: "", year: "", dayNum: 0, monthNum: 0 };
+  const names = calLocale() === "en" ? H_MONTHS_EN : H_MONTHS_AR;
+  return { day: n.d, month: names[n.m - 1] || "", year: n.y, dayNum: n.d, monthNum: n.m };
 }
 function hijriString(date){
   const p = hijriParts(date);
-  return calLocale() === "en" ? `${p.day} ${p.month} ${p.year} AH` : `${p.day} ${p.month} ${String(p.year).replace(/\s*هـ$/, "")} هـ`;
+  if (!p.dayNum) return "";
+  return calLocale() === "en" ? `${p.day} ${p.month} ${p.year} AH` : `${p.day} ${p.month} ${p.year} هـ`;
 }
 function gregString(date){
-  return new Intl.DateTimeFormat(calLocale() === "en" ? "en-GB" : "ar-u-nu-latn", { weekday:"long", day:"numeric", month:"long", year:"numeric" }).format(date) + (calLocale() === "en" ? "" : " م");
+  const d = new Date(date), en = calLocale() === "en";
+  return en ? `${G_WD_EN[d.getDay()]}, ${d.getDate()} ${G_MONTHS_EN[d.getMonth()]} ${d.getFullYear()}`
+            : `${G_WD_AR[d.getDay()]}، ${d.getDate()} ${G_MONTHS_AR[d.getMonth()]} ${d.getFullYear()} م`;
 }
 function renderCalendarToday(){
   const h = document.getElementById("calHijri"), g = document.getElementById("calGreg");
@@ -3014,9 +3050,9 @@ function renderCalendarMonth(){
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
   const days = new Date(y, m + 1, 0).getDate();
   const first = new Date(y, m, 1).getDay();           // 0 = الأحد
-  const gTitle = new Intl.DateTimeFormat(en ? "en-GB" : "ar-u-nu-latn", { month:"long", year:"numeric" }).format(calMonth);
+  const gTitle = `${(en ? G_MONTHS_EN : G_MONTHS_AR)[m]} ${y}`;
   const h1 = hijriParts(new Date(y, m, 1)), h2 = hijriParts(new Date(y, m, days));
-  const hTitle = h1.month === h2.month ? `${h1.month} ${String(h1.year).replace(/\s*هـ$/, "")}` : `${h1.month} – ${h2.month} ${String(h2.year).replace(/\s*هـ$/, "")}`;
+  const hTitle = !h1.dayNum ? "" : h1.month === h2.month ? `${h1.month} ${h1.year}` : `${h1.month} – ${h2.month} ${h2.year}`;
   const wd = en ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
   const today = new Date(); const isToday = d => d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
   let cells = "";
@@ -3052,7 +3088,7 @@ async function openPageTafsir(){
 /* =========================================================
    🌱 ختمة التدبّر: آية أو آيتان أو صفحة كل يوم
    ========================================================= */
-function getTad(){ try { return JSON.parse(localStorage.getItem("tadabbur") || "null"); } catch (e) { return null; } }
+function getTad(){ return lsJSON("tadabbur", null, v => isObj(v) && typeof v.unit === "string" && typeof v.pos === "number" && typeof v.start === "string"); }
 function saveTad(t){ if (t) localStorage.setItem("tadabbur", JSON.stringify(t)); else localStorage.removeItem("tadabbur"); }
 function tadUnitLabel(u){ return u === "page" ? "صفحة كل يوم" : u === "ayah2" ? "آيتان كل يوم" : "آية كل يوم"; }
 const TOTAL_AYAT = 6236;
@@ -3103,7 +3139,7 @@ async function renderTadabburCard(){
     body = mushafCrops(list, { noCaption: true })
          + `<small class="hz-pg">${list.map(([s, a]) => "سورة " + quranSurahs[s - 1].n + " · الآية " + toArabicDigits(a)).join(" — ")} · اضغط لفتح الصفحة</small>`;
   }
-  const note = (JSON.parse(localStorage.getItem("tadNotes") || "{}"))[tadKey(t)] || "";
+  const note = lsJSON("tadNotes", {}, isObj)[tadKey(t)] || "";
   const where = P.page ? "صفحة " + toArabicDigits(P.page) + " · سورة " + surahOfPage(P.page).n
     : (() => { const f = HZA[P.idx[0]], l = HZA[P.idx[P.idx.length - 1]];
         return f[0] === l[0] ? "سورة " + quranSurahs[f[0] - 1].n + " " + toArabicDigits(f[1]) + (l[1] !== f[1] ? "–" + toArabicDigits(l[1]) : "")
@@ -3142,7 +3178,7 @@ function openTadToday(){
 }
 function saveTadNote(v){
   const t = getTad(); if (!t) return;
-  const all = JSON.parse(localStorage.getItem("tadNotes") || "{}");
+  const all = lsJSON("tadNotes", {}, isObj);
   if (v.trim()) all[tadKey(t)] = v; else delete all[tadKey(t)];
   localStorage.setItem("tadNotes", JSON.stringify(all));
 }
@@ -3253,7 +3289,7 @@ async function tadListen(){
    حفظ جديد كل يوم + مراجعة قريبة (آخر ٥ أوراد) + مراجعة بعيدة
    تدور على المحفوظ القديم. لا يتقدّم إلا بضغط «حفظت ورد اليوم».
    ========================================================= */
-function getHifz(){ try { return JSON.parse(localStorage.getItem("hifzPlan") || "null"); } catch (e) { return null; } }
+function getHifz(){ return lsJSON("hifzPlan", null, v => isObj(v) && typeof v.unit === "string" && typeof v.pos === "number" && isArr(v.hist) && typeof v.start === "string"); }
 function saveHifz(h){ if (h) localStorage.setItem("hifzPlan", JSON.stringify(h)); else localStorage.removeItem("hifzPlan"); }
 var hifzSurahStart = null, HZA = null;   // var: تُستخدم قبل موضعها في الملف
 /* ترتيب الآيات من بيانات صفحات مصحف المدينة نفسها (بلا أي نص آخر) */
@@ -3753,7 +3789,7 @@ function openDailyHadith(it){
    📊 ملخص الأسبوع (صفحات المصحف، الأذكار المكتملة، التسبيح)
    ========================================================= */
 function getActLog(){
-  try { return JSON.parse(localStorage.getItem("actLog") || "{}"); } catch (e) { return {}; }
+  return lsJSON("actLog", {}, isObj);
 }
 function logActivity(type, val){
   try {
@@ -3818,24 +3854,18 @@ try { renderDailyHadith(); renderWeekCard(); } catch (e) {}
 /* =========================================================
    🗓️ التاريخ الهجري والمناسبات + تذكير الكهف والملك
    ========================================================= */
-function hijriParts(d){
-  try {
-    const o = {};
-    new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day:"numeric", month:"numeric", year:"numeric" })
-      .formatToParts(d).forEach(p => o[p.type] = p.value);
-    const r = { d: +o.day, m: +o.month, y: parseInt(o.year) };
-    return r.d && r.m ? r : null;
-  } catch (e) { return null; }
-}
 function hijriLabel(d){
-  try { return new Intl.DateTimeFormat((typeof currentLang === "function" && currentLang() === "en") ? "en-u-ca-islamic-umalqura" : "ar-SA-u-ca-islamic-umalqura", { weekday:"long", day:"numeric", month:"long", year:"numeric" }).format(d); }
-  catch (e) { return ""; }
+  try {
+    const en = calLocale() === "en";
+    const wd = (en ? G_WD_EN : G_WD_AR)[new Date(d).getDay()];
+    return (en ? wd + ", " : wd + "، ") + hijriString(d);
+  } catch (e) { return ""; }
 }
 function occasionsFor(now){
   const list = [];
   const h = now.getHours(), w = now.getDay();
   const tmr = new Date(now); tmr.setDate(now.getDate() + 1);
-  const H = hijriParts(now), T = hijriParts(tmr);
+  const H = hijriNum(now), T = hijriNum(tmr);
   const siyam = () => navigate("fadail-siyam");
   const noFast = x => x && ((x.m === 10 && x.d === 1) || (x.m === 12 && x.d >= 10 && x.d <= 13));
   // الجمعة وليلتها: سورة الكهف
