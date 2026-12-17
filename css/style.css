@@ -1881,3 +1881,6 @@ body.night .hadith-card .card-tools .emo-ic .ui-ic{ color:#5eead4; }
 .hadith-card .card-tools .star-btn.on .emo-ic .ui-ic{ fill:#f59e0b; color:#f59e0b; }
 @media (max-width:340px){ .hadith-card .card-tools .mini-btn{ font-size:11px; } }
 body.elder .hadith-card .card-tools .mini-btn{ font-size:13px; min-height:58px !important; }
+.qibla-help ol{ padding-inline-start:20px; display:flex; flex-direction:column; gap:8px; line-height:1.8; }
+.qibla-help p{ margin:0 0 6px; font-weight:700; }
+.link-btn{ display:inline; width:auto !important; min-height:0 !important; padding:0 !important; margin:0; background:none !important; border:0; box-shadow:none !important; color:var(--primary) !important; text-decoration:underline; font:inherit; cursor:pointer; }

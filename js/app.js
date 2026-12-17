@@ -4742,11 +4742,41 @@ function onQiblaOrient(e){
   qiblaState.heading = (h + so + 360) % 360;
   drawQibla();
 }
+function qiblaPermHelp(){
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const steps = ios ? [
+    "أغلقي التطبيق أو صفحة Safari تمامًا (اسحبيه من قائمة التطبيقات المفتوحة) ثم افتحيه من جديد.",
+    "ادخلي مواقيت الصلاة واضغطي «تشغيل البوصلة»، وعند ظهور السؤال اختاري «سماح».",
+    "إن لم يظهر السؤال: الإعدادات ← Safari ← متقدم ← بيانات مواقع الويب، احذفي بيانات الموقع school-cs.github.io ثم أعيدي المحاولة (سيُحذف معها تقدّمك المحفوظ في التطبيق، فاحفظي نسخة احتياطية من الإعدادات أولًا).",
+    "وتأكدي من: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← معايرة البوصلة (ضمن خدمات النظام) مفعّلة."
+  ] : [
+    "افتحي إعدادات المتصفح (Chrome أو سامسونج) ← إعدادات المواقع ← أجهزة الاستشعار الحركية، واسمحي بها للموقع school-cs.github.io.",
+    "أو اضغطي على رمز القفل بجانب الرابط أعلى المتصفح ← الأذونات ← أجهزة الاستشعار ← سماح.",
+    "ثم أعيدي تحميل الصفحة واضغطي «تشغيل البوصلة»."
+  ];
+  const wrap = document.createElement("div");
+  wrap.className = "qibla-help";
+  const p = document.createElement("p");
+  p.textContent = "المتصفح منع التطبيق من قراءة حساس البوصلة. لتفعيله:";
+  const ol = document.createElement("ol");
+  steps.forEach(t => { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+  const note = document.createElement("p");
+  note.className = "tf-range";
+  note.textContent = "وإلى أن تفعّليه: استخدمي درجة القبلة الظاهرة مع تطبيق البوصلة في جوالك.";
+  wrap.append(p, ol, note);
+  openSheet("🧭 السماح باستخدام البوصلة", wrap);
+}
 async function startQiblaCompass(){
   try {
     if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
       const r = await DeviceOrientationEvent.requestPermission();
-      if (r !== "granted") { alertSoft("لم يُسمح باستخدام البوصلة"); return; }
+      if (r !== "granted") { qiblaPermHelp(); return; }
+    }
+  } catch (e) {}
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const res = await Promise.all(["magnetometer", "accelerometer", "gyroscope"].map(n => navigator.permissions.query({ name: n }).then(x => x.state).catch(() => "granted")));
+      if (res.includes("denied")) { qiblaPermHelp(); return; }
     }
   } catch (e) {}
   if (!("DeviceOrientationEvent" in window)) { alertSoft("جهازك لا يدعم البوصلة. استخدم درجة القبلة الظاهرة."); return; }
@@ -4754,7 +4784,12 @@ async function startQiblaCompass(){
   window.addEventListener("deviceorientationabsolute", onQiblaOrient);
   window.addEventListener("deviceorientation", onQiblaOrient);
   renderQibla();
-  setTimeout(() => { if (qiblaState.on && qiblaState.heading == null) { const st = document.getElementById("qiblaStatus"); if (st) st.textContent = "لم تصل قراءة من حساس البوصلة. جرّب من الجوال، أو استخدم الدرجة أعلاه."; } }, 3500);
+  setTimeout(() => {
+    if (qiblaState.on && qiblaState.heading == null) {
+      const st = document.getElementById("qiblaStatus");
+      if (st) { st.innerHTML = ""; st.append("لم تصل قراءة من حساس البوصلة. "); const b = document.createElement("button"); b.type = "button"; b.className = "link-btn"; b.textContent = "كيف أفعّلها؟"; b.onclick = qiblaPermHelp; st.appendChild(b); }
+    }
+  }, 3500);
 }
 function stopQiblaCompass(){
   qiblaState.on = false; qiblaState.heading = null;
