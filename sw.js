@@ -1,5 +1,5 @@
 // ✅ غيّر رقم الإصدار عند كل تحديث لـ index.html ليصل التحديث للمستخدمين
-const CACHE_NAME = 'quran-app-cache-v43';
+const CACHE_NAME = 'quran-app-cache-v45';
 // 📖 صفحات المصحف في ذاكرة مستقلة لا تُحذف عند تحديث التطبيق
 const MUSHAF_CACHE = 'quran-app-mushaf-v1';
 
@@ -36,7 +36,7 @@ const FILES_TO_CACHE = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(FILES_TO_CACHE))
+      .then(cache => cache.addAll(FILES_TO_CACHE.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -92,7 +92,8 @@ self.addEventListener('fetch', event => {
   // ✅ الصفحة نفسها: الشبكة أولًا، ثم النسخة المحفوظة عند انقطاع الإنترنت
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      // no-cache: يتحقق من الخادم في كل مرة، فلا تبقى نسخة قديمة من ذاكرة المتصفح
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then(res => {
           if (res && res.status === 200) {
             const copy = res.clone();
@@ -110,7 +111,7 @@ self.addEventListener('fetch', event => {
   // ✅ باقي ملفات الموقع (التنسيق، البيانات، الكود، الأيقونات):
   // من الإنترنت أولًا لتصل التحديثات فورًا، ومن الذاكرة عند الانقطاع
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then(res => {
         if (res && res.status === 200) {
           const copy = res.clone();

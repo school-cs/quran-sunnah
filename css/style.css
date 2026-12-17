@@ -1611,3 +1611,20 @@ body.night .more-item .ui-ic{ color:#5eead4; }
 .ob-skip{ background:rgba(15,118,110,.08); color:var(--text); }
 .ob-next{ background:var(--primary); color:#fff; }
 .ob-dots{ direction:rtl; }
+
+/* ✅ أيقونات بدل الإيموجي داخل الأزرار والعناوين */
+.emo-ic{ display:inline-flex; vertical-align:-0.16em; margin-inline-end:.35em; line-height:1; }
+.emo-ic .ui-ic{ width:1.1em; height:1.1em; }
+.mr-top .emo-ic, .mr-audio .emo-ic, .header-btn .emo-ic, .qt-ic .emo-ic, .ct-ic .emo-ic{ margin:0; }
+.mr-top button, .mr-audio button{ display:inline-flex; align-items:center; justify-content:center; }
+.mr-top .emo-ic .ui-ic, .mr-audio .emo-ic .ui-ic{ width:22px; height:22px; }
+.header-btn{ display:inline-flex; align-items:center; justify-content:center; }
+.header-btn .ui-ic{ width:22px; height:22px; color:var(--primary); }
+.qt-ic{ display:flex; justify-content:center; color:var(--primary); }
+.qt-ic .ui-ic{ width:26px; height:26px; }
+h2 .emo-ic, h3 .emo-ic{ color:var(--primary); }
+body.night h2 .emo-ic, body.night .header-btn .ui-ic, body.night .qt-ic{ color:#5eead4; }
+.dashboard .hub-tile{ min-height:96px; }
+.dashboard .hub-tile .tile-src{ font-size:12px; opacity:.7; font-weight:500; }
+#azkarHub.dashboard, #library.dashboard, #hadith.dashboard{ grid-template-columns:repeat(2,1fr); }
+#qtRead .qt-ic, #qtRead .qt-ic .ui-ic{ color:#fff; }

@@ -54,7 +54,7 @@
   <div class="header-wrap">
   <header>
 <strong> القرآن الكريم والسنة النبوية</strong>
-  <button class="header-btn" onclick="navigate('settings')" aria-label="الإعدادات">⚙️</button>
+  <button class="header-btn" onclick="navigate('settings')" aria-label="الإعدادات"><span data-ic="settings"></span></button>
   </header>
     <!-- ✅ شريط الآيات -->
 <div id="ayahBar" class="ayah-bar">
@@ -183,8 +183,8 @@
       <button id="mushafTabJuz" onclick="setMushafTab('juz')">الأجزاء</button>
       <button id="mushafTabSearch" onclick="setMushafTab('search')">البحث في القرآن</button>
     </div>
-    <input type="search" id="mushafFilter" class="mushaf-filter" placeholder="🔍 ابحث عن سورة" oninput="renderMushafList()">
-    <input type="search" id="quranSearch" class="mushaf-filter" placeholder="🔍 اكتب كلمة من القرآن، مثل: الصبر" oninput="scheduleQuranSearch()" style="display:none">
+    <input type="search" id="mushafFilter" class="mushaf-filter" placeholder="ابحث عن سورة" oninput="renderMushafList()">
+    <input type="search" id="quranSearch" class="mushaf-filter" placeholder="اكتب كلمة من القرآن، مثل: الصبر" oninput="scheduleQuranSearch()" style="display:none">
     <p class="qs-info" id="quranSearchInfo" style="display:none"></p>
     <div id="mushafList" class="mushaf-list"></div>
 
@@ -389,10 +389,10 @@
   <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
     الأذكار
   </div>
-  <button onclick="navigate('morning')"><span>🌅 أذكار الصباح</span></button>
-  <button onclick="navigate('evening')"><span>🌙 أذكار المساء</span></button>
-  <button onclick="navigate('prayer')"><span>🕌 أذكار الصلاة</span></button>
-  <button onclick="navigate('sleep')"><span>🌌 أذكار النوم</span></button>
+  <button class="home-tile hub-tile c-amber" onclick="navigate('morning')"><span class="tile-ic" data-ic="morning"></span><span>أذكار الصباح</span></button>
+  <button class="home-tile hub-tile c-blue" onclick="navigate('evening')"><span class="tile-ic" data-ic="evening"></span><span>أذكار المساء</span></button>
+  <button class="home-tile hub-tile c-teal" onclick="navigate('prayer')"><span class="tile-ic" data-ic="prayer"></span><span>أذكار الصلاة</span></button>
+  <button class="home-tile hub-tile c-purple" onclick="navigate('sleep')"><span class="tile-ic" data-ic="sleep"></span><span>أذكار النوم</span></button>
 </div>
 
 <!-- 📚 المكتبة -->
@@ -402,17 +402,20 @@
     اختر من المكتبة
   </div>
 
-<button onclick="navigate('names')">
+<button class="home-tile hub-tile c-amber" onclick="navigate('names')">
+    <span class="tile-ic" data-ic="sparkles"></span>
     <span>أسماء الله الحسنى</span>
     <small class="tile-src">شرح السعدي</small>
   </button>
 
-<button onclick="navigate('asma2')">
+<button class="home-tile hub-tile c-purple" onclick="navigate('asma2')">
+ <span class="tile-ic" data-ic="sparkles"></span>
  <span>أسماء الله الحسنى</span>
  <small class="tile-src">محمد مصطفى</small>
   </button>
 
-<button onclick="navigate('hadith')">
+<button class="home-tile hub-tile c-teal" onclick="navigate('hadith')">
+  <span class="tile-ic" data-ic="hadith"></span>
   <span>الأحاديث النبوية</span>
 </button>
 </div>
@@ -425,13 +428,16 @@
   <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
     الأحاديث النبوية من صحيحي البخاري ومسلم
   </div>
-<button onclick="navigate('fadail')">
+<button class="home-tile hub-tile c-teal" onclick="navigate('fadail')">
+  <span class="tile-ic" data-ic="award"></span>
   <span>فضائل الأعمال والأذكار</span>
 </button>
-<button onclick="navigate('adab')">
+<button class="home-tile hub-tile c-blue" onclick="navigate('adab')">
+  <span class="tile-ic" data-ic="heart"></span>
   <span>الأخلاق والآداب</span>
 </button>
-<button onclick="navigate('tarhib')">
+<button class="home-tile hub-tile c-amber" onclick="navigate('tarhib')">
+  <span class="tile-ic" data-ic="triangle-alert"></span>
   <span>التحذير والترهيب</span>
 </button>
 </div>
@@ -443,7 +449,7 @@
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="fadailIndex" aria-label="أقسام الفضائل"></nav>
   <div class="fadail-tools">
-    <input id="fadailSearch" type="search" placeholder="🔍 ابحث في الأحاديث…" oninput="filterFadail()" autocomplete="off">
+    <input id="fadailSearch" type="search" placeholder="ابحث في الأحاديث…" oninput="filterFadail()" autocomplete="off">
     <div class="fadail-filter" id="fadailFilter">
       <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all')">الكل</button>
       <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both')">متفق عليه</button>
@@ -462,7 +468,7 @@
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="adabIndex" aria-label="أقسام الأخلاق والآداب"></nav>
   <div class="fadail-tools">
-    <input id="adabSearch" type="search" placeholder="🔍 ابحث في الأحاديث…" oninput="filterFadail('adab')" autocomplete="off">
+    <input id="adabSearch" type="search" placeholder="ابحث في الأحاديث…" oninput="filterFadail('adab')" autocomplete="off">
     <div class="fadail-filter" id="adabFilter">
       <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all','adab')">الكل</button>
       <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both','adab')">متفق عليه</button>
@@ -480,7 +486,7 @@
   <h2>التحذير والترهيب</h2>
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <div class="fadail-tools">
-    <input id="tarhibSearch" type="search" placeholder="🔍 ابحث في الأحاديث…" oninput="filterFadail('tarhib')" autocomplete="off">
+    <input id="tarhibSearch" type="search" placeholder="ابحث في الأحاديث…" oninput="filterFadail('tarhib')" autocomplete="off">
     <div class="fadail-filter" id="tarhibFilter">
       <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all','tarhib')">الكل</button>
       <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both','tarhib')">متفق عليه</button>
@@ -554,7 +560,7 @@
 </select>
 
     <div class="custom-row">
-      <input id="customZikrInput" type="text" placeholder="✍️ أضف ذكرًا خاصًا بك">
+      <input id="customZikrInput" type="text" placeholder="أضف ذكرًا خاصًا بك">
       <button class="mini-btn" onclick="addCustomZikr()">＋ إضافة</button>
       <button class="mini-btn" id="deleteCustomZikrBtn" style="display:none" onclick="deleteCustomZikr()">🗑️ حذف</button>
     </div>  

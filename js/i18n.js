@@ -266,6 +266,7 @@ const I18N_RULES = [
 ];
 
 let I18N_NORM = null;   // نسخة موحّدة الترتيب للتشكيل (مثل الشدة والكسرة) لتطابق النصوص مهما اختلف ترتيب كتابتها
+let I18N_STRIP = null;
 function trUI(text){
   const t = String(text).replace(/\s+/g, " ").trim();
   if (!t) return null;
@@ -273,6 +274,16 @@ function trUI(text){
   if (!I18N_NORM) { I18N_NORM = {}; for (const k in I18N_EN) I18N_NORM[k.normalize("NFC")] = I18N_EN[k]; }
   const tn = t.normalize("NFC");
   if (Object.prototype.hasOwnProperty.call(I18N_NORM, tn)) return I18N_NORM[tn];
+  // بعد تحويل الإيموجي إلى أيقونات: مطابقة المفتاح دون الإيموجي في بدايته
+  if (!I18N_STRIP) {
+    I18N_STRIP = {};
+    const lead = /^[\s\u2600-\u27BF\u2B50\u23F0-\u23FF\uFE0F\u200d]*(?:[\uD83C-\uDBFF][\uDC00-\uDFFF][\uFE0F\u200d]*)*\s*/;
+    for (const k in I18N_EN) {
+      const sk = k.replace(lead, "").normalize("NFC");
+      if (sk && sk !== k && !(sk in I18N_STRIP)) I18N_STRIP[sk] = String(I18N_EN[k]).replace(lead, "");
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(I18N_STRIP, tn)) return I18N_STRIP[tn];
   for (const [re, fn] of I18N_RULES) {
     const m = t.match(re);
     if (m) { const r = fn(m); if (r) return r; }
