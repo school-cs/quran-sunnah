@@ -1628,3 +1628,46 @@ body.night h2 .emo-ic, body.night .header-btn .ui-ic, body.night .qt-ic{ color:#
 .dashboard .hub-tile .tile-src{ font-size:12px; opacity:.7; font-weight:500; }
 #azkarHub.dashboard, #library.dashboard, #hadith.dashboard{ grid-template-columns:repeat(2,1fr); }
 #qtRead .qt-ic, #qtRead .qt-ic .ui-ic{ color:#fff; }
+
+/* ===== تنسيق موحّد (v46) ===== */
+/* صفحات الأذكار والمكتبة والأحاديث: بطاقات تحت بعض بارتفاع متوسط */
+#azkarHub.dashboard, #library.dashboard, #hadith.dashboard{ grid-template-columns:1fr; gap:10px; align-content:start; }
+.dashboard .hub-tile{ min-height:82px; padding:10px 12px; gap:5px; }
+.dashboard .hub-tile .tile-ic .ui-ic{ width:26px; height:26px; }
+.dashboard .hub-tile span:not(.tile-ic){ font-size:16px; font-weight:700; }
+
+/* حديث اليوم: الأزرار الأربعة في سطر واحد */
+.daily-card .card-tools{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
+.daily-card .card-tools .mini-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:52px !important; padding:6px 2px; margin:0; width:100%;
+  font-size:11.5px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border-radius:12px;
+}
+.daily-card .card-tools .emo-ic{ margin:0; }
+.daily-card .card-tools .emo-ic .ui-ic{ width:20px; height:20px; color:var(--primary); }
+body.night .daily-card .card-tools .emo-ic .ui-ic{ color:#5eead4; }
+@media (max-width:340px){ .daily-card .card-tools .mini-btn{ font-size:10.5px; } }
+.star-btn.on .emo-ic .ui-ic{ fill:#f59e0b; color:#f59e0b; }
+
+/* بطاقات القرآن: ألوان خفيفة مثل الواجهة */
+.q-tile{ border-bottom:3px solid var(--tile, var(--primary)); background:linear-gradient(to bottom, var(--card), var(--tile-soft, var(--primary-soft))); }
+.q-tile .qt-ic .ui-ic{ color:var(--tile, var(--primary)); }
+#qtRead{ --tile:var(--primary); --tile-soft:var(--primary-soft); background:linear-gradient(to bottom, var(--card), var(--primary-soft)); color:inherit; border-color:rgba(0,0,0,.06); border-bottom:3px solid var(--primary); }
+#qtRead .qt-ic, #qtRead .qt-ic .ui-ic{ color:var(--primary); }
+#qtMark{ --tile:var(--amber);  --tile-soft:var(--amber-soft); }
+#qtKhatma{ --tile:var(--blue);   --tile-soft:var(--blue-soft); }
+#qtTad{ --tile:#16a34a; --tile-soft:rgba(22,163,74,.10); }
+#qtHifz{ --tile:var(--purple); --tile-soft:var(--purple-soft); }
+#qtOffline{ --tile:#64748b; --tile-soft:rgba(100,116,139,.12); }
+.q-tile.active{ background:var(--tile-soft); border-color:var(--tile); color:inherit; }
+body.night .q-tile, body.night #qtRead{ background:linear-gradient(to bottom, var(--card), var(--tile-soft)); color:inherit; }
+body.night #qtRead .qt-ic .ui-ic{ color:#5eead4; }
+
+/* قائمة «المزيد»: نفس ألوان البطاقات */
+.more-item:nth-child(4n+1){ --tile:var(--primary); --tile-soft:var(--primary-soft); }
+.more-item:nth-child(4n+2){ --tile:var(--amber);  --tile-soft:var(--amber-soft); }
+.more-item:nth-child(4n+3){ --tile:var(--blue);   --tile-soft:var(--blue-soft); }
+.more-item:nth-child(4n+4){ --tile:var(--purple); --tile-soft:var(--purple-soft); }
+.more-item{ background:linear-gradient(to bottom, var(--card), var(--tile-soft)); border-bottom:3px solid var(--tile); }
+.more-item .ui-ic{ color:var(--tile); }
