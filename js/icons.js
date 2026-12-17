@@ -3,7 +3,7 @@ const ICONS = {
  "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
  "quran": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />",
  "azkar": "<path d=\"M12 2v2\" /> <path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\" /> <path d=\"M16 12a4 4 0 0 0-4-4\" /> <path d=\"m19 5-1.256 1.256\" /> <path d=\"M20 12h2\" />",
- "tasbeeh": "<circle cx=\"8.70\" cy=\"15.32\" r=\"1.25\" /> <circle cx=\"6.28\" cy=\"12.90\" r=\"1.25\" /> <circle cx=\"5.40\" cy=\"9.60\" r=\"1.25\" /> <circle cx=\"6.28\" cy=\"6.30\" r=\"1.25\" /> <circle cx=\"8.70\" cy=\"3.88\" r=\"1.25\" /> <circle cx=\"12.00\" cy=\"3.00\" r=\"1.25\" /> <circle cx=\"15.30\" cy=\"3.88\" r=\"1.25\" /> <circle cx=\"17.72\" cy=\"6.30\" r=\"1.25\" /> <circle cx=\"18.60\" cy=\"9.60\" r=\"1.25\" /> <circle cx=\"17.72\" cy=\"12.90\" r=\"1.25\" /> <circle cx=\"15.30\" cy=\"15.32\" r=\"1.25\" /> <path d=\"M12 15.6v2.4\" /> <ellipse cx=\"12\" cy=\"20.4\" rx=\"1.5\" ry=\"2.1\" />",
+ "tasbeeh": "<circle cx=\"20.00\" cy=\"12.00\" r=\"1.5\" /> <circle cx=\"18.93\" cy=\"16.00\" r=\"1.5\" /> <circle cx=\"16.00\" cy=\"18.93\" r=\"1.5\" /> <circle cx=\"12.00\" cy=\"20.00\" r=\"1.5\" /> <circle cx=\"8.00\" cy=\"18.93\" r=\"1.5\" /> <circle cx=\"5.07\" cy=\"16.00\" r=\"1.5\" /> <circle cx=\"4.00\" cy=\"12.00\" r=\"1.5\" /> <circle cx=\"5.07\" cy=\"8.00\" r=\"1.5\" /> <circle cx=\"8.00\" cy=\"5.07\" r=\"1.5\" /> <circle cx=\"12.00\" cy=\"4.00\" r=\"1.5\" /> <circle cx=\"16.00\" cy=\"5.07\" r=\"1.5\" /> <circle cx=\"18.93\" cy=\"8.00\" r=\"1.5\" />",
  "more": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
  "dua": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" /> <path d=\"M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z\" />",
  "morning": "<path d=\"M12 3v6\" /> <path d=\"M16 17a4 4 0 0 0-8 0\" /> <path d=\"m19.07 9.93-1.41 1.41\" /> <path d=\"M2 17h2\" /> <path d=\"M20 17h2\" /> <path d=\"M22 21H2\" /> <path d=\"m4.93 9.93 1.41 1.41\" /> <path d=\"m9 6 3-3 3 3\" />",
@@ -100,7 +100,7 @@ function iconizeText(n){
   const key = EMOJI_KEYS.find(k => rest.startsWith(k));
   if (!key) return;
   const p = n.parentElement;
-  if (!p || p.closest(ICONIZE_SKIP)) return;
+  if (!p || (p.closest(ICONIZE_SKIP) && !p.closest("button"))) return;
   const span = document.createElement("span");
   span.className = "emo-ic";
   span.setAttribute("aria-hidden", "true");
@@ -112,7 +112,7 @@ function iconizeAll(root){
   const r = root || document.body;
   if (!r) return;
   if (r.nodeType === 3) { iconizeText(r); return; }
-  if (r.nodeType !== 1 || (r.closest && r.closest(ICONIZE_SKIP))) return;
+  if (r.nodeType !== 1 || (r.matches && r.matches("script, style, svg, textarea"))) return;
   const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
   const list = []; let t;
   while ((t = w.nextNode())) if (t.nodeValue && /^\s*[\u2600-\u27BF\u2B00-\u2BFF\u23F0-\u23FF\uD83C-\uDBFF]/.test(t.nodeValue)) list.push(t);

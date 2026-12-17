@@ -1671,3 +1671,12 @@ body.night #qtRead .qt-ic .ui-ic{ color:#5eead4; }
 .more-item:nth-child(4n+4){ --tile:var(--purple); --tile-soft:var(--purple-soft); }
 .more-item{ background:linear-gradient(to bottom, var(--card), var(--tile-soft)); border-bottom:3px solid var(--tile); }
 .more-item .ui-ic{ color:var(--tile); }
+
+/* v47: مقاسات موحّدة لبطاقات الصفحات الداخلية */
+.dashboard .hub-tile{ min-height:96px; }
+.dashboard .hub-tile .tile-ic{ width:28px; height:28px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.dashboard .hub-tile .tile-ic .ui-ic{ width:28px; height:28px; }
+.dashboard .hub-tile .tile-src{ margin-top:-2px; }
+#dua .hub-list{ display:grid; grid-template-columns:1fr; gap:10px; padding:0; }
+#dua .hub-list .hub-tile{ width:100%; margin:0; }
+.home-tile.c-teal .tile-ic .ui-ic{ color:var(--primary); }

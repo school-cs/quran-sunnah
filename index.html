@@ -88,6 +88,7 @@
   </div>
 
 
+  <div id="occasionBar" class="occasion-bar hidden" style="grid-column:1/-1;"></div>
   <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
     اختر القسم
   </div>
@@ -140,7 +141,6 @@
     <span class="tile-ic" data-ic="settings"></span>
     <span>الإعدادات</span>
   </button>
-  <div id="occasionBar" class="occasion-bar hidden" style="grid-column:1/-1;"></div>
   <div id="dailyHadith" class="daily-card" style="grid-column:1/-1;"></div>
 
 
@@ -193,8 +193,10 @@
 <div id="dua" class="view hidden">
   <h2>🤲 الدعاء</h2>
 
-  <button onclick="navigate('sunnahDua')">◈ الأدعية من القرآن الكريم والسنة النبوية</button>
-  <button onclick="navigate('jawamiDua')">◈ جوامع الدعاء</button>
+  <div class="dashboard hub-list">
+  <button class="home-tile hub-tile c-teal" onclick="navigate('sunnahDua')"><span class="tile-ic" data-ic="quran"></span><span>الأدعية من القرآن الكريم والسنة النبوية</span></button>
+  <button class="home-tile hub-tile c-purple" onclick="navigate('jawamiDua')"><span class="tile-ic" data-ic="dua"></span><span>جوامع الدعاء</span></button>
+  </div>
 </div>
 
 <div id="sunnahDua" class="view hidden">
