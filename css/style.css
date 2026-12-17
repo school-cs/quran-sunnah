@@ -1798,3 +1798,86 @@ body.night .done-note{ color:#4ade80; }
 .sug-chips .ff-btn{ width:auto; min-height:34px; padding:6px 14px; margin:0; border-radius:99px; box-shadow:none; }
 .sq-btn{ display:inline-flex; align-items:center; gap:6px; }
 .sq-btn .ui-ic{ width:18px; height:18px; color:var(--primary); }
+
+/* ===== v51 ===== */
+/* القبلة */
+.qibla-box{ margin:16px 0 8px; padding:14px; border-radius:18px; background:var(--card); border:1px solid rgba(0,0,0,.06); text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; }
+body.night .qibla-box{ border-color:rgba(255,255,255,.08); }
+.qibla-h{ margin:0; font-size:17px; }
+.qibla-info{ margin:0; font-size:14px; font-weight:600; opacity:.85; }
+.qibla-compass{ width:min(220px, 66vw); aspect-ratio:1; }
+.qibla-svg{ width:100%; height:100%; overflow:visible; }
+.qibla-dial{ transform-origin:100px 100px; transform-box:view-box; transition:transform .25s ease-out; }
+.qd-ring{ fill:rgba(15,118,110,.06); stroke:var(--primary); stroke-width:3; }
+.qd-ticks path{ stroke:var(--primary); stroke-width:3; stroke-linecap:round; opacity:.6; }
+.qd-n{ font:800 20px 'IBM Plex Arabic',sans-serif; fill:#dc2626; text-anchor:middle; }
+.qd-l{ font:700 15px 'IBM Plex Arabic',sans-serif; fill:currentColor; opacity:.6; text-anchor:middle; }
+.qd-needle{ stroke:#b45309; stroke-width:5; stroke-linecap:round; }
+.qd-head{ fill:#b45309; }
+.qd-kaaba{ fill:#111827; stroke:#f59e0b; stroke-width:2; }
+.qd-hub{ fill:var(--primary); }
+.qd-top{ fill:var(--primary); }
+.qibla-status{ margin:0; font-size:14px; font-weight:700; min-height:20px; }
+.qibla-box.aligned{ border-color:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.25); }
+.qibla-box.aligned .qibla-status{ color:#15803d; }
+body.night .qibla-box.aligned .qibla-status{ color:#4ade80; }
+.qibla-btn{ min-height:44px; padding:0 20px; }
+
+/* متابعة الاستماع */
+.listen-resume{ position:absolute; left:10px; right:10px; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:5; display:flex; gap:6px; justify-content:center; }
+.listen-resume.hidden{ display:none; }
+.listen-resume .lr-go{ display:inline-flex; align-items:center; gap:8px; background:var(--primary) !important; color:#fff !important; border:0; border-radius:99px; padding:10px 16px; font:700 14px inherit; font-family:inherit; box-shadow:0 6px 18px rgba(0,0,0,.22); width:auto; height:auto; min-height:44px; }
+.listen-resume .lr-go .ui-ic{ width:20px; height:20px; }
+.listen-resume .lr-x{ width:40px !important; height:40px; border-radius:50%; border:0; background:rgba(0,0,0,.55) !important; color:#fff !important; align-self:center; }
+.mushaf-reader.bars-hidden .listen-resume{ display:none; }
+
+/* السور المحفوظة */
+.hz-surahs{ margin-top:14px; padding-top:12px; border-top:1px dashed rgba(0,0,0,.12); display:flex; flex-direction:column; gap:8px; }
+body.night .hz-surahs{ border-color:rgba(255,255,255,.12); }
+.hz-s-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.hz-s-top small{ font-size:13px; opacity:.75; }
+.hzs-sheet{ display:flex; flex-direction:column; gap:10px; }
+.hzs-sum{ margin:0; text-align:center; font-weight:800; color:var(--primary); }
+.hzs-tools{ display:flex; gap:8px; align-items:center; }
+.hzs-tools input{ flex:1; min-width:0; margin:0; }
+.hzs-tools .mini-btn{ margin:0; white-space:nowrap; }
+.hzs-list{ display:grid; grid-template-columns:1fr; gap:4px; max-height:50vh; overflow:auto; }
+.hzs-item{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:12px; background:rgba(15,118,110,.05); cursor:pointer; }
+.hzs-item input{ width:22px; height:22px; accent-color:var(--primary); flex:none; }
+.hzs-item span{ flex:1; font-weight:700; }
+.hzs-item small{ opacity:.65; font-size:12px; }
+.hzs-save{ min-height:46px; }
+
+/* 👓 وضع كبار السن */
+body.elder{ font-size:18px; }
+body.elder button, body.elder select, body.elder input{ font-size:17px; }
+body.elder .mini-btn{ font-size:15.5px; min-height:44px; padding:8px 14px; }
+body.elder .home-tile span:not(.tile-ic):not(.done-badge){ font-size:16px !important; }
+body.elder .home-tile .tile-ic .ui-ic{ width:30px; height:30px; }
+body.elder .dashboard .home-tile{ min-height:104px; }
+body.elder .dashboard:not(#azkarHub):not(#library):not(#hadith){ grid-template-columns:repeat(2,1fr); }
+body.elder #bottomNav button{ font-size:13px; }
+body.elder #bottomNav .nav-ic .ui-ic{ width:27px; height:27px; }
+body.elder h2{ font-size:26px; }
+body.elder .back-btn{ font-size:17px; min-height:46px; }
+body.elder .touch-count{ font-size:60px !important; }
+body.elder .settings label{ font-size:17px; }
+body.elder .mr-top button{ width:46px !important; min-width:46px; height:48px; }
+body.elder .mr-bottom button{ font-size:17px; height:50px; }
+body.elder .fadail-chip, body.elder .ff-btn{ font-size:15px; min-height:40px; }
+body.elder .daily-card .card-tools .mini-btn{ font-size:12.5px; }
+
+/* أزرار الأحاديث وأسماء الله الحسنى في صف واحد (مثل حديث اليوم) */
+.hadith-card .card-tools{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
+.hadith-card .card-tools .mini-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:52px !important; padding:6px 2px; margin:0; width:100%;
+  font-size:12px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border-radius:12px;
+}
+.hadith-card .card-tools .emo-ic{ margin:0; }
+.hadith-card .card-tools .emo-ic .ui-ic{ width:20px; height:20px; color:var(--primary); }
+body.night .hadith-card .card-tools .emo-ic .ui-ic{ color:#5eead4; }
+.hadith-card .card-tools .star-btn.on .emo-ic .ui-ic{ fill:#f59e0b; color:#f59e0b; }
+@media (max-width:340px){ .hadith-card .card-tools .mini-btn{ font-size:11px; } }
+body.elder .hadith-card .card-tools .mini-btn{ font-size:13px; min-height:58px !important; }

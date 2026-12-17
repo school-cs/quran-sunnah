@@ -1760,6 +1760,7 @@ function getPrayerTimes() {
     pos => {
       const lat = pos.coords.latitude;
       const lon = pos.coords.longitude;
+      try { localStorage.setItem("lastLoc", JSON.stringify({ lat, lon })); renderQibla(); } catch (e) {}
 
       // ✅ السطر المصحح
 
@@ -2653,6 +2654,7 @@ async function toggleRecite(){
   buildAyatIndex();
   const first = MUSHAF_AYAT[mushafPage][2][0];
   recite.active = true;
+  hideListenResume();
   playAyah(first[0], first[1], true);
 }
 
@@ -2789,7 +2791,9 @@ function toggleReciteRepeat(){
   if (typeof showToast === "function") showToast(recite.repeat ? "🔁 تكرار الآية مفعّل" : "أُلغي تكرار الآية");
 }
 function stopRecite(){
+  if (recite.active && recite.s && recite.a) { try { localStorage.setItem("reciteLast", JSON.stringify({ s: recite.s, a: recite.a, t: Date.now() })); } catch (e) {} }
   recite.active = false; recite.playing = false;
+  setTimeout(() => { try { showListenResume(); } catch (e) {} }, 0);
   clearTimeout(recite.stallT);
   if (typeof clearReciteTimer === "function") clearReciteTimer();
   reciteRange.on = false;
@@ -4640,3 +4644,216 @@ function searchQuranFor(q){
     try { setMushafTab("search"); const i = document.getElementById("quranSearch"); if (i) { i.value = q; scheduleQuranSearch(); } } catch (e) {}
   }, 300);
 }
+
+
+/* =========================================================
+   👓 وضع كبار السن: خط أكبر وأزرار أكبر في كل التطبيق
+   ========================================================= */
+function applyElderMode(){
+  const on = localStorage.getItem("elderMode") === "1";
+  document.body.classList.toggle("elder", on);
+  const sel = document.getElementById("elderModeSel");
+  if (sel) sel.value = on ? "1" : "0";
+}
+function setElderMode(v){
+  const on = v === "1" || v === true;
+  try {
+    if (on) {
+      if (localStorage.getItem("elderMode") !== "1") localStorage.setItem("fontSizeBeforeElder", localStorage.getItem("fontSize") || "medium");
+      localStorage.setItem("elderMode", "1");
+      setFontSize("xlarge");
+    } else {
+      localStorage.setItem("elderMode", "0");
+      setFontSize(localStorage.getItem("fontSizeBeforeElder") || "medium");
+    }
+    const fs = document.getElementById("fontSize");
+    if (fs) fs.value = localStorage.getItem("fontSize") || "medium";
+  } catch (e) {}
+  applyElderMode();
+  if (typeof showToast === "function") showToast(on ? "👓 وضع كبار السن مفعّل" : "أُوقف وضع كبار السن");
+}
+try { applyElderMode(); } catch (e) {}
+
+/* =========================================================
+   🕋 اتجاه القبلة
+   ========================================================= */
+const KAABA = { lat: 21.4225, lon: 39.8262 };
+const qiblaState = { bearing: null, heading: null, on: false, aligned: false };
+function qiblaBearing(lat, lon){
+  const r = Math.PI / 180;
+  const p1 = lat * r, p2 = KAABA.lat * r, dl = (KAABA.lon - lon) * r;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+function getLastLoc(){ return lsJSON("lastLoc", null, v => isObj(v) && typeof v.lat === "number" && typeof v.lon === "number"); }
+function renderQibla(){
+  const box = document.getElementById("qiblaBox");
+  if (!box) return;
+  const loc = getLastLoc();
+  const info = document.getElementById("qiblaInfo");
+  const btn = document.getElementById("qiblaBtn");
+  if (!loc) {
+    qiblaState.bearing = null;
+    if (info) info.textContent = "اسمح بتحديد الموقع لمعرفة اتجاه القبلة.";
+    if (btn) { btn.textContent = "📍 حدّد موقعي"; btn.onclick = qiblaLocate; }
+    drawQibla();
+    return;
+  }
+  qiblaState.bearing = qiblaBearing(loc.lat, loc.lon);
+  if (info) info.textContent = "القبلة على بُعد " + Math.round(qiblaState.bearing) + "° من الشمال باتجاه عقارب الساعة";
+  if (btn) {
+    btn.textContent = qiblaState.on ? "⏹ إيقاف البوصلة" : "🧭 تشغيل البوصلة";
+    btn.onclick = qiblaState.on ? stopQiblaCompass : startQiblaCompass;
+  }
+  drawQibla();
+}
+function qiblaLocate(){
+  if (!navigator.geolocation) { alertSoft("جهازك لا يدعم تحديد الموقع"); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    try { localStorage.setItem("lastLoc", JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude })); } catch (e) {}
+    renderQibla();
+  }, () => alertSoft("يجب السماح بتحديد الموقع لمعرفة اتجاه القبلة"));
+}
+function drawQibla(){
+  const dial = document.getElementById("qiblaDial");
+  const needle = document.getElementById("qiblaNeedle");
+  const st = document.getElementById("qiblaStatus");
+  const h = qiblaState.heading;
+  if (dial) dial.style.transform = "rotate(" + (h == null ? 0 : -h) + "deg)";
+  if (needle) needle.style.display = qiblaState.bearing == null ? "none" : "";
+  if (needle && qiblaState.bearing != null) needle.setAttribute("transform", "rotate(" + qiblaState.bearing + " 100 100)");
+  let aligned = false;
+  if (h != null && qiblaState.bearing != null) {
+    const diff = Math.abs(((qiblaState.bearing - h) + 540) % 360 - 180);
+    aligned = diff <= 5;
+    if (st) st.textContent = aligned ? "✅ أنت متّجه إلى القبلة" : "أدِر الجوال حتى يشير السهم إلى الأعلى (" + Math.round(diff) + "°)";
+  } else if (st) st.textContent = qiblaState.bearing == null ? "" : (qiblaState.on ? "حرّك الجوال على شكل ٨ لمعايرة البوصلة…" : "ضع الجوال مستويًا ثم شغّل البوصلة، أو استخدم الدرجة أعلاه مع بوصلة أخرى.");
+  document.getElementById("qiblaBox")?.classList.toggle("aligned", aligned);
+  if (aligned && !qiblaState.aligned && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+  qiblaState.aligned = aligned;
+}
+function onQiblaOrient(e){
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
+  if (h == null) return;
+  const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  qiblaState.heading = (h + so + 360) % 360;
+  drawQibla();
+}
+async function startQiblaCompass(){
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== "granted") { alertSoft("لم يُسمح باستخدام البوصلة"); return; }
+    }
+  } catch (e) {}
+  if (!("DeviceOrientationEvent" in window)) { alertSoft("جهازك لا يدعم البوصلة. استخدم درجة القبلة الظاهرة."); return; }
+  qiblaState.on = true;
+  window.addEventListener("deviceorientationabsolute", onQiblaOrient);
+  window.addEventListener("deviceorientation", onQiblaOrient);
+  renderQibla();
+  setTimeout(() => { if (qiblaState.on && qiblaState.heading == null) { const st = document.getElementById("qiblaStatus"); if (st) st.textContent = "لم تصل قراءة من حساس البوصلة. جرّب من الجوال، أو استخدم الدرجة أعلاه."; } }, 3500);
+}
+function stopQiblaCompass(){
+  qiblaState.on = false; qiblaState.heading = null;
+  window.removeEventListener("deviceorientationabsolute", onQiblaOrient);
+  window.removeEventListener("deviceorientation", onQiblaOrient);
+  renderQibla();
+}
+window.addEventListener("hashchange", () => { if (location.hash !== "#prayersTime" && qiblaState.on) stopQiblaCompass(); if (location.hash === "#prayersTime") renderQibla(); });
+try { renderQibla(); } catch (e) {}
+
+/* =========================================================
+   🎧 متابعة الاستماع من آخر آية
+   ========================================================= */
+function getReciteLast(){
+  const v = lsJSON("reciteLast", null, x => isObj(x) && x.s && x.a);
+  return v && Date.now() - (v.t || 0) < 60 * 864e5 ? v : null;
+}
+function hideListenResume(){ document.getElementById("listenResume")?.classList.add("hidden"); }
+function showListenResume(){
+  const b = document.getElementById("listenResume");
+  if (!b) return;
+  const r = document.getElementById("mushafReader");
+  const v = getReciteLast();
+  if (!v || recite.active || !r || r.classList.contains("hidden") || sessionStorage.getItem("listenResumeOff")) { b.classList.add("hidden"); return; }
+  const sn = quranSurahs[v.s - 1] ? quranSurahs[v.s - 1].n : "";
+  b.querySelector(".lr-txt").textContent = "أكمل الاستماع: سورة " + sn + "، الآية " + toArabicDigits(v.a);
+  b.classList.remove("hidden");
+}
+async function resumeListening(){
+  const v = getReciteLast();
+  if (!v) return;
+  unlockReciteAudio();
+  hideListenResume();
+  try { await loadAyatData(); } catch (e) { if (typeof showToast === "function") showToast("تعذّر تحميل بيانات الآيات. تأكد من الاتصال."); return; }
+  buildAyatIndex();
+  recite.active = true;
+  playAyah(v.s, v.a, false);
+}
+function dismissListenResume(){ try { sessionStorage.setItem("listenResumeOff", "1"); } catch (e) {} hideListenResume(); }
+window.addEventListener("hashchange", () => { if (String(location.hash).startsWith("#mushaf-")) setTimeout(showListenResume, 400); });
+setTimeout(() => { if (String(location.hash).startsWith("#mushaf-")) showListenResume(); }, 1200);
+
+/* =========================================================
+   📗 السور المحفوظة
+   ========================================================= */
+const SURAH_AYAT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+function getHifzSurahs(){ return (lsJSON("hifzSurahs", [], isArr) || []).filter(n => n >= 1 && n <= 114); }
+function hifzSurahsStats(){
+  const l = getHifzSurahs();
+  const ay = l.reduce((a, n) => a + SURAH_AYAT[n - 1], 0);
+  return { n: l.length, ayat: ay, pct: Math.round(ay / 6236 * 1000) / 10 };
+}
+function hifzSurahsBlockHTML(){
+  const st = hifzSurahsStats();
+  return `<div class="hz-surahs">
+    <div class="hz-s-top"><b>السور المحفوظة</b><small>${st.n ? toArabicDigits(st.n) + " سورة · " + toArabicDigits(st.ayat) + " آية · " + st.pct + "٪ من القرآن" : "لم تحدّد بعد"}</small></div>
+    <div class="kh-bar"><span style="width:${st.pct}%"></span></div>
+    <button onclick="openHifzSurahs()">${st.n ? "تعديل السور المحفوظة" : "حدّد السور التي تحفظها"}</button>
+  </div>`;
+}
+function openHifzSurahs(){
+  const set = new Set(getHifzSurahs());
+  const wrap = document.createElement("div");
+  wrap.className = "hzs-sheet";
+  const sum = document.createElement("p"); sum.className = "hzs-sum";
+  const upd = () => { const ay = [...set].reduce((a, n) => a + SURAH_AYAT[n - 1], 0); sum.textContent = toArabicDigits(set.size) + " سورة · " + (Math.round(ay / 6236 * 1000) / 10) + "٪ من القرآن"; };
+  const tools = document.createElement("div"); tools.className = "hzs-tools";
+  const f = document.createElement("input"); f.type = "search"; f.placeholder = "ابحث عن سورة"; f.className = "mushaf-filter";
+  const juzAmma = document.createElement("button"); juzAmma.className = "mini-btn"; juzAmma.textContent = "تحديد جزء عمّ";
+  tools.append(f, juzAmma);
+  const list = document.createElement("div"); list.className = "hzs-list";
+  const boxes = [];
+  quranSurahs.forEach((x, i) => {
+    const n = i + 1;
+    const l = document.createElement("label"); l.className = "hzs-item";
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = set.has(n);
+    c.onchange = () => { c.checked ? set.add(n) : set.delete(n); upd(); };
+    const t = document.createElement("span"); t.textContent = toArabicDigits(n) + ". " + x.n;
+    const a = document.createElement("small"); a.textContent = toArabicDigits(SURAH_AYAT[i]) + " آية";
+    l.append(c, t, a); l.dataset.q = normAr(x.n);
+    list.appendChild(l); boxes.push([n, c]);
+  });
+  f.oninput = () => { const q = normAr(f.value.trim()); list.querySelectorAll(".hzs-item").forEach(l => l.style.display = !q || l.dataset.q.includes(q) ? "" : "none"); };
+  juzAmma.onclick = () => { boxes.forEach(([n, c]) => { if (n >= 78) { c.checked = true; set.add(n); } }); upd(); };
+  const save = document.createElement("button"); save.className = "primary hzs-save"; save.textContent = "حفظ";
+  save.onclick = () => {
+    try { localStorage.setItem("hifzSurahs", JSON.stringify([...set].sort((a, b) => a - b))); } catch (e) {}
+    closeSheet(); if (typeof showToast === "function") showToast("حُفظت السور المحفوظة");
+    try { renderHifzCard(); } catch (e) {}
+  };
+  upd();
+  wrap.append(sum, tools, list, save);
+  openSheet("📗 السور المحفوظة", wrap);
+}
+(function(){
+  const orig = renderHifzCard;
+  renderHifzCard = async function(){
+    await orig.apply(this, arguments);
+    const box = document.getElementById("hifzCard");
+    if (box && !box.querySelector(".hz-surahs")) box.insertAdjacentHTML("beforeend", hifzSurahsBlockHTML());
+  };
+})();

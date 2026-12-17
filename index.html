@@ -644,6 +644,34 @@
     <button data-prayer="Maghrib"><span>المغرب</span> <strong id="maghrib"></strong></button>
     <button data-prayer="Isha"><span>العشاء</span> <strong id="isha"></strong></button>
   </div>
+
+  <div id="qiblaBox" class="qibla-box">
+    <h3 class="qibla-h">🧭 اتجاه القبلة</h3>
+    <p id="qiblaInfo" class="qibla-info"></p>
+    <div class="qibla-compass" aria-hidden="true">
+      <svg viewBox="0 0 200 200" class="qibla-svg">
+        <g id="qiblaDial" class="qibla-dial">
+          <circle cx="100" cy="100" r="92" class="qd-ring"/>
+          <g class="qd-ticks">
+            <path d="M100 10v12M100 178v12M10 100h12M178 100h12"/>
+          </g>
+          <text x="100" y="40" class="qd-n">ش</text>
+          <text x="100" y="172" class="qd-l">ج</text>
+          <text x="166" y="106" class="qd-l">ق</text>
+          <text x="34" y="106" class="qd-l">غ</text>
+          <g id="qiblaNeedle">
+            <path d="M100 100 L100 26" class="qd-needle"/>
+            <path d="M100 18 l-9 16 h18 z" class="qd-head"/>
+            <rect x="92" y="2" width="16" height="14" rx="2" class="qd-kaaba"/>
+          </g>
+          <circle cx="100" cy="100" r="6" class="qd-hub"/>
+        </g>
+        <path d="M100 0 l-6 10 h12 z" class="qd-top"/>
+      </svg>
+    </div>
+    <p id="qiblaStatus" class="qibla-status"></p>
+    <button id="qiblaBtn" class="mini-btn primary qibla-btn" type="button">🧭 تشغيل البوصلة</button>
+  </div>
 </div> <!-- نهاية prayerTimes -->
 
 <div id="settings" class="view hidden">
@@ -708,6 +736,13 @@
   <select id="tapVibrate" onchange="setTapVibrate(this.value)">
     <option value="on">مفعّل</option>
     <option value="off">متوقف</option>
+  </select>
+</div>
+<div class="settings">
+  <label for="elderModeSel">👓 وضع كبار السن (خط وأزرار أكبر)</label>
+  <select id="elderModeSel" onchange="setElderMode(this.value)">
+    <option value="0">متوقف</option>
+    <option value="1">مفعّل</option>
   </select>
 </div>
 <div class="settings">
@@ -881,6 +916,10 @@
     <button id="raRepeat" onclick="openRepeatSheet()" aria-label="التكرار والحفظ">🔁</button>
     <button id="raTimer" onclick="openTimerSheet()" aria-label="مؤقت الإيقاف">⏲</button>
     <button onclick="stopRecite()" aria-label="إيقاف التلاوة">⏹</button>
+  </div>
+  <div id="listenResume" class="listen-resume hidden">
+    <button type="button" class="lr-go" onclick="resumeListening()"><span data-ic="headphones"></span><span class="lr-txt"></span></button>
+    <button type="button" class="lr-x" onclick="dismissListenResume()" aria-label="إخفاء">✕</button>
   </div>
   <div class="mr-bottom">
     <button onclick="mushafStep(-1)" aria-label="الصفحة السابقة">▶ السابقة</button>
