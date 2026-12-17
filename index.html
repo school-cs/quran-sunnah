@@ -685,6 +685,14 @@
   </div>
 
   <div class="settings">
+    <label for="mushafNightSel">🌙 القراءة الليلية في المصحف</label>
+    <select id="mushafNightSel" onchange="toggleNightRead(this.value === '1')">
+      <option value="0">متوقفة</option>
+      <option value="1">مفعّلة (إضاءة أهدأ حول الصفحة)</option>
+    </select>
+  </div>
+
+  <div class="settings">
     <label for="completionMode">
       🔔 تنبيه الاكتمال
     </label>

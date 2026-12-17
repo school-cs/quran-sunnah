@@ -996,6 +996,8 @@ function updateAzkarProgress(key, index, count, list){
 function finishAzkarProgress(key){
   clearAzkarPos(key);
   logActivity("a", key);
+  try { const d = lsJSON("azkarDoneAt", {}, isObj) || {}; d[key] = Date.now(); localStorage.setItem("azkarDoneAt", JSON.stringify(d)); } catch (e) {}
+  try { markAzkarDone(); } catch (e) {}
   const label = document.getElementById(key + "ProgressLabel");
   const pct = document.getElementById(key + "ProgressPct");
   const bar = document.getElementById(key + "ProgressBar");
@@ -1029,7 +1031,7 @@ const NAV_TABS = {
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
-    (String(route).startsWith("fadail-") ? "more" :
+    (String(route).startsWith("fadail-") || String(route).startsWith("h-") ? "more" :
      String(route).startsWith("mushaf-") ? "quran" : "");
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("active", b.dataset.tab === tab));
@@ -1426,7 +1428,13 @@ function runSearch(q){
     const words = nq.split(" ").filter(Boolean);
     const found = searchIndex.filter(it => words.every(w => it.n.includes(w)));
     if (!found.length){
-      box.innerHTML = `<div class="empty-state">لا توجد نتائج لـ «${q.replace(/[<>&]/g, "")}»</div>`;
+      const safe = q.replace(/[<>&"']/g, "");
+      const sug = searchSuggestions(nq);
+      box.innerHTML = `<div class="empty-state search-empty"><b>لا توجد نتائج لـ «${safe}»</b>` +
+        (sug.length ? `<span>هل تقصد:</span><div class="sug-chips">${sug.map(x => `<button type="button" class="ff-btn" data-q="${x.replace(/"/g, "")}">${x}</button>`).join("")}</div>` : `<span>جرّب كلمة أقصر أو بدون «ال».</span>`) +
+        `<button type="button" class="mini-btn sq-btn">${icon("quran")} ابحث في القرآن عن «${safe}»</button></div>`;
+      box.querySelectorAll(".sug-chips button").forEach(b => b.onclick = () => { const i = document.getElementById("searchInput"); if (i) i.value = b.dataset.q; runSearch(b.dataset.q); });
+      box.querySelector(".sq-btn").onclick = () => searchQuranFor(q.trim());
       return;
     }
     const head = document.createElement("div");
@@ -1529,6 +1537,13 @@ function handleRoute() {
   // ✅ روابط أقسام الفضائل القديمة: صفحة واحدة ثم الانتقال إلى القسم
   if (route === "fadail-akhlaq") { location.replace("#adab"); return; }
   if (route === "fadail-salahWarn") { location.replace("#tarhib"); return; }
+  // 🔗 رابط مباشر لحديث: #h-<الصفحة>-<القسم>-<الرقم>
+  if (/^h-(fadail|adab|tarhib)-[\w]+-\d+$/.test(route)) {
+    const [, pg, cat, n] = route.split("-");
+    openView(pg);
+    setTimeout(() => openHadithLink(pg, cat, +n), 350);
+    return;
+  }
   if (route.startsWith("fadail-")) {
     const sec = route.slice(7);
     openView("fadail");
@@ -2013,7 +2028,8 @@ document.querySelectorAll(".hadith-card").forEach(card => {
   btn.addEventListener("click", () => {
     const text = textEl.textContent.replace(/\s+/g, " ").trim();
     const src = srcEl ? srcEl.textContent.trim() : "";
-    handleDuaCopy(src ? `${text}\n\n${src}` : text);
+    const link = hadithLink(card);
+    handleDuaCopy((src ? `${text}\n\n${src}` : text) + (link ? "\n\n" + link : ""));
   });
   const tools = document.createElement("div");
   tools.className = "card-tools";
@@ -2358,11 +2374,15 @@ function openMushafJump(){
   pGo.onclick = goPage; pIn.onkeydown = e => { if (e.key === "Enter") goPage(); };
   pr.append(pIn, pGo);
   wrap.append(mk("السورة", sSel), mk("الجزء", jSel), pr);
+  const nb = document.createElement("button"); nb.id = "nightReadBtn"; nb.className = "mini-btn";
+  nb.onclick = () => toggleNightRead();
+  wrap.appendChild(nb);
+  setTimeout(applyNightRead, 0);
   if (getMushafMarks().length) {
     const mb = document.createElement("button"); mb.className = "mini-btn"; mb.textContent = "🔖 العلامات (" + getMushafMarks().length + ")";
     mb.onclick = openMarksSheet; wrap.appendChild(mb);
   }
-  openSheet("الانتقال في المصحف", wrap);
+  openSheet("الانتقال والعرض", wrap);
 }
 
 function toggleMushafZoom(){
@@ -2378,8 +2398,26 @@ function toggleMushafZoom(){
   const stage = document.getElementById("mrStage");
   if (!stage) return;
   // ✅ الصفحة ثابتة: لا تقليب باللمس أو السحب، والتنقل بالأزرار (السابقة/التالية) فقط
+  let lastTap = { t: 0, x: 0, y: 0, bars: false };
   stage.addEventListener("click", e => {
     const r = document.getElementById("mushafReader");
+    // 🔍 لمسة مزدوجة: تكبير/تصغير حول موضع اللمس
+    const now = Date.now();
+    if (now - lastTap.t < 350 && Math.abs(e.clientX - lastTap.x) < 40 && Math.abs(e.clientY - lastTap.y) < 40) {
+      lastTap.t = 0;
+      const img = stage.querySelector("img");
+      const rc = img ? img.getBoundingClientRect() : null;
+      const fx = rc ? (e.clientX - rc.left) / rc.width : .5, fy = rc ? (e.clientY - rc.top) / rc.height : .5;
+      toggleMushafZoom();
+      r.classList.toggle("bars-hidden", lastTap.bars);
+      if (r.classList.contains("zoomed")) setTimeout(() => {
+        const im = stage.querySelector("img"); if (!im) return;
+        stage.scrollLeft = Math.max(0, fx * im.offsetWidth - stage.clientWidth / 2);
+        stage.scrollTop = Math.max(0, fy * im.offsetHeight - stage.clientHeight / 2);
+      }, 80);
+      return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY, bars: r.classList.contains("bars-hidden") };
     if (recite.active) {
       const hit = ayahAtPoint(e.clientX, e.clientY);
       if (hit) { playAyah(hit[0], hit[1], true); return; }
@@ -2506,9 +2544,11 @@ function fitMushafPage(){
   if (!page || !stage || !img || !img.naturalWidth) return;
   const ratio = img.naturalHeight / img.naturalWidth;
   const W = stage.clientWidth, H = stage.clientHeight;
-  const w = Math.max(50, Math.min(W, H / ratio));
-  page.style.width = w + "px";
-  page.style.height = (w * ratio) + "px";
+  const fit = Math.max(50, Math.min(W, H / ratio));
+  const zoomed = document.getElementById("mushafReader")?.classList.contains("zoomed");
+  const w = zoomed ? Math.min(fit * 1.8, 1600) : fit;
+  page.style.setProperty("width", w + "px", zoomed ? "important" : "");
+  page.style.setProperty("height", (w * ratio) + "px", zoomed ? "important" : "");
   const svg = document.getElementById("mrHl");
   if (svg) svg.setAttribute("viewBox", "0 0 1000 " + Math.round(1000 * ratio));
 }
@@ -4426,19 +4466,57 @@ setTimeout(() => { try { if (!String(location.hash).startsWith("#mushaf-")) show
 /* =========================================================
    ✅ علامة إنجاز الأذكار اليوم على بطاقاتها (الرئيسية ومركز الأذكار)
    ========================================================= */
+/* أوقات اليوم بالدقائق (من المواقيت المحفوظة، أو تقدير) */
+function dayPrayerMins(){
+  const p = getCachedPrayers() || {};
+  const g = (k, d) => { const m = p[k] ? toMinutes(p[k]) : NaN; return isNaN(m) ? d : m; };
+  return { Fajr: g("Fajr", 300), Dhuhr: g("Dhuhr", 720), Asr: g("Asr", 930), Maghrib: g("Maghrib", 1080), Isha: g("Isha", 1170) };
+}
+/* بداية الفترة الحالية لكل نوع من الأذكار (null = ليس وقته الآن) */
+function azkarPeriod(key, now){
+  now = now || new Date();
+  const P = dayPrayerMins();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const at = (m, dayOff) => { const d = new Date(now); d.setDate(d.getDate() + (dayOff || 0)); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d.getTime(); };
+  if (key === "morning") return mins >= P.Fajr && mins < P.Asr ? { start: at(P.Fajr) } : null;
+  if (key === "evening") return mins >= P.Asr ? { start: at(P.Asr) } : mins < P.Fajr ? { start: at(P.Asr, -1) } : null;
+  if (key === "sleep") return mins >= P.Maghrib ? { start: at(P.Maghrib) } : mins < P.Fajr ? { start: at(P.Maghrib, -1) } : { start: at(P.Fajr) };
+  if (key === "prayer") {
+    const names = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+    if (mins < P.Fajr) return { start: at(P.Isha, -1), name: names.Isha };
+    let cur = "Fajr";
+    ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach(k => { if (mins >= P[k]) cur = k; });
+    return { start: at(P[cur]), name: names[cur] };
+  }
+  return null;
+}
+function azkarDoneNow(key){
+  const d = lsJSON("azkarDoneAt", {}, isObj) || {};
+  const per = azkarPeriod(key);
+  return per && d[key] && d[key] >= per.start ? per : null;
+}
+/* ✅ علامة الإنجاز: تبقى حتى يدخل وقت الأذكار التالية ثم تختفي */
 function markAzkarDone(){
-  let done = [];
-  try { const log = getActLog(); done = (log[localDayKey()] || {}).a || []; } catch (e) {}
+  const sub = { morning: "قُرئت · حتى العصر", evening: "قُرئت · حتى الفجر", sleep: "قُرئت الليلة" };
   ["morning", "evening", "prayer", "sleep"].forEach(k => {
+    const per = azkarDoneNow(k);
+    const on = !!per;
     document.querySelectorAll('#home .home-tile[onclick="navigate(\'' + k + '\')"], #azkarHub .home-tile[onclick="navigate(\'' + k + '\')"]').forEach(t => {
-      const on = done.includes(k);
       t.classList.toggle("is-done", on);
       let b = t.querySelector(".done-badge");
-      if (on && !b) { b = document.createElement("span"); b.className = "done-badge"; b.setAttribute("aria-label", "أُنجزت اليوم"); b.innerHTML = icon("circle-check"); t.insertBefore(b, t.firstChild); }
+      if (on && !b) { b = document.createElement("span"); b.className = "done-badge"; b.setAttribute("aria-label", "أُنجزت"); b.innerHTML = icon("circle-check"); t.insertBefore(b, t.firstChild); }
       if (!on && b) b.remove();
+      if (t.closest("#azkarHub")) {
+        let n = t.querySelector(".done-note");
+        if (on) {
+          if (!n) { n = document.createElement("small"); n.className = "done-note"; t.appendChild(n); }
+          n.textContent = k === "prayer" ? "قُرئت بعد صلاة " + per.name : sub[k];
+        } else if (n) n.remove();
+      }
     });
   });
 }
+setInterval(() => { const h = location.hash.replace("#", ""); if (!h || h === "home" || h === "azkarHub") { try { markAzkarDone(); } catch (e) {} } }, 60000);
 window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (h === "home" || h === "azkarHub" || !h) setTimeout(markAzkarDone, 50); });
 try { markAzkarDone(); } catch (e) {}
 
@@ -4470,3 +4548,95 @@ window.addEventListener("hashchange", () => {
   const sh = document.getElementById("sheet");
   if (sh && !sh.classList.contains("hidden")) closeSheet();
 });
+
+
+/* =========================================================
+   🔗 رابط مباشر لكل حديث
+   ========================================================= */
+function hadithLink(card){
+  const rid = card && card.dataset.rid;
+  if (!rid) return "";
+  const [pg, cat, n] = rid.split(":");
+  return location.origin + location.pathname + "#h-" + pg + "-" + cat + "-" + n;
+}
+function openHadithLink(pg, cat, n){
+  const card = document.querySelector('.hadith-card[data-rid="' + pg + ":" + cat + ":" + n + '"]');
+  if (!card) return;
+  const top = card.getBoundingClientRect().top + window.scrollY - 90;
+  window.scrollTo({ top, behavior: "auto" });
+  card.classList.remove("link-hl"); void card.offsetWidth; card.classList.add("link-hl");
+  setTimeout(() => card.classList.remove("link-hl"), 2600);
+}
+
+/* =========================================================
+   🌙 القراءة الليلية في المصحف (الصورة كما هي، مع تخفيف الإضاءة حولها)
+   ========================================================= */
+function applyNightRead(){
+  const on = localStorage.getItem("mushafNight") === "1";
+  document.getElementById("mushafReader")?.classList.toggle("night-read", on);
+  const b = document.getElementById("nightReadBtn");
+  if (b) { b.classList.toggle("on", on); b.textContent = on ? "🌙 القراءة الليلية: مفعّلة" : "🌙 القراءة الليلية: متوقفة"; }
+  const sel = document.getElementById("mushafNightSel");
+  if (sel) sel.value = on ? "1" : "0";
+}
+function toggleNightRead(force){
+  const on = typeof force === "boolean" ? force : localStorage.getItem("mushafNight") !== "1";
+  try { localStorage.setItem("mushafNight", on ? "1" : "0"); } catch (e) {}
+  applyNightRead();
+  if (typeof showToast === "function") showToast(on ? "🌙 القراءة الليلية مفعّلة" : "أُوقفت القراءة الليلية");
+}
+try { applyNightRead(); } catch (e) {}
+
+/* =========================================================
+   🔎 اقتراحات عند عدم وجود نتائج في البحث
+   ========================================================= */
+let searchVocab = null;
+function buildSearchVocab(){
+  if (!searchIndex) searchIndex = buildSearchIndex();
+  const m = new Map();
+  searchIndex.forEach(it => it.n.split(/[^\u0621-\u064A]+/).forEach(w => { if (w.length >= 3) m.set(w, (m.get(w) || 0) + 1); }));
+  return m;
+}
+function editDist(a, b, lim){
+  if (Math.abs(a.length - b.length) > lim) return lim + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > lim) return lim + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function searchSuggestions(nq){
+  if (!searchVocab) searchVocab = buildSearchVocab();
+  const words = nq.split(" ").filter(Boolean);
+  const out = [];
+  if (words.length > 1) words.forEach(w => { if (w.length >= 3 && searchIndex.some(it => it.n.includes(w))) out.push(w); });
+  const strip = w => w.replace(/^(وال|بال|فال|كال|لل|ال|و|ف|ب)(?=.{3,})/, "");
+  words.forEach(w => {
+    if (searchIndex.some(it => it.n.includes(w))) return;
+    const base = strip(w), lim = base.length <= 5 ? 1 : 2;
+    const cands = [];
+    searchVocab.forEach((cnt, v) => {
+      const vb = strip(v);
+      if (vb.length < 3) return;
+      const sub = vb.includes(base) && base.length >= 3;
+      if (!sub && vb[0] !== base[0]) return;
+      const d = sub ? 0.5 : editDist(base, vb, lim);
+      if (d <= lim) cands.push([v, d, cnt]);
+    });
+    cands.sort((a, b) => a[1] - b[1] || b[2] - a[2]);
+    cands.slice(0, words.length > 1 ? 3 : 5).forEach(([v]) => { const q = words.length > 1 ? v : words.map(x => x === w ? v : x).join(" "); if (!out.includes(q)) out.push(q); });
+  });
+  return out.slice(0, 6);
+}
+function searchQuranFor(q){
+  navigate("quran");
+  setTimeout(() => {
+    try { setMushafTab("search"); const i = document.getElementById("quranSearch"); if (i) { i.value = q; scheduleQuranSearch(); } } catch (e) {}
+  }, 300);
+}
