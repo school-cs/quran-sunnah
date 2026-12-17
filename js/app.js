@@ -417,43 +417,17 @@ function openSleep(){
   o.start();
   o.stop(audioCtx.currentTime + duration);
 }
-function showAyahBar(step = 0) {
+function showAyahBar() {
+  // ✅ آية ثابتة لا تتغير: سورة الأحزاب (41-42)
   const textEl = document.getElementById("ayahText");
   const labelEl = document.getElementById("ayahLabel");
-  if (!textEl || !rotatingTexts.length) return;
-
-  // ✅ نص ثابت يتغير يوميًا، والضغط يعرض التالي
-  if (window._ayahOffset === undefined) {
-    const start = new Date(new Date().getFullYear(), 0, 0);
-    window._ayahOffset = Math.floor((new Date() - start) / 86400000);
-  }
-  window._ayahOffset += step;
-  // ✅ الآيات + أحاديث «فضائل الأعمال والأذكار» (من الصحيحين فقط)
-  if (!window._dailyList){
-    window._dailyList = rotatingTexts.filter(x => x.type === "ayah");
-    if (typeof fadail !== "undefined"){
-      fadail.concat(typeof adab !== "undefined" ? adab : [], typeof tarhib !== "undefined" ? tarhib : []).forEach(c => c.items.forEach(it =>
-        window._dailyList.push({ type: "hadith", text: it.text, ref: it.ref })));
-    }
-  }
-  // تناوب: آية ثم حديث
-  const ayat = window._dailyList.filter(x => x.type === "ayah");
-  const ahadith = window._dailyList.filter(x => x.type !== "ayah");
-  const k = window._ayahOffset;
-  const item = (k % 2 === 0 && ayat.length)
-    ? ayat[Math.floor(k / 2) % ayat.length]
-    : ahadith[Math.floor(k / 2) % ahadith.length];
-  const clean = item.text.replace(/\s*\n\s*/g, " ");
-
-  if (item.type === "ayah") {
-    labelEl.textContent = "📖 آية اليوم";
-    textEl.textContent = `﴿ ${clean} ﴾`;
-    textEl.classList.add("quran-text");
-  } else {
-    labelEl.textContent = "📜 حديث اليوم";
-    textEl.textContent = clean + (item.ref ? "\n— " + item.ref : "");
-    textEl.classList.remove("quran-text");
-  }
+  if (!textEl) return;
+  if (labelEl) labelEl.textContent = "قال الله تعالى:";
+  textEl.textContent = "﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا ﴾";
+  const ref = document.createElement("span");
+  ref.className = "ayah-ref"; ref.textContent = "سورة الأحزاب: 41 - 42";
+  textEl.appendChild(ref);
+  textEl.classList.add("quran-text");
 }
 function setMax(v){
   // ✅ حماية: منع القيم غير الصحيحة
@@ -2279,6 +2253,7 @@ function toggleMushafZoom(){
   const r = document.getElementById("mushafReader");
   if (!r) return;
   r.classList.toggle("zoomed");
+  if (!r.classList.contains("zoomed")) r.classList.remove("bars-hidden");
   setTimeout(() => { fitMushafPage(); if (recite.active && recite.phase === "ayah") highlightAyah(recite.s, recite.a); }, 30);
   document.getElementById("mrZoomBtn")?.classList.toggle("on", r.classList.contains("zoomed"));
 }
@@ -2286,32 +2261,14 @@ function toggleMushafZoom(){
 (function setupMushafGestures(){
   const stage = document.getElementById("mrStage");
   if (!stage) return;
-  stage.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1) { mushafTouch = null; return; }
-    mushafTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
-  }, { passive: true });
-  stage.addEventListener("touchend", e => {
-    if (!mushafTouch) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - mushafTouch.x, dy = t.clientY - mushafTouch.y;
-    mushafTouch = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      // المصحف يُقرأ من اليمين لليسار: السحب نحو اليمين = الصفحة التالية
-      mushafStep(dx > 0 ? 1 : -1);
-    }
-  }, { passive: true });
-  // نقرة على طرف الصفحة: اليسار = التالية، اليمين = السابقة، الوسط = إظهار/إخفاء الأشرطة
+  // ✅ الصفحة ثابتة: لا تقليب باللمس أو السحب، والتنقل بالأزرار (السابقة/التالية) فقط
   stage.addEventListener("click", e => {
     const r = document.getElementById("mushafReader");
     if (recite.active) {
       const hit = ayahAtPoint(e.clientX, e.clientY);
       if (hit) { playAyah(hit[0], hit[1], true); return; }
     }
-    if (r.classList.contains("zoomed")) { r.classList.toggle("bars-hidden"); return; }
-    const w = stage.clientWidth, x = e.clientX - stage.getBoundingClientRect().left;
-    if (x < w * 0.25) mushafStep(1);
-    else if (x > w * 0.75) mushafStep(-1);
-    else r.classList.toggle("bars-hidden");
+    if (r.classList.contains("zoomed")) r.classList.toggle("bars-hidden");
   });
   document.addEventListener("keydown", e => {
     const r = document.getElementById("mushafReader");
@@ -2432,7 +2389,7 @@ function fitMushafPage(){
   const img = document.getElementById("mrImg");
   if (!page || !stage || !img || !img.naturalWidth) return;
   const ratio = img.naturalHeight / img.naturalWidth;
-  const W = stage.clientWidth - 12, H = stage.clientHeight - 12;
+  const W = stage.clientWidth, H = stage.clientHeight;
   const w = Math.max(50, Math.min(W, H / ratio));
   page.style.width = w + "px";
   page.style.height = (w * ratio) + "px";
@@ -3849,9 +3806,21 @@ function allFadailItems(){
   cats.forEach(c => c.items.forEach(it => out.push({ cat: c.title, ...it })));
   return out;
 }
-function dailyHadithIndex(n){
+/* اليوم يبدأ مع صلاة الفجر: قبل الفجر يبقى حديث الأمس */
+function fajrMinutes(){
+  const p = getCachedPrayers();
+  if (p && p.Fajr) { const [h, m] = String(p.Fajr).split(":").map(Number); if (!isNaN(h)) return h * 60 + (m || 0); }
+  return 5 * 60; // تقدير إن لم تُحفظ المواقيت بعد
+}
+function hadithDayNumber(){
   const d = new Date();
-  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  const mins = d.getHours() * 60 + d.getMinutes();
+  let day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  if (mins < fajrMinutes()) day -= 1;
+  return day;
+}
+function dailyHadithIndex(n){
+  const day = hadithDayNumber();
   return ((day * 37) % n + n) % n; // خطوة ثابتة تنقّل بين الأقسام
 }
 function renderDailyHadith(){
@@ -3883,6 +3852,12 @@ function renderDailyHadith(){
   box.append(head, t, r, tools);
   t.onclick = () => openDailyHadith(it);
 }
+let _hadithDay = null;
+setInterval(() => {
+  const d = hadithDayNumber();
+  if (_hadithDay !== null && d !== _hadithDay && isHomeActive) { try { renderDailyHadith(); } catch (e) {} }
+  _hadithDay = d;
+}, 60000);
 function openDailyHadith(it){
   const wrap = document.createElement("div");
   const t = document.createElement("div");

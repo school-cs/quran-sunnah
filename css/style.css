@@ -1522,3 +1522,37 @@ html.lang-en .about-ar{ display:none; }
 #hadith > button{ grid-column:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:14px 12px; }
 #hadith > button .tile-src{ line-height:1.6; }
 #hadith .back-btn{ min-height:40px; width:auto; background:var(--card); box-shadow:none; }
+
+/* =========================================================
+   ✅ مظهر أقرب لتطبيقات الجوال: مسافات أقل
+   ========================================================= */
+header{ padding:8px 12px; }
+header strong{ font-size:16px; }
+.ayah-bar{ margin:8px auto 6px; width:calc(100% - 24px); padding:8px 12px !important; cursor:default; border-radius:14px; }
+.ayah-label{ margin-bottom:0; }
+.ayah-text{ line-height:1.9; font-size:15px; text-align:center; }
+.dashboard{ gap:8px; padding:8px 12px; }
+#home.dashboard{ grid-template-columns:repeat(3,1fr); }
+#home .smart-card, #home .occasion-bar, #home .daily-card, #home > div[style*="grid-column"], #home .info-section{ grid-column:1/-1; }
+.dashboard .home-tile{ min-height:72px; gap:4px; padding:6px 4px; border-radius:14px; }
+.home-tile .tile-ic{ font-size:24px; }
+.home-tile span:last-child{ font-size:14px; }
+.smart-card{ padding:12px 14px; gap:8px; border-radius:18px; }
+.smart-title{ font-size:20px; }
+.smart-card .smart-go{ min-height:40px; font-size:16px; }
+.smart-prayer{ padding:8px 12px; }
+.occasion-bar{ padding:8px 12px; border-radius:14px; }
+.occ-chips{ margin-top:6px; }
+.daily-card{ padding:10px 14px; border-radius:14px; }
+.daily-text{ -webkit-line-clamp:3; }
+.daily-card .card-tools{ margin-top:6px; }
+#home > div[style*="font-size:16px"]{ font-size:14px !important; margin-top:2px; }
+@media (max-width:330px){ #home.dashboard{ grid-template-columns:repeat(2,1fr); } }
+
+/* ✅ المصحف: ملء الفراغ حول الصفحة باللون الأبيض */
+.mr-stage{ padding:0; background:#fff; }
+.mr-stage img{ border-radius:0; box-shadow:none; }
+body.night .mr-stage{ background:#0b1120; }
+.mr-page{ box-shadow:none; border-radius:0; }
+.mr-stage .mr-page img{ border-radius:0; }
+.ayah-text .ayah-ref{ display:block; font-family:'IBM Plex Arabic', sans-serif; font-size:12px; font-weight:600; opacity:.7; line-height:1.6; }
