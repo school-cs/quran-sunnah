@@ -438,8 +438,14 @@ function setMax(v){
 
   const label = document.getElementById('maxLabel');
   if (label) label.innerText = v;
+  tasbeehRing();
 
   playBeep(420);
+}
+/* حلقة التقدّم حول زر التسبيح */
+function tasbeehRing(){
+  const t = touchCountEl && touchCountEl.closest(".touch");
+  if (t) t.style.setProperty("--p", Math.min((Number(count) || 0) / (Number(max) || 1), 1));
 }
 function changeZikr(){
   updateCustomDeleteBtn();
@@ -448,6 +454,7 @@ function changeZikr(){
   if (!s.value) {
     currentZikr = '';
     document.getElementById('zikrText').innerText = '';
+    count = 0; touchCountEl.innerText = 0; tasbeehRing();
     return;
   }
 
@@ -457,6 +464,7 @@ function changeZikr(){
   countEl.innerText = count;
 touchCountEl.innerText = count;
   document.getElementById('zikrText').innerText = currentZikr;
+  tasbeehRing();
 }
 
 
@@ -874,7 +882,7 @@ function backHome() {
 
   isHomeActive = true;
   renderSmartCard();
-  try { renderOccasionBar(); renderDailyHadith(); renderResumeCard(); renderInstallCard(); } catch (e) {}
+  try { renderOccasionBar(); renderDailyHadith(); renderResumeCard(); renderInstallCard(); markAzkarDone(); } catch (e) {}
   showAyahBar();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -983,6 +991,7 @@ function updateAzkarProgress(key, index, count, list){
   if (touch && z) touch.style.setProperty("--p", Math.min(count / z.repeat, 1));
   const box = document.getElementById(key + "ZikrBox");
   if (box && z) box.classList.toggle("quran-text", z.text.includes("•"));
+  if (typeof azkarNextAnim === "function") azkarNextAnim(key, index);
 }
 function finishAzkarProgress(key){
   clearAzkarPos(key);
@@ -1330,15 +1339,38 @@ function renderItemList(container, items, opts = {}){
   });
   container.appendChild(ul);
 }
+let favTab = "all";
 function renderFavorites(){
   const box = document.getElementById("favoritesContent");
   if (!box) return;
   const list = getFavorites();
   if (!list.length){
-    box.innerHTML = `<div class="empty-state">⭐<br>لا توجد عناصر في المفضلة بعد.<br>اضغط «☆ أضف للمفضلة» تحت أي دعاء أو حديث.</div>`;
+    box.innerHTML = `<div class="empty-state fav-empty"><span class="fe-ic">${icon("star")}</span><b>لا توجد عناصر في المفضلة بعد</b><span>اضغط «أضف للمفضلة» تحت أي حديث أو دعاء أو ذكر ليظهر هنا.</span>
+      <div class="fe-go"><button class="mini-btn" onclick="navigate('hadith')">${icon("hadith")} الأحاديث</button><button class="mini-btn" onclick="navigate('dua')">${icon("dua")} الأدعية</button><button class="mini-btn" onclick="navigate('azkarHub')">${icon("azkar")} الأذكار</button></div></div>`;
     return;
   }
-  renderItemList(box, list, { onStar: renderFavorites });
+  const cats = { all: "الكل", hadith: "الأحاديث", dua: "الأدعية", azkar: "الأذكار", asma: "الأسماء الحسنى" };
+  const catOf = it => { const t = String(it.type || ""); return /أذكار/.test(t) ? "azkar" : /دعاء|أدعية/.test(t) ? "dua" : /أسماء/.test(t) ? "asma" : "hadith"; };
+  const present = ["all", ...Object.keys(cats).filter(c => c !== "all" && list.some(it => catOf(it) === c))];
+  if (!present.includes(favTab)) favTab = "all";
+  box.innerHTML = "";
+  if (present.length > 2) {
+    const tabs = document.createElement("div");
+    tabs.className = "fav-tabs";
+    present.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ff-btn" + (c === favTab ? " active" : "");
+      const n = c === "all" ? list.length : list.filter(it => catOf(it) === c).length;
+      b.textContent = cats[c] + " (" + n + ")";
+      b.onclick = () => { favTab = c; renderFavorites(); };
+      tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+  }
+  const inner = document.createElement("div");
+  box.appendChild(inner);
+  renderItemList(inner, favTab === "all" ? list : list.filter(it => catOf(it) === favTab), { onStar: renderFavorites });
 }
 
 /* =========================================================
@@ -2014,7 +2046,25 @@ let mushafTouch = null;
 function mushafSrc(p){ return "mushaf/" + String(p).padStart(3, "0") + ".webp"; }
 function clampPage(p){ p = parseInt(p, 10); return isNaN(p) ? 1 : Math.min(MUSHAF_PAGES, Math.max(1, p)); }
 function getMushafLast(){ return clampPage(localStorage.getItem("mushafLastPage") || 1); }
-function getMushafMark(){ const v = localStorage.getItem("mushafBookmark"); return v ? clampPage(v) : null; }
+/* 🔖 علامات متعددة: [{p, name, t}] — الأحدث أولًا، مع ترحيل العلامة القديمة */
+function getMushafMarks(){
+  let list = lsJSON("mushafMarks", null, v => isArr(v) && v.every(x => isObj(x) && x.p));
+  if (!list) {
+    list = [];
+    const old = localStorage.getItem("mushafBookmark");
+    if (old) list.push({ p: clampPage(old), name: "", t: Date.now() });
+    try { localStorage.setItem("mushafMarks", JSON.stringify(list)); } catch (e) {}
+  }
+  return list.map(x => ({ p: clampPage(x.p), name: String(x.name || ""), t: x.t || 0 }));
+}
+function saveMushafMarks(list){
+  try {
+    localStorage.setItem("mushafMarks", JSON.stringify(list));
+    if (list.length) localStorage.setItem("mushafBookmark", list[0].p); else localStorage.removeItem("mushafBookmark");
+  } catch (e) {}
+}
+function isMushafMarked(p){ return getMushafMarks().some(x => x.p === p); }
+function getMushafMark(){ const l = getMushafMarks(); return l.length ? l[0].p : null; }
 
 function surahOfPage(p){
   let s = quranSurahs[0];
@@ -2048,7 +2098,8 @@ function renderMushafHome(){
   if (ri) ri.textContent = last ? "صفحة " + toArabicDigits(getMushafLast()) : "الفاتحة";
   const mk = getMushafMark();
   const mi = document.getElementById("mushafMarkInfo");
-  if (mi) mi.textContent = mk ? "صفحة " + toArabicDigits(mk) : "لا توجد";
+  const mkN = getMushafMarks().length;
+  if (mi) mi.textContent = !mkN ? "لا توجد" : mkN === 1 ? "صفحة " + toArabicDigits(mk) : toArabicDigits(mkN) + " علامات";
   renderMushafList();
   renderKhatmaCard();
   renderTadabburCard();
@@ -2143,9 +2194,43 @@ function goMushafPageInput(){
   openMushaf(clampPage(v));
 }
 function openMushafBookmark(){
-  const mk = getMushafMark();
-  if (mk) openMushaf(mk);
-  else alertSoft("لم تضع علامة بعد. افتح المصحف واضغط 🔖 لوضع علامة على الصفحة.");
+  const list = getMushafMarks();
+  if (!list.length) { alertSoft("لم تضع علامة بعد. افتح المصحف واضغط 🔖 لوضع علامة على الصفحة."); return; }
+  if (list.length === 1 && !list[0].name) { openMushaf(list[0].p); return; }
+  openMarksSheet();
+}
+function openMarksSheet(){
+  const list = getMushafMarks();
+  const wrap = document.createElement("div");
+  wrap.className = "marks-list";
+  const note = document.createElement("p");
+  note.className = "tf-range";
+  note.textContent = "اكتب اسمًا لكل علامة إن أردت (مثل: ورد الصباح، الحفظ)، واضغط «افتح» للانتقال إليها.";
+  wrap.appendChild(note);
+  list.forEach((m, i) => {
+    const row = document.createElement("div");
+    row.className = "mark-row";
+    const info = document.createElement("div");
+    info.className = "mark-info";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.maxLength = 40; inp.value = m.name;
+    inp.placeholder = "علامة " + toArabicDigits(i + 1);
+    inp.setAttribute("aria-label", "اسم العلامة");
+    inp.onchange = () => { const l = getMushafMarks(); const x = l.find(y => y.p === m.p); if (x) { x.name = inp.value.trim(); saveMushafMarks(l); showToast("حُفظ اسم العلامة"); } };
+    const sm = document.createElement("small");
+    sm.textContent = mushafPageLabel(m.p) + " · " + juzOfPage(m.p).n;
+    info.append(inp, sm);
+    const go = document.createElement("button");
+    go.className = "mini-btn primary"; go.textContent = "افتح";
+    go.onclick = () => { closeSheet(); openMushaf(m.p); };
+    const del = document.createElement("button");
+    del.className = "mini-btn"; del.textContent = "🗑️";
+    del.setAttribute("aria-label", "حذف العلامة");
+    del.onclick = () => { saveMushafMarks(getMushafMarks().filter(y => y.p !== m.p)); showToast("أُزيلت العلامة"); try { renderMushafHome(); } catch (e) {} if (getMushafMarks().length) openMarksSheet(); else closeSheet(); };
+    row.append(info, go, del);
+    wrap.appendChild(row);
+  });
+  openSheet("🔖 العلامات", wrap);
 }
 function alertSoft(msg){
   if (typeof showToast === "function") showToast(msg);
@@ -2218,7 +2303,7 @@ function showMushafPage(p, fromRecite){
   if (range) range.value = p;
   const no = document.getElementById("mrPageNo");
   if (no) no.textContent = "صفحة " + p + " من " + MUSHAF_PAGES;
-  document.getElementById("mrMarkBtn")?.classList.toggle("on", getMushafMark() === p);
+  document.getElementById("mrMarkBtn")?.classList.toggle("on", isMushafMarked(p));
 
   // تحديث الرابط بدون إضافة خطوة جديدة في سجل الرجوع
   const h = "#mushaf-" + p;
@@ -2241,14 +2326,43 @@ function mushafRangePreview(v){
 }
 
 function toggleMushafBookmark(){
-  if (getMushafMark() === mushafPage) {
-    localStorage.removeItem("mushafBookmark");
+  let list = getMushafMarks();
+  if (list.some(x => x.p === mushafPage)) {
+    saveMushafMarks(list.filter(x => x.p !== mushafPage));
     if (typeof showToast === "function") showToast("أُزيلت العلامة");
   } else {
-    localStorage.setItem("mushafBookmark", mushafPage);
-    if (typeof showToast === "function") showToast("🔖 وُضعت العلامة على صفحة " + mushafPage);
+    list.unshift({ p: mushafPage, name: "", t: Date.now() });
+    if (list.length > 30) list = list.slice(0, 30);
+    saveMushafMarks(list);
+    if (typeof showToast === "function") showToast("🔖 وُضعت علامة على صفحة " + mushafPage + (list.length > 1 ? " (لديك " + list.length + " علامات)" : ""));
   }
-  document.getElementById("mrMarkBtn")?.classList.toggle("on", getMushafMark() === mushafPage);
+  document.getElementById("mrMarkBtn")?.classList.toggle("on", isMushafMarked(mushafPage));
+}
+
+/* 🧭 الانتقال السريع داخل المصحف: سورة أو جزء أو صفحة */
+function openMushafJump(){
+  const cur = mushafPage || getMushafLast();
+  const wrap = document.createElement("div");
+  wrap.className = "jump-box";
+  const mk = (label, sel) => { const l = document.createElement("label"); l.className = "jump-row"; const sp = document.createElement("span"); sp.textContent = label; l.append(sp, sel); return l; };
+  const sSel = document.createElement("select");
+  quranSurahs.forEach((x, i) => { const o = document.createElement("option"); o.value = x.p; o.textContent = toArabicDigits(i + 1) + ". " + x.n; if (surahOfPage(cur) === x) o.selected = true; sSel.appendChild(o); });
+  sSel.onchange = () => { closeSheet(); openMushaf(sSel.value); };
+  const jSel = document.createElement("select");
+  quranJuz.forEach(x => { const o = document.createElement("option"); o.value = x.p; o.textContent = x.n; if (juzOfPage(cur) === x) o.selected = true; jSel.appendChild(o); });
+  jSel.onchange = () => { closeSheet(); openMushaf(jSel.value); };
+  const pr = document.createElement("div"); pr.className = "jump-page";
+  const pIn = document.createElement("input"); pIn.type = "number"; pIn.min = 1; pIn.max = MUSHAF_PAGES; pIn.inputMode = "numeric"; pIn.placeholder = "رقم الصفحة (1 - " + MUSHAF_PAGES + ")";
+  const pGo = document.createElement("button"); pGo.className = "mini-btn primary"; pGo.textContent = "انتقال";
+  const goPage = () => { if (pIn.value) { closeSheet(); openMushaf(pIn.value); } };
+  pGo.onclick = goPage; pIn.onkeydown = e => { if (e.key === "Enter") goPage(); };
+  pr.append(pIn, pGo);
+  wrap.append(mk("السورة", sSel), mk("الجزء", jSel), pr);
+  if (getMushafMarks().length) {
+    const mb = document.createElement("button"); mb.className = "mini-btn"; mb.textContent = "🔖 العلامات (" + getMushafMarks().length + ")";
+    mb.onclick = openMarksSheet; wrap.appendChild(mb);
+  }
+  openSheet("الانتقال في المصحف", wrap);
 }
 
 function toggleMushafZoom(){
@@ -4182,13 +4296,28 @@ try { renderOccasionBar(); } catch (e) {}
 /* =========================================================
    📖 «أكمل القراءة» في الرئيسية
    ========================================================= */
+function st_done(k){ try { return khatmaStatus(k).done; } catch (e) { return false; } }
 function renderResumeCard(){
   const c = document.getElementById("resumeCard");
   if (!c) return;
   const last = localStorage.getItem("mushafLastPage");
-  if (!last) { c.classList.add("hidden"); return; }
+  const k = typeof getKhatma === "function" ? getKhatma() : null;
+  if (!last && !k) { c.classList.add("hidden"); return; }
   const p = getMushafLast();
   document.getElementById("resumeInfo").textContent = "سورة " + surahOfPage(p).n + " · صفحة " + p;
+  const kb = document.getElementById("resumeKhatma");
+  if (kb) {
+    if (k) {
+      const st = khatmaStatus(k);
+      const remain = Math.max(0, st.targetEnd - k.reached);
+      kb.querySelector("i").style.width = st.pct + "%";
+      kb.querySelector("small").textContent = st.done ? "أتممت الختمة، تقبّل الله منك"
+        : "الختمة " + st.pct + "٪ · " + juzOfPage(Math.max(1, k.reached)).n + (remain ? " · ورد اليوم " + remain + " صفحة" : " · أنهيت ورد اليوم");
+      kb.classList.remove("hidden");
+      if (!last) document.getElementById("resumeInfo").textContent = "ابدأ ورد اليوم من صفحة " + Math.min(MUSHAF_PAGES, k.reached + 1);
+    } else kb.classList.add("hidden");
+  }
+  c.onclick = () => openMushaf(k && !st_done(k) && !last ? k.reached + 1 : getMushafLast());
   c.classList.remove("hidden");
 }
 
@@ -4292,3 +4421,52 @@ function showOnboarding(force){
   draw();
 }
 setTimeout(() => { try { if (!String(location.hash).startsWith("#mushaf-")) showOnboarding(); } catch (e) {} }, 600);
+
+
+/* =========================================================
+   ✅ علامة إنجاز الأذكار اليوم على بطاقاتها (الرئيسية ومركز الأذكار)
+   ========================================================= */
+function markAzkarDone(){
+  let done = [];
+  try { const log = getActLog(); done = (log[localDayKey()] || {}).a || []; } catch (e) {}
+  ["morning", "evening", "prayer", "sleep"].forEach(k => {
+    document.querySelectorAll('#home .home-tile[onclick="navigate(\'' + k + '\')"], #azkarHub .home-tile[onclick="navigate(\'' + k + '\')"]').forEach(t => {
+      const on = done.includes(k);
+      t.classList.toggle("is-done", on);
+      let b = t.querySelector(".done-badge");
+      if (on && !b) { b = document.createElement("span"); b.className = "done-badge"; b.setAttribute("aria-label", "أُنجزت اليوم"); b.innerHTML = icon("circle-check"); t.insertBefore(b, t.firstChild); }
+      if (!on && b) b.remove();
+    });
+  });
+}
+window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (h === "home" || h === "azkarHub" || !h) setTimeout(markAzkarDone, 50); });
+try { markAzkarDone(); } catch (e) {}
+
+/* =========================================================
+   📴 شريط «دون اتصال»
+   ========================================================= */
+function updateNetBar(){
+  const b = document.getElementById("netBar");
+  if (b) b.classList.toggle("hidden", navigator.onLine !== false);
+}
+window.addEventListener("online", updateNetBar);
+window.addEventListener("offline", updateNetBar);
+try { updateNetBar(); } catch (e) {}
+
+/* =========================================================
+   ✨ حركة خفيفة عند الانتقال للذكر التالي
+   ========================================================= */
+var _azLastIdx = {};
+function azkarNextAnim(key, idx){
+  if (_azLastIdx[key] !== undefined && _azLastIdx[key] !== idx) {
+    const box = document.getElementById(key + "ZikrBox");
+    if (box) { box.classList.remove("zk-next"); void box.offsetWidth; box.classList.add("zk-next"); }
+  }
+  _azLastIdx[key] = idx;
+}
+
+/* إغلاق النافذة السفلية عند الانتقال لصفحة أخرى (مثل زر الرجوع في الجوال) */
+window.addEventListener("hashchange", () => {
+  const sh = document.getElementById("sheet");
+  if (sh && !sh.classList.contains("hidden")) closeSheet();
+});

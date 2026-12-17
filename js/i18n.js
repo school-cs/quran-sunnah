@@ -23,6 +23,7 @@ function surahListEn(ar){ return ar.split(" · ").map(surahEnName).join(" · ");
 const ampm = t => t.replace(/(\d{1,2}:\d{2}) ص/g, "$1 AM").replace(/(\d{1,2}:\d{2}) م/g, "$1 PM");
 
 const I18N_EN = {
+"⬅ المزيد": "⬅ More", "أنت الآن دون اتصال، والمحتوى المحفوظ متاح": "You are offline — saved content is still available", "الانتقال في المصحف": "Go to", "السورة": "Surah", "الجزء": "Juz", "افتح": "Open", "🔖 العلامات": "🔖 Bookmarks", "اكتب اسمًا لكل علامة إن أردت (مثل: ورد الصباح، الحفظ)، واضغط «افتح» للانتقال إليها.": "Name each bookmark if you like (e.g. Morning wird, Memorization), then tap “Open” to go to it.", "حُفظ اسم العلامة": "Bookmark name saved", "لا توجد عناصر في المفضلة بعد": "No favorites yet", "اضغط «أضف للمفضلة» تحت أي حديث أو دعاء أو ذكر ليظهر هنا.": "Tap “Add to favorites” under any hadith, dua or dhikr to see it here.", "الأدعية": "Duas", "الأسماء الحسنى": "Beautiful Names", "اختر ذكرًا من القائمة أعلاه لتبدأ التسبيح": "Choose a dhikr above to start counting", "أتممت الختمة، تقبّل الله منك": "You completed the khatma — may Allah accept it", "✨ أسماء الله الحسنى": "✨ The Beautiful Names of Allah",
   // عام
   "القرآن الكريم والسنة النبوية": "Quran & Sunnah",
   "القرآن الكريم والسنة النبوية – تطبيق إسلامي بدون إنترنت": "Quran & Sunnah – an offline Islamic app",
@@ -216,6 +217,9 @@ const I18N_EN = {
 };
 
 const I18N_RULES = [
+  [/^الختمة (\d+)٪ · (.+?)(?: · ورد اليوم (\d+) صفحة| · أنهيت ورد اليوم)$/, m => "Khatma " + m[1] + "% · " + (trUI(m[2]) || m[2]) + (m[3] ? " · today's wird " + m[3] + " pages" : " · today's wird done")],
+  [/^(\d+|[٠-٩]+) علامات$/, m => m[1] + " bookmarks"],
+  [/^ابدأ ورد اليوم من صفحة (\d+)$/, m => "Start today's wird from page " + m[1]],
   [/^🌱 ختمة التدبّر · (آية كل يوم|آيتان كل يوم|صفحة كل يوم)$/, m => `🌱 Contemplation · ${({"آية كل يوم":"a verse a day","آيتان كل يوم":"two verses a day","صفحة كل يوم":"a page a day"})[m[1]]}`],
   [/^(\d+) يوم(?: · 📆 (\d+) متتالية)?$/, m => `${m[1]} days` + (m[2] ? ` · 📆 ${m[2]} in a row` : "")],
   [/^أنجزت ([\d.]+)٪ من القرآن$/, m => `${m[1]}% of the Quran done`],

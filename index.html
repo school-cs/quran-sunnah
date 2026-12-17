@@ -68,7 +68,7 @@
 
   <button id="resumeCard" class="resume-card hidden" onclick="openMushaf(getMushafLast())">
     <span class="rc-ic" data-ic="bookmark"></span>
-    <span class="rc-txt"><b>أكمل القراءة</b><small id="resumeInfo"></small></span>
+    <span class="rc-txt"><b>أكمل القراءة</b><small id="resumeInfo"></small><span id="resumeKhatma" class="rc-kh hidden"><span class="rc-kh-bar"><i></i></span><small></small></span></span>
     <span class="rc-go">‹</span>
   </button>
   <button id="installCard" class="install-card hidden" onclick="installApp()">
@@ -191,6 +191,7 @@
   </div>
 </div>
 <div id="dua" class="view hidden">
+  <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>🤲 الدعاء</h2>
 
   <div class="dashboard hub-list">
@@ -373,12 +374,14 @@
 </div>
 <!-- ⭐ المفضلة -->
 <div id="favorites" class="view hidden">
+  <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>⭐ المفضلة</h2>
   <div id="favoritesContent"></div>
 </div>
 
 <!-- 🔍 البحث -->
 <div id="search" class="view hidden">
+  <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>🔍 البحث</h2>
   <input id="searchInput" class="search-input" type="search"
          placeholder="ابحث في الأدعية والأحاديث والأذكار والأسماء…"
@@ -399,6 +402,7 @@
 
 <!-- 📚 المكتبة -->
 <div id="library" class="dashboard view hidden">
+  <div style="grid-column:1/-1;"><button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button></div>
   <div style="grid-column:1/-1;text-align:center;
               font-weight:bold;font-size:16px;opacity:.75;">
     اختر من المكتبة
@@ -503,7 +507,7 @@
  <!-- صفحة أسماء الله الحسنى -->
 <div id="names" class="view hidden">
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
-  <h2>📖 أسماء الله الحسنى</h2>
+  <h2>✨ أسماء الله الحسنى</h2>
   <p class="asma-source-note">من شرح الشيخ عبدالرحمن السعدي في «تيسير الكريم الرحمن»</p>
 
   <div id="asmaContainer"></div>
@@ -518,7 +522,7 @@
   <button class="back-btn" onclick="navigate('library')">⬅ المكتبة
   </button>
 
-  <h2>📖 أسماء الله الحسنى</h2>
+  <h2>✨ أسماء الله الحسنى</h2>
   <p class="asma-source-note">من كتاب «أسماء الله الحسنى» لمحمد مصطفى</p>
 
 <div id="asma2Content" class="asma2-content"></div>
@@ -620,7 +624,8 @@
 </div> <!-- tasbeeh -->
 
 <div id="prayersTime" class="view hidden">
-    <h2>🕰️ مواقيت الصلاة</h2>
+  <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
+  <h2>🕰️ مواقيت الصلاة</h2>
 
   <div id="locationStatus" class="zikrText">
     📍 جارٍ تحديد موقعك…
@@ -642,6 +647,7 @@
 </div> <!-- نهاية prayerTimes -->
 
 <div id="settings" class="view hidden">
+  <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>⚙️ الإعدادات</h2>
 
   <div class="cal-today" id="calToday" onclick="openCalendar()">
@@ -847,7 +853,7 @@
 <div id="mushafReader" class="mushaf-reader hidden" dir="rtl" aria-label="قارئ المصحف">
   <div class="mr-top">
     <button onclick="closeMushaf()" aria-label="إغلاق">✕</button>
-    <div class="mr-title"><b id="mrSurah"></b><small id="mrJuz"></small></div>
+    <button type="button" class="mr-title" onclick="openMushafJump()" aria-label="الانتقال إلى سورة أو جزء"><b id="mrSurah"></b><small id="mrJuz"></small></button>
     <button id="mrPlayBtn" onclick="toggleRecite()" aria-label="الاستماع بصوت الشيخ الحصري">🎧</button>
     <button id="mrTafsirBtn" onclick="openPageTafsir()" aria-label="تفسير السعدي">📘</button>
     <button id="mrMarkBtn" onclick="toggleMushafBookmark()" aria-label="وضع علامة">🔖</button>
@@ -878,6 +884,7 @@
   </div>
 </div>
 <!-- نافذة سفلية عامة (التفسير، المؤقت، التكرار، الختمة) -->
+<div id="netBar" class="net-bar hidden" role="status"><span data-ic="wifi-off"></span><span>أنت الآن دون اتصال، والمحتوى المحفوظ متاح</span></div>
 <div id="sheet" class="sheet hidden" onclick="if(event.target===this)closeSheet()">
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-head"><b id="sheetTitle"></b><button onclick="closeSheet()" aria-label="إغلاق">✕</button></div>

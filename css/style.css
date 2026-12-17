@@ -1684,5 +1684,87 @@ body.night #qtRead .qt-ic .ui-ic{ color:#5eead4; }
 /* v48: صفحة السبحة — إخفاء الصناديق الفارغة وتلميح عند عدم اختيار ذكر */
 #weeklyStats:empty, #tasbeehStats:empty{ display:none; }
 #tasbeeh #zikrText:empty{ min-height:0; padding:12px; display:flex; align-items:center; justify-content:center; }
-#tasbeeh #zikrText:empty::before{ content:"اختر ذكرًا من القائمة أعلاه، أو سبّح مباشرة"; font-size:14px; opacity:.6; font-weight:600; }
-html.lang-en #tasbeeh #zikrText:empty::before{ content:"Choose a dhikr above, or just start counting"; }
+#tasbeeh #zikrText:empty::before{ content:"اختر ذكرًا من القائمة أعلاه لتبدأ التسبيح"; font-size:14px; opacity:.6; font-weight:600; }
+html.lang-en #tasbeeh #zikrText:empty::before{ content:"Choose a dhikr above to start counting"; }
+
+
+/* ===== v49: تحسينات شاملة ===== */
+/* حلقة التقدّم حول زر السبحة */
+#tasbeeh .touch::after{ display:none; }
+#tasbeeh .touch::before{
+  content:""; position:absolute; top:50%; left:50%; width:132px; height:132px; transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:conic-gradient(var(--primary) calc(var(--p,0) * 360deg), rgba(15,118,110,.13) 0);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+          mask:radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  transition:background .2s; pointer-events:none;
+}
+body.night #tasbeeh .touch::before{ background:conic-gradient(#5eead4 calc(var(--p,0) * 360deg), rgba(255,255,255,.1) 0); }
+#tasbeeh .touch{ min-height:170px; }
+#tasbeeh .touch-count, #tasbeeh .touch-label{ position:relative; z-index:1; }
+#tasbeeh .touch-count{ font-size:48px; }
+
+/* علامة إنجاز الأذكار */
+.home-tile{ position:relative; }
+.done-badge{ position:absolute; top:6px; left:6px; color:#16a34a; display:flex; }
+.done-badge .ui-ic{ width:20px; height:20px; }
+body.night .done-badge{ color:#4ade80; }
+
+/* ختمة في بطاقة «أكمل القراءة» */
+.rc-kh{ display:flex; flex-direction:column; gap:3px; margin-top:4px; }
+.rc-kh.hidden{ display:none; }
+.rc-kh-bar{ display:block; height:5px; border-radius:99px; background:rgba(15,118,110,.15); overflow:hidden; }
+.rc-kh-bar i{ display:block; height:100%; width:0; background:var(--primary); border-radius:99px; }
+.dashboard .rc-kh small{ font-size:12px; opacity:.8; }
+
+/* عنوان المصحف قابل للضغط للانتقال */
+.mr-top .mr-title{ background:none; border:0; box-shadow:none; color:inherit; padding:2px 6px; min-height:0; width:auto; cursor:pointer; border-radius:10px; }
+.mr-top .mr-title small::after{ content:" ▾"; font-size:11px; }
+.jump-box{ display:flex; flex-direction:column; gap:12px; padding:4px 2px 8px; }
+.jump-row{ display:flex; flex-direction:column; gap:4px; font-weight:700; font-size:14px; }
+.jump-row select{ width:100%; }
+.jump-page{ display:flex; gap:8px; }
+.jump-page input{ flex:1; min-width:0; }
+
+/* العلامات */
+.marks-list{ display:flex; flex-direction:column; gap:10px; }
+.mark-row{ display:flex; align-items:center; gap:8px; padding:10px; border-radius:14px; background:var(--card); border:1px solid rgba(0,0,0,.07); }
+.mark-info{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.mark-info input{ width:100%; padding:6px 10px; font-weight:700; }
+.mark-info small{ font-size:12px; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mark-row .mini-btn{ margin:0; flex:0 0 auto; }
+body.night .mark-row{ border-color:rgba(255,255,255,.1); }
+
+/* المفضلة */
+.fav-tabs{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:4px 0 12px; }
+.fav-empty{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:28px 16px; text-align:center; }
+.fav-empty .fe-ic .ui-ic{ width:44px; height:44px; color:#f59e0b; }
+.fav-empty b{ font-size:16px; }
+.fav-empty span{ opacity:.75; font-size:14px; }
+.fe-go{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px; }
+.fe-go .mini-btn{ display:inline-flex; align-items:center; gap:5px; }
+.fe-go .ui-ic{ width:18px; height:18px; color:var(--primary); }
+
+/* شريط دون اتصال */
+.net-bar{ position:fixed; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:60; display:flex; align-items:center; justify-content:center; gap:6px;
+  background:#334155; color:#fff; font-size:13px; font-weight:700; padding:8px 12px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.18); pointer-events:none; }
+.net-bar.hidden{ display:none; }
+.net-bar .ui-ic{ width:16px; height:16px; }
+
+/* حركة الانتقال للذكر التالي */
+@keyframes zkNext{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+.zk-next{ animation:zkNext .35s ease; }
+
+/* حجم الخط يشمل كل نصوص القراءة */
+.dua-list li > div, .dua-content p, .dua-list li, .asma-desc, .asma2-content p{ font-size:var(--font-base); }
+.tf-text p{ font-size:calc(var(--font-base) + 1px); }
+.quran-dua .qdua-text{ font-size:calc(var(--font-base) + 5px); }
+
+/* روابط المصادر: مساحة ضغط أكبر */
+#settings li a, .about-in-settings a{ display:inline-block; padding:6px 4px; margin:-2px 0; }
+
+.fav-tabs .ff-btn{ width:auto; display:inline-flex; align-items:center; min-height:34px; padding:6px 14px; margin:0; font-size:13px; border-radius:99px; box-shadow:none; }
+.jump-box select, .jump-page input{ font-size:16px; padding:10px 12px; min-height:44px; border-radius:12px; }
+.jump-page .mini-btn{ min-height:44px; padding:0 18px; }
+.jump-box > .mini-btn{ min-height:42px; }
+.mr-top button.mr-title{ width:auto !important; min-width:0 !important; flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; background:none !important; color:inherit !important; }
