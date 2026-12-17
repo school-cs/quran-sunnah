@@ -874,7 +874,7 @@ function backHome() {
 
   isHomeActive = true;
   renderSmartCard();
-  try { renderOccasionBar(); renderDailyHadith(); } catch (e) {}
+  try { renderOccasionBar(); renderDailyHadith(); renderResumeCard(); renderInstallCard(); } catch (e) {}
   showAyahBar();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1011,15 +1011,17 @@ function tapFeedback(){
    🆕 الشريط السفلي
    ========================================================= */
 const NAV_TABS = {
-  home:"home", dua:"home", jawamiDua:"home", sunnahDua:"home", quran:"home", favorites:"home", search:"home", settings:"home",
+  home:"home",
+  quran:"quran",
   azkarHub:"azkar", morning:"azkar", evening:"azkar", prayer:"azkar", sleep:"azkar",
-  tasbeeh:"tasbeeh", prayersTime:"prayersTime",
-  library:"library", names:"library", asma2:"library", hadith:"library", fadail:"library", adab:"library", tarhib:"library"
+  tasbeeh:"tasbeeh",
+  prayersTime:"more", library:"more", names:"more", asma2:"more", hadith:"more", fadail:"more", adab:"more", tarhib:"more",
+  dua:"more", jawamiDua:"more", sunnahDua:"more", favorites:"more", search:"more", settings:"more"
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
-    (String(route).startsWith("fadail-") ? "library" :
-     String(route).startsWith("mushaf-") ? "home" : "");
+    (String(route).startsWith("fadail-") ? "more" :
+     String(route).startsWith("mushaf-") ? "quran" : "");
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("active", b.dataset.tab === tab));
 }
@@ -2668,6 +2670,36 @@ function openSheet(title, html){
   sh.classList.remove("hidden");
   return body;
 }
+/* ☰ قائمة «المزيد» من الشريط السفلي */
+function openMoreSheet(){
+  const items = [
+    ["prayersTime", "clock", "مواقيت الصلاة"],
+    ["hadith", "hadith", "الأحاديث النبوية"],
+    ["dua", "dua", "الدعاء"],
+    ["library", "library", "المكتبة"],
+    ["favorites", "star", "المفضلة"],
+    ["search", "search", "البحث"],
+    ["settings", "settings", "الإعدادات"]
+  ];
+  const wrap = document.createElement("div");
+  wrap.className = "more-grid";
+  items.forEach(([route, ic, label]) => {
+    const b = document.createElement("button");
+    b.className = "more-item";
+    b.innerHTML = icon(ic) + "<span></span>";
+    b.querySelector("span").textContent = label;
+    b.onclick = () => { closeSheet(); navigate(route); };
+    wrap.appendChild(b);
+  });
+  if (typeof installAvailable === "function" && installAvailable()) {
+    const b = document.createElement("button");
+    b.className = "more-item";
+    b.innerHTML = icon("download") + "<span>تثبيت التطبيق</span>";
+    b.onclick = () => { closeSheet(); installApp(); };
+    wrap.appendChild(b);
+  }
+  openSheet("المزيد", wrap);
+}
 function closeSheet(){
   document.getElementById("sheet")?.classList.add("hidden");
   if (tafsirState.open) { tafsirState.open = false; if (!recite.active) clearHighlight(); else if (recite.phase === "ayah") highlightAyah(recite.s, recite.a); }
@@ -3931,7 +3963,7 @@ function shareApp(){
   }
 }
 
-try { renderDailyHadith(); } catch (e) {}
+try { renderDailyHadith(); renderResumeCard(); renderInstallCard(); } catch (e) {}
 
 
 /* =========================================================
@@ -4146,3 +4178,118 @@ document.addEventListener("click", e => {
 }, true);
 
 try { renderOccasionBar(); } catch (e) {}
+
+
+/* =========================================================
+   📖 «أكمل القراءة» في الرئيسية
+   ========================================================= */
+function renderResumeCard(){
+  const c = document.getElementById("resumeCard");
+  if (!c) return;
+  const last = localStorage.getItem("mushafLastPage");
+  if (!last) { c.classList.add("hidden"); return; }
+  const p = getMushafLast();
+  document.getElementById("resumeInfo").textContent = "سورة " + surahOfPage(p).n + " · صفحة " + p;
+  c.classList.remove("hidden");
+}
+
+/* =========================================================
+   💡 إبقاء الشاشة مضاءة أثناء القراءة والأذكار
+   ========================================================= */
+let _wakeLock = null;
+const AWAKE_ROUTES = ["morning", "evening", "prayer", "sleep", "tasbeeh"];
+function wantAwake(){
+  const h = String(location.hash || "").replace("#", "");
+  return document.visibilityState === "visible" && (h.startsWith("mushaf-") || AWAKE_ROUTES.includes(h));
+}
+async function updateWakeLock(){
+  if (!("wakeLock" in navigator)) return;
+  try {
+    if (wantAwake()) {
+      if (!_wakeLock) {
+        _wakeLock = await navigator.wakeLock.request("screen");
+        _wakeLock.addEventListener("release", () => { _wakeLock = null; });
+      }
+    } else if (_wakeLock) {
+      const w = _wakeLock; _wakeLock = null; await w.release();
+    }
+  } catch (e) { _wakeLock = null; }
+}
+window.addEventListener("hashchange", updateWakeLock);
+document.addEventListener("visibilitychange", updateWakeLock);
+setTimeout(updateWakeLock, 1500);
+
+/* =========================================================
+   📲 زر «ثبّت التطبيق»
+   ========================================================= */
+let _installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); _installEvt = e; renderInstallCard(); });
+window.addEventListener("appinstalled", () => { _installEvt = null; try { localStorage.setItem("appInstalled", "1"); } catch (e) {} renderInstallCard(); });
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+}
+function isIOS(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function installAvailable(){
+  if (isStandalone()) return false;
+  return !!_installEvt || isIOS();
+}
+function renderInstallCard(){
+  const c = document.getElementById("installCard");
+  if (!c) return;
+  let hidden = false;
+  try { hidden = localStorage.getItem("installDismissed") === "1" || localStorage.getItem("appInstalled") === "1"; } catch (e) {}
+  c.classList.toggle("hidden", hidden || !installAvailable());
+}
+function dismissInstall(){
+  try { localStorage.setItem("installDismissed", "1"); } catch (e) {}
+  renderInstallCard();
+}
+async function installApp(){
+  if (_installEvt) {
+    _installEvt.prompt();
+    try { await _installEvt.userChoice; } catch (e) {}
+    _installEvt = null; renderInstallCard();
+    return;
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "ios-steps";
+  wrap.innerHTML = isIOS()
+    ? '<ol><li>افتح التطبيق في متصفح <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (مربع فيه سهم للأعلى)، أو <b>«…»</b> ثم «مشاركة».</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>'
+    : '<ol><li>افتح قائمة المتصفح <b>⋮</b>.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت التطبيق»</b>.</li></ol>';
+  openSheet("تثبيت التطبيق", wrap);
+}
+
+/* =========================================================
+   👋 شاشة الترحيب لأول مرة
+   ========================================================= */
+const ONBOARD = [
+  { ic: "quran",   t: "المصحف الشريف", d: "صفحات مصحف المدينة، مع تلاوة الشيخ الحصري وتفسير السعدي." },
+  { ic: "azkar",   t: "الأذكار والسبحة", d: "أذكار الصباح والمساء والصلاة والنوم بعدّاد، وسبحة إلكترونية." },
+  { ic: "hadith",  t: "الأحاديث النبوية", d: "أحاديث من صحيحي البخاري ومسلم، مع رقم كل حديث." },
+  { ic: "download", t: "يعمل بلا إنترنت", d: "بعد أول فتح يعمل التطبيق دون اتصال، عدا التلاوة ومواقيت الصلاة." }
+];
+function showOnboarding(force){
+  try { if (!force && localStorage.getItem("onboarded") === "1") return; } catch (e) { return; }
+  if (document.getElementById("onboard")) return;
+  let i = 0;
+  const o = document.createElement("div");
+  o.id = "onboard"; o.className = "onboard";
+  o.innerHTML = '<div class="ob-card"><div class="ob-ic"></div><h3 class="ob-t"></h3><p class="ob-d"></p>' +
+    '<div class="ob-dots"></div><div class="ob-btns"><button class="ob-skip">تخطّي</button><button class="ob-next">التالي</button></div></div>';
+  document.body.appendChild(o);
+  const close = () => { try { localStorage.setItem("onboarded", "1"); } catch (e) {} o.remove(); };
+  const draw = () => {
+    const s = ONBOARD[i];
+    o.querySelector(".ob-ic").innerHTML = icon(s.ic);
+    o.querySelector(".ob-t").textContent = s.t;
+    o.querySelector(".ob-d").textContent = s.d;
+    o.querySelector(".ob-dots").innerHTML = ONBOARD.map((_, k) => '<span class="' + (k === i ? "on" : "") + '"></span>').join("");
+    o.querySelector(".ob-next").textContent = i === ONBOARD.length - 1 ? "ابدأ" : "التالي";
+  };
+  o.querySelector(".ob-skip").onclick = close;
+  o.querySelector(".ob-next").onclick = () => { if (i < ONBOARD.length - 1) { i++; draw(); } else close(); };
+  draw();
+}
+setTimeout(() => { try { if (!String(location.hash).startsWith("#mushaf-")) showOnboarding(); } catch (e) {} }, 600);

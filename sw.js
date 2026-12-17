@@ -1,5 +1,5 @@
 // ✅ غيّر رقم الإصدار عند كل تحديث لـ index.html ليصل التحديث للمستخدمين
-const CACHE_NAME = 'quran-app-cache-v42';
+const CACHE_NAME = 'quran-app-cache-v43';
 // 📖 صفحات المصحف في ذاكرة مستقلة لا تُحذف عند تحديث التطبيق
 const MUSHAF_CACHE = 'quran-app-mushaf-v1';
 
@@ -9,6 +9,7 @@ const FILES_TO_CACHE = [
   './index.html',
   './css/style.css',
   './js/i18n.js',
+  './js/icons.js',
   './js/data.js',
   './js/app.js',
   './js/mushaf-ayat.js',
