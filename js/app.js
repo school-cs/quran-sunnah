@@ -4116,8 +4116,7 @@ async function shareCardImage(o){
   // العنوان
   ctx2.textAlign = "center"; ctx2.fillStyle = "#fde68a";
   ctx2.font = "700 46px 'IBM Plex Arabic'";
-  ctx2.fillText(o.head || "", W / 2, cy - 80);
-  ctx2.fillStyle = "rgba(253,230,138,.6)"; drawStar8(ctx2, W / 2, cy - 40, 10); ctx2.fill();
+  ctx2.fillText(o.head || "", W / 2, cy - 60);
   roundRect(ctx2, pad, cy, inner, cardH, 36);
   ctx2.fillStyle = "#fffdf7"; ctx2.fill();
   ctx2.strokeStyle = "#d4a017"; ctx2.lineWidth = 3; roundRect(ctx2, pad + 12, cy + 12, inner - 24, cardH - 24, 28); ctx2.stroke();
