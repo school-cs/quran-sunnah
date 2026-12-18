@@ -1425,7 +1425,9 @@ function runSearch(q){
     const box = document.getElementById("searchResults");
     const nq = normalizeAr(q);
     if (nq.length < 2){
-      box.innerHTML = `<div class="empty-state">اكتب كلمتين أو أكثر للبحث في الأدعية والأحاديث والأذكار وأسماء الله الحسنى.</div>`;
+      const words = ["الصبر", "الجنة", "الوالدين", "الاستغفار", "الصلاة", "الصدقة", "الوضوء", "الرحمة"];
+      box.innerHTML = `<div class="empty-state search-empty"><span>اكتب كلمة للبحث في الأدعية والأحاديث والأذكار وأسماء الله الحسنى، أو جرّب:</span><div class="sug-chips">${words.map(w => `<button type="button" class="ff-btn" data-q="${w.replace(/^ال/, "")}">${w}</button>`).join("")}</div></div>`;
+      box.querySelectorAll(".sug-chips button").forEach(b => b.onclick = () => { const i = document.getElementById("searchInput"); if (i) i.value = b.dataset.q; runSearch(b.dataset.q); });
       return;
     }
     if (!searchIndex) searchIndex = buildSearchIndex();
@@ -4178,6 +4180,20 @@ function occasionsFor(now){
   if (!(H && H.m === 9) && !noFast(T) && !noFast(H)) {
     const tw = tmr.getDay();
     if (tw === 1 || tw === 4) list.push({ ic:"leaf", t: tw === 1 ? "غدًا الإثنين" : "غدًا الخميس", s:"يُسنّ صيامه", c:"teal", go: siyam });
+  }
+  // لا يوجد تذكير مرتبط بالوقت: ذكر من أحاديث الصحيحين (قسم فضل الذكر) يتغيّر كل يوم
+  if (!list.length) {
+    const D = [
+      { t:"سبحان الله العظيم، سبحان الله وبحمده", s:"«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان»", r:"(6406)" },
+      { t:"لا حول ولا قوة إلا بالله", s:"«كنز من كنوز الجنة»", r:"(6384)" },
+      { t:"سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر", s:"«أحب الكلام إلى الله»", r:"(2137)" },
+      { t:"الصلاة على النبي ﷺ", s:"«من صلى علي واحدة صلى الله عليه عشرًا»", r:"(408)" },
+      { t:"سبحان الله وبحمده، مئة مرة", s:"«حطت خطاياه وإن كانت مثل زبد البحر»", r:"(6405)" },
+      { t:"الاستغفار", s:"كان النبي ﷺ يستغفر الله ويتوب إليه في اليوم أكثر من سبعين مرة", r:"(6307)" }
+    ];
+    let day = 0; try { day = hadithDayNumber(); } catch (e) {}
+    const d = D[((day % D.length) + D.length) % D.length];
+    list.push({ ic:"tasbeeh", t:d.t, s:d.s, c:"teal", go: () => navigate(hadithRoute("dhikr", d.r)) });
   }
   return list.map((o, i) => ({ o, i })).sort((a, b) => ((a.o.pr ?? 2) - (b.o.pr ?? 2)) || a.i - b.i).map(x => x.o);
 }
