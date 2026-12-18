@@ -53,7 +53,7 @@
 <div class="app" role="main">
   <div class="header-wrap">
   <header>
-<strong> القرآن الكريم والسنة النبوية</strong>
+<div class="hdr-title"><strong> القرآن الكريم والسنة النبوية</strong><small id="hdrDate" class="hdr-date"></small></div>
   <button class="header-btn" onclick="navigate('settings')" aria-label="الإعدادات"><span data-ic="settings"></span></button>
   </header>
     <!-- ✅ شريط الآيات -->
@@ -81,6 +81,7 @@
     <div class="smart-kicker" id="smartKicker">الآن</div>
     <div class="smart-title" id="smartTitle">—</div>
     <button class="smart-go" id="smartGo">ابدأ</button>
+    <button type="button" id="smartResume" class="smart-resume hidden"><span data-ic="bookmark"></span><span class="sr-tx"><b>أكمل القراءة</b><small></small></span><span class="sr-kh hidden"><i></i></span></button>
     <div class="smart-prayer" id="smartPrayer" onclick="navigate('prayersTime')">
       <span id="smartPrayerName">🕰️ الصلاة القادمة</span>
       <strong id="smartPrayerTime">—</strong>

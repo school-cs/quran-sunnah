@@ -422,7 +422,7 @@ function showAyahBar() {
   const textEl = document.getElementById("ayahText");
   const labelEl = document.getElementById("ayahLabel");
   if (!textEl) return;
-  if (labelEl) labelEl.textContent = "قال الله تعالى:";
+  if (labelEl) labelEl.textContent = "قال الله تعالى";
   textEl.textContent = "﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا ﴾";
   const ref = document.createElement("span");
   ref.className = "ayah-ref"; ref.textContent = "سورة الأحزاب: 41 - 42";
@@ -4181,13 +4181,8 @@ function renderOccasionBar(){
   const label = hijriLabel(now);
   const list = occasionsFor(now);
   box.innerHTML = "";
-  if (label){
-    const d = document.createElement("div");
-    d.className = "hijri-date";
-    d.innerHTML = icon("calendar-days") + "<span></span>";
-    d.querySelector("span").textContent = label;
-    box.appendChild(d);
-  }
+  const hd = document.getElementById("hdrDate");
+  if (hd) hd.textContent = label || "";
   if (list.length){
     // شريط نص متحرك هادئ: يتوقف عند اللمس، والضغط على أي تذكير يفتحه
     const tk = document.createElement("div");
@@ -4232,7 +4227,7 @@ function renderOccasionBar(){
       tk.addEventListener("pointercancel", resume);
     });
   }
-  box.classList.toggle("hidden", !label && !list.length);
+  box.classList.toggle("hidden", !list.length);
 }
 
 /* =========================================================
@@ -4383,7 +4378,7 @@ function renderResumeCard(){
   if (!c) return;
   const last = localStorage.getItem("mushafLastPage");
   const k = typeof getKhatma === "function" ? getKhatma() : null;
-  if (!last && !k) { c.classList.add("hidden"); return; }
+  if (!last && !k) { c.classList.add("hidden"); syncSmartResume(); return; }
   const p = getMushafLast();
   document.getElementById("resumeInfo").textContent = "سورة " + surahOfPage(p).n + " · صفحة " + p;
   const kb = document.getElementById("resumeKhatma");
@@ -4400,6 +4395,24 @@ function renderResumeCard(){
   }
   c.onclick = () => openMushaf(k && !st_done(k) && !last ? k.reached + 1 : getMushafLast());
   c.classList.remove("hidden");
+  syncSmartResume();
+}
+/* «أكمل القراءة» داخل بطاقة «الآن» */
+function syncSmartResume(){
+  const sr = document.getElementById("smartResume");
+  const c = document.getElementById("resumeCard");
+  if (!sr || !c) return;
+  if (c.classList.contains("hidden")) { sr.classList.add("hidden"); return; }
+  const info = document.getElementById("resumeInfo")?.textContent || "";
+  const kb = document.getElementById("resumeKhatma");
+  const kOn = kb && !kb.classList.contains("hidden");
+  const kTxt = kOn ? (kb.querySelector("small")?.textContent || "") : "";
+  sr.querySelector("small").textContent = kOn && kTxt ? info + " · " + kTxt.split(" · ")[0] : info;
+  const bar = sr.querySelector(".sr-kh");
+  bar.classList.toggle("hidden", !kOn);
+  if (kOn) bar.querySelector("i").style.width = (kb.querySelector("i")?.style.width || "0%");
+  sr.onclick = c.onclick;
+  sr.classList.remove("hidden");
 }
 
 /* =========================================================

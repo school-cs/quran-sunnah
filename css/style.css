@@ -2015,3 +2015,50 @@ body.elder .occ-tick{ font-size:15.5px; } body.elder .occ-tick small{ font-size:
 #home > div[style*="grid-column"]{ font-size:14px !important; margin:2px 0 -2px; }
 .ayah-text{ text-wrap:balance; }
 .occ-ticker.paused .occ-track{ animation-play-state:paused !important; }
+
+/* ===== v63: التاريخ في رأس التطبيق ===== */
+.hdr-title{ display:flex; flex-direction:column; gap:1px; line-height:1.3; }
+.hdr-date{ font-size:12px; font-weight:700; color:#b45309; }
+.hdr-date:empty{ display:none; }
+body.night .hdr-date{ color:#fcd34d; }
+.occasion-bar{ padding:4px 0 !important; }
+.occ-ticker{ margin-top:0 !important; }
+
+/* ===== v63: «أكمل القراءة» داخل بطاقة «الآن» ===== */
+#resumeCard{ display:none !important; }
+.smart-card{ grid-template-areas:"k go" "t go" "r r" "p p" !important; }
+.smart-resume{ grid-area:r; display:flex !important; align-items:center; gap:10px; width:100% !important; margin:2px 0 0 !important; min-height:0 !important;
+  padding:8px 12px !important; border-radius:14px; border:0 !important; box-shadow:none !important; text-align:start;
+  background:rgba(255,255,255,.14) !important; color:#fff !important; font-family:inherit; cursor:pointer; position:relative; overflow:hidden; }
+.smart-resume.hidden{ display:none !important; }
+.smart-resume .ui-ic{ width:20px; height:20px; flex:none; }
+.smart-resume .sr-tx{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.smart-resume .sr-tx b{ font-size:14.5px; }
+.smart-resume .sr-tx small{ font-size:12px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.smart-resume::after{ content:"‹"; font-size:20px; font-weight:800; opacity:.85; }
+.smart-resume .sr-kh{ position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.18); }
+.smart-resume .sr-kh.hidden{ display:none; }
+.smart-resume .sr-kh i{ display:block; height:100%; width:0; background:#fde68a; }
+
+/* ===== v63: الآية كعنوان ثابت للتطبيق ===== */
+.ayah-bar{
+  position:relative; text-align:center; margin:8px auto 4px !important; width:calc(100% - 24px) !important; max-width:560px;
+  padding:10px 18px 9px !important; border-radius:18px !important; cursor:default !important;
+  background:
+    radial-gradient(circle at 50% -40%, rgba(245,158,11,.14), transparent 60%),
+    linear-gradient(to bottom, #f0fdfa, var(--card)) !important;
+  border:1px solid rgba(180,130,20,.35) !important;
+  box-shadow:inset 0 0 0 4px var(--card), inset 0 0 0 5px rgba(15,118,110,.18), 0 4px 14px rgba(15,118,110,.08) !important;
+}
+.ayah-bar::before, .ayah-bar::after{ content:""; position:absolute; top:50%; width:9px; height:9px; background:#d4a017; transform:translateY(-50%) rotate(45deg); border-radius:2px; opacity:.75; }
+.ayah-bar::before{ right:8px; } .ayah-bar::after{ left:8px; }
+.ayah-bar .ayah-label{ justify-content:center !important; gap:10px; font-size:12px !important; font-weight:700; color:#b45309 !important; margin:0 0 2px !important; letter-spacing:.2px; }
+.ayah-bar .ayah-label::before, .ayah-bar .ayah-label::after{ content:""; height:1px; width:42px; background:linear-gradient(to left, transparent, rgba(180,130,20,.6)); }
+.ayah-bar .ayah-label::after{ background:linear-gradient(to right, transparent, rgba(180,130,20,.6)); }
+.ayah-bar .ayah-text{ font-family:'Amiri Quran','IBM Plex Arabic',serif !important; font-size:20px !important; line-height:2 !important; color:#0b4f4a; font-weight:400 !important; text-wrap:balance; padding:0 6px !important; }
+.ayah-bar .ayah-text .ayah-ref{ display:block; font-family:'IBM Plex Arabic',sans-serif; font-size:11.5px; font-weight:600; color:var(--text); opacity:.6; line-height:1.5; margin-top:-2px; }
+body.night .ayah-bar{ background:radial-gradient(circle at 50% -40%, rgba(245,158,11,.12), transparent 60%), linear-gradient(to bottom, #062a28, var(--card)) !important; border-color:rgba(252,211,77,.3) !important; box-shadow:inset 0 0 0 4px var(--card), inset 0 0 0 5px rgba(94,234,212,.15) !important; }
+body.night .ayah-bar .ayah-text{ color:#a7f3d0; }
+body.night .ayah-bar .ayah-label{ color:#fcd34d !important; }
+@media (max-width:340px){ .ayah-bar .ayah-text{ font-size:18px !important; } }
+body.elder .ayah-bar .ayah-text{ font-size:22px !important; }
