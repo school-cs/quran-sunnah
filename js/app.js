@@ -4019,7 +4019,7 @@ function renderDailyHadith(){
   if (!box) return;
   const items = allFadailItems();
   if (!items.length) { box.classList.add("hidden"); return; }
-  const it = items[dailyHadithIndex(items.length)];
+  const it = themedDailyHadith() || items[dailyHadithIndex(items.length)];
   box.innerHTML = "";
   const head = document.createElement("div");
   head.className = "daily-head";
@@ -4150,9 +4150,8 @@ function occasionsFor(now){
     const inLast = start < P.Fajr ? (mins >= start && mins < P.Fajr) : (mins >= start || mins < P.Fajr);
     if (inLast) list.push({ ic:"evening", t:"الثلث الأخير", s:"وقت استجابة الدعاء", c:"purple", pr: 0, go: () => navigate("h-fadail-duaa-19") });
   } catch (e) {}
-  if (w === 5) list.push({ ic:"dua", t:"ساعة الإجابة", s:"أكثر من الدعاء اليوم", c:"teal", pr: 1, go: () => navigate("h-fadail-jumuah-1") });
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"quran", t:"سورة الكهف", s: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", c:"blue", go: () => openMushaf(293) });
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"heart", t:"الصلاة على النبي ﷺ", s:"أكثر منها", c:"amber", go: () => navigate("fadail-dhikr") });
+  // الجمعة وليلتها: بطاقة واحدة تجمع كل ما يتعلق بها
+  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"الكهف · الصلاة على النبي · الدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
   if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"قبل النوم", c:"purple", go: () => openMushaf(562) });
   if (H) {
     if (H.m === 9) list.push({ ic:"evening", t:"شهر رمضان", s:"المبارك", c:"teal", pr: 1, go: siyam });
@@ -4196,7 +4195,7 @@ function renderOccasionBar(){
     wrap.className = "occ-cards";
     list.forEach(o => {
       const b = document.createElement(o.go ? "button" : "div");
-      b.className = "occ-card oc-" + (o.c || "teal") + (o.go ? "" : " occ-static");
+      b.className = "occ-card oc-" + (o.c || "teal") + (o.go ? "" : " occ-static") + (o.wide ? " occ-wide" : "");
       b.innerHTML = '<span class="oc-ic">' + icon(o.ic) + '</span><span class="oc-tx"><b></b><small></small></span>';
       b.querySelector("b").textContent = o.t;
       b.querySelector("small").textContent = o.s || "";
@@ -4964,3 +4963,56 @@ function openSurahFadl(){
 
 /* تحديث التذكيرات كل دقيقة (للوقت المتبقي على الفجر) */
 setInterval(() => { const h = location.hash.replace("#", ""); if (!h || h === "home") { try { renderOccasionBar(); } catch (e) {} } }, 60000);
+
+
+/* =========================================================
+   🕌 بطاقة الجمعة: كل ما يتعلق بيوم الجمعة في مكان واحد
+   ========================================================= */
+function openFridaySheet(isFriday){
+  const wrap = document.createElement("div");
+  wrap.className = "fri-sheet";
+  const rows = [
+    { ic:"quran", t:"سورة الكهف", s:"اقرأها في يوم الجمعة أو ليلتها", go: () => openMushaf(293) },
+    { ic:"heart", t:"الصلاة على النبي ﷺ", s:"«من صلى علي واحدة صلى الله عليه عشرًا» — مسلم", go: () => navigate("h-fadail-dhikr-16") },
+    isFriday
+      ? { ic:"dua", t:"ساعة الإجابة", s:"أكثر من الدعاء في هذا اليوم", go: () => navigate("h-fadail-jumuah-1") }
+      : { ic:"dua", t:"فضل يوم الجمعة", s:"خير يوم طلعت عليه الشمس", go: () => navigate("h-fadail-jumuah-0") },
+    { ic:"hadith", t:"أحاديث يوم الجمعة", s:"الغسل والتبكير والإنصات", go: () => navigate("fadail-jumuah") }
+  ];
+  rows.forEach(r => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fri-row";
+    b.innerHTML = '<span class="oc-ic">' + icon(r.ic) + '</span><span class="oc-tx"><b></b><small></small></span>';
+    b.querySelector("b").textContent = r.t;
+    b.querySelector("small").textContent = r.s;
+    b.onclick = () => { closeSheet(); setTimeout(r.go, 60); };
+    wrap.appendChild(b);
+  });
+  openSheet(isFriday ? "🕌 يوم الجمعة" : "🕌 ليلة الجمعة", wrap);
+}
+
+/* =========================================================
+   📜 حديث اليوم حسب المناسبة: الجمعة ← أحاديث الجمعة، أيام الصيام ← أحاديث الصيام
+   ========================================================= */
+function themedDailyHadith(){
+  if (typeof fadail === "undefined") return null;
+  const day = hadithDayNumber();
+  const d = new Date(day * 86400000);
+  const local = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12);
+  const wd = local.getDay();
+  let H = null; try { H = hijriNum(local); } catch (e) {}
+  let id = null;
+  if (wd === 5) id = "jumuah";
+  else {
+    const noFast = H && ((H.m === 10 && H.d === 1) || (H.m === 12 && H.d >= 10 && H.d <= 13));
+    const fastDay = !noFast && (wd === 1 || wd === 4 || (H && (H.m === 9 || (H.d >= 13 && H.d <= 15) || (H.m === 12 && H.d === 9) || (H.m === 1 && (H.d === 9 || H.d === 10)))));
+    if (fastDay) id = "siyam";
+  }
+  if (!id) return null;
+  const sec = fadail.find(c => c.id === id);
+  if (!sec || !sec.items.length) return null;
+  const n = sec.items.length;
+  const k = id === "jumuah" ? Math.floor(day / 7) : day;
+  return { cat: sec.title, ...sec.items[((k % n) + n) % n] };
+}

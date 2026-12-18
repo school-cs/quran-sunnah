@@ -1156,7 +1156,7 @@ body.night .mr-top, body.night .mr-bottom{ background:rgba(15,23,42,.95); }
 .mushaf-mark, .mushaf-item{ min-height:0; letter-spacing:0; }
 .mushaf-mark{ font-weight:700; }
 .mushaf-item{ font-weight:400; width:100%; }
-#quran{ padding-bottom:110px; }
+#quran{ padding-bottom:12px; }
 .mushaf-offline{ background:rgba(15,118,110,.06); border-radius:14px; padding:8px 10px 10px; }
 
 /* 🎧 التلاوة وتلوين الآية */
@@ -1938,3 +1938,11 @@ body.night .occasion-bar .hijri-date{ color:#fde68a; }
 body.night .occ-card{ border-color:rgba(255,255,255,.08) !important; }
 body.night .oc-ic{ background:rgba(255,255,255,.06); }
 body.elder .oc-tx b{ font-size:16px; } body.elder .oc-tx small{ font-size:13px; }
+
+.occ-card.occ-wide{ max-width:270px; }
+.fri-sheet{ display:flex; flex-direction:column; gap:8px; }
+.fri-row{ display:flex !important; align-items:center; gap:12px; width:100%; margin:0 !important; padding:12px !important; border-radius:14px; text-align:start;
+  background:var(--card) !important; color:inherit !important; border:1px solid rgba(0,0,0,.07) !important; box-shadow:none !important; font-family:inherit; cursor:pointer; min-height:0 !important; }
+.fri-row .oc-ic{ color:var(--primary); background:var(--primary-soft); }
+.fri-row .oc-tx b{ font-size:15px; } .fri-row .oc-tx small{ white-space:normal; font-size:12.5px; }
+body.night .fri-row{ border-color:rgba(255,255,255,.08) !important; }
