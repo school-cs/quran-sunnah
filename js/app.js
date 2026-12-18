@@ -4026,7 +4026,7 @@ function renderDailyHadith(){
   const items = allFadailItems();
   if (!items.length) { box.classList.add("hidden"); return; }
   // الأيام العادية: بدون أحاديث المواسم (الجمعة، رمضان، الاعتكاف، شوال، عرفة، عاشوراء، المحرم، العشر، التشريق)
-  const SEASONAL = { siyam: ["(760)", "(1164)", "(1162)", "(1163)", "(1950)", "(2026)"], hajj: ["(1348)", "(969)", "(1141)"] };
+  const SEASONAL = { siyam: ["(760)", "(1164)", "(1162)", "(1163)", "(1950)", "(2026)", "(759)", "(1901)", "(2017)", "(1079)", "(1174)"], hajj: ["(1348)", "(969)", "(1141)"] };
   const normal = items.filter(x => x.cid !== "jumuah" && !(SEASONAL[x.cid] || []).some(r => x.ref.includes(r)));
   const it = themedDailyHadith() || normal[dailyHadithIndex(normal.length)];
   box.innerHTML = "";
@@ -5086,9 +5086,9 @@ function themedDailyHadith(){
   // رمضان: أحاديث رمضان فقط (الفضل والقيام والسحور والإفطار)، وفي العشر الأواخر: العشر والاعتكاف وليلة القدر أولًا
   if (id === "siyam" && H && H.m === 9) {
     const RAM = ["(760)", "(1151)", "(1903)", "(1152)", "(1923)", "(1957)", "(2026)"];
-    const isRam = x => RAM.some(r => x.ref.includes(r)) || /رمضان|ليلة القدر|العشر الأواخر|دخل العشر/.test(x.text);
-    const isTen = x => /ليلة القدر|العشر الأواخر|دخل العشر|يعتكف/.test(x.text);
-    let pool = sec.items.filter(isRam);
+    const isTen = x => /تحروا ليلة القدر|العشر الأواخر|دخل العشر|يعتكف/.test(x.text);
+    const isRam = x => !/شوال|أقضي|المحرم/.test(x.text) && (RAM.some(r => x.ref.includes(r)) || /رمضان|ليلة القدر|العشر الأواخر|دخل العشر/.test(x.text));
+    let pool = sec.items.filter(x => isRam(x) && (H.d >= 21 || !isTen(x)));
     if (H.d >= 21) { const ten = sec.items.filter(isTen); pool = ten.length >= 3 ? ten : ten.concat(pool.filter(x => !isTen(x))); }
     if (pool.length) return { cat: sec.title, ...pool[((day % pool.length) + pool.length) % pool.length] };
   }
@@ -5123,9 +5123,13 @@ function openSeasonSheet(kind, H){
     rows = [
       { ic:"sun", t:"السحور", s:"«تسحروا؛ فإن في السحور بركة»", go: () => navigate(hadithRoute("siyam", "(1923)")) },
       { ic:"evening", t:"تعجيل الإفطار", s:"«لا يزال الناس بخير ما عجلوا الفطر»", go: () => navigate(hadithRoute("siyam", "(1957)")) },
-      { ic:"star", t:"فضل صيام رمضان", s:"«من صام رمضان إيمانًا واحتسابًا…»", go: () => navigate(hadithRoute("siyam", "(760)")) }
+      { ic:"star", t:"فضل صيام رمضان", s:"«من صام رمضان إيمانًا واحتسابًا…»", go: () => navigate(hadithRoute("siyam", "(760)")) },
+      { ic:"prayer", t:"قيام رمضان", s:"«من قام رمضان إيمانًا واحتسابًا…»", go: () => navigate(hadithRoute("siyam", "(759)")) }
     ];
-    if (H && H.d >= 21) rows.push({ ic:"prayer", t:"العشر الأواخر", s:"الاعتكاف والاجتهاد في العبادة", go: () => navigate(hadithRoute("siyam", "(2026)")) });
+    if (H && H.d >= 21) {
+      rows.push({ ic:"evening", t:"ليلة القدر", s:"«تحروا ليلة القدر في الوتر من العشر الأواخر»", go: () => navigate(hadithRoute("siyam", "(2017)")) });
+      rows.push({ ic:"prayer", t:"العشر الأواخر", s:"إحياء الليل والاعتكاف", go: () => navigate(hadithRoute("siyam", "(2024)")) });
+    }
     rows.push({ ic:"hadith", t:"أحاديث الصيام", s:"كل أحاديث القسم", go: () => navigate("fadail-siyam") });
   } else {
     title = H && H.d === 9 ? "🤲 يوم عرفة" : "✨ عشر ذي الحجة";
