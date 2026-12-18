@@ -3998,7 +3998,7 @@ function allFadailItems(){
   if (typeof fadail === "undefined") return out;
   const cats = FADAIL_ORDER.map(id => fadail.find(c => c.id === id)).filter(Boolean)
     .concat(typeof adab !== "undefined" ? adab : [], typeof tarhib !== "undefined" ? tarhib : []);
-  cats.forEach(c => c.items.forEach(it => out.push({ cat: c.title, ...it })));
+  cats.forEach(c => c.items.forEach(it => out.push({ cat: c.title, cid: c.id, ...it })));
   return out;
 }
 /* اليوم يبدأ مع صلاة الفجر: قبل الفجر يبقى حديث الأمس */
@@ -4023,7 +4023,10 @@ function renderDailyHadith(){
   if (!box) return;
   const items = allFadailItems();
   if (!items.length) { box.classList.add("hidden"); return; }
-  const it = themedDailyHadith() || items[dailyHadithIndex(items.length)];
+  // الأيام العادية: بدون أحاديث المواسم (الجمعة، رمضان، الاعتكاف، شوال، عرفة، عاشوراء، المحرم، العشر، التشريق)
+  const SEASONAL = { siyam: ["(760)", "(1164)", "(1162)", "(1163)", "(1950)", "(2026)"], hajj: ["(1348)", "(969)", "(1141)"] };
+  const normal = items.filter(x => x.cid !== "jumuah" && !(SEASONAL[x.cid] || []).some(r => x.ref.includes(r)));
+  const it = themedDailyHadith() || normal[dailyHadithIndex(normal.length)];
   box.innerHTML = "";
   const head = document.createElement("div");
   head.className = "daily-head";
@@ -5052,6 +5055,8 @@ function themedDailyHadith(){
   else if (H && H.m === 12 && H.d === 9) { id = "hajj"; pick = "(1348)"; }
   else if (H && H.m === 12 && H.d <= 13) id = "hajj";
   else if (H && H.m === 9) id = "siyam";
+  else if (H && H.m === 10 && H.d >= 2 && H.d <= 8) { id = "siyam"; pick = "(1164)"; }
+  else if (H && H.m === 1 && H.d >= 1 && H.d <= 8) { id = "siyam"; pick = "(1163)"; }
   else {
     const noFast = H && ((H.m === 10 && H.d === 1) || (H.m === 12 && H.d >= 10 && H.d <= 13));
     const fastDay = !noFast && (wd === 1 || wd === 4 || (H && (H.m === 9 || (H.d >= 13 && H.d <= 15) || (H.m === 12 && H.d === 9) || (H.m === 1 && (H.d === 9 || H.d === 10)))));
@@ -5069,6 +5074,17 @@ function themedDailyHadith(){
     const isTen = x => /ليلة القدر|العشر الأواخر|دخل العشر|يعتكف/.test(x.text);
     let pool = sec.items.filter(isRam);
     if (H.d >= 21) { const ten = sec.items.filter(isTen); pool = ten.length >= 3 ? ten : ten.concat(pool.filter(x => !isTen(x))); }
+    if (pool.length) return { cat: sec.title, ...pool[((day % pool.length) + pool.length) % pool.length] };
+  }
+  // أيام صيام التطوع خارج رمضان: أحاديث تناسب اليوم فقط (لا أحاديث رمضان أو الاعتكاف أو شوال)
+  if (id === "siyam") {
+    const byRef = refs => refs.map(r => sec.items.find(x => x.ref.includes(r) && (r !== "(1162)" || true))).filter(Boolean);
+    const GENERAL = ["(1151)", "(1903)", "(1152)", "(1153)", "(1095)", "(1098)", "(1159)"];
+    let pool;
+    if (H && H.m === 1 && (H.d === 9 || H.d === 10)) pool = sec.items.filter(x => /عاشوراء/.test(x.text));
+    else if (H && H.d >= 13 && H.d <= 15) pool = byRef(["(721)", "(1159)"]);
+    else if (wd === 1) pool = sec.items.filter(x => /يوم الاثنين/.test(x.text)).concat(byRef(GENERAL));
+    else pool = byRef(GENERAL);
     if (pool.length) return { cat: sec.title, ...pool[((day % pool.length) + pool.length) % pool.length] };
   }
   const k = id === "jumuah" ? Math.floor(day / 7) : day;
