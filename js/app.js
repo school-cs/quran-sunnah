@@ -4204,7 +4204,7 @@ function renderOccasionBar(){
         b.className = "occ-tick oc-" + (o.c || "teal");
         b.innerHTML = '<span class="ot-ic">' + icon(o.ic) + '</span><b></b><small></small>';
         b.querySelector("b").textContent = o.t;
-        b.querySelector("small").textContent = o.s ? "— " + o.s : "";
+        b.querySelector("small").textContent = o.s || "";
         if (o.go) { b.type = "button"; b.onclick = o.go; }
         g.appendChild(b);
       });

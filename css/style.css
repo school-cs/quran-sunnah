@@ -2079,3 +2079,4 @@ body.elder .ayah-bar .ayah-text{ font-size:min(22px, 5.2vw) !important; }
 /* v68: «قال الله تعالى:» بلا خطوط جانبية */
 .ayah-bar .ayah-label::before, .ayah-bar .ayah-label::after{ display:none !important; content:none !important; }
 .ayah-bar .ayah-label{ font-size:12.5px !important; }
+.occ-tick small:not(:empty)::before{ content:"— "; }
