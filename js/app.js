@@ -422,7 +422,7 @@ function showAyahBar() {
   const textEl = document.getElementById("ayahText");
   const labelEl = document.getElementById("ayahLabel");
   if (!textEl) return;
-  if (labelEl) labelEl.textContent = "قال الله تعالى";
+  if (labelEl) labelEl.textContent = "قال الله تعالى:";
   // كل آية في سطر (النص نفسه دون تغيير، فقط تقسيم الأسطر)
   textEl.textContent = "";
   ["﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝", "وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا ﴾"].forEach(t => {
