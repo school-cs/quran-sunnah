@@ -1909,3 +1909,32 @@ body.night .sf-item{ border-color:rgba(255,255,255,.08); }
 body.night .occ-row .occ-chip:first-child{ background:rgba(251,191,36,.3); }
 .occasion-bar .hijri-date{ font-size:14px; }
 .occasion-bar{ padding:8px 12px; }
+
+/* ===== التذكيرات: بطاقات صغيرة في سطر واحد ===== */
+.occasion-bar{ padding:10px 12px 12px; }
+.occasion-bar .hijri-date{ display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:800; color:#92400e; }
+.occasion-bar .hijri-date .ui-ic{ width:16px; height:16px; }
+body.night .occasion-bar .hijri-date{ color:#fde68a; }
+.occ-cards{ display:flex; gap:8px; overflow-x:auto; overflow-y:hidden; margin:10px -12px 0; padding:2px 12px 4px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
+.occ-cards::-webkit-scrollbar{ display:none; }
+.occ-cards:has(.occ-card:only-child){ justify-content:center; }
+.occ-card{ --oc:var(--primary); --oc-soft:var(--primary-soft);
+  flex:0 0 auto; display:flex !important; align-items:center; gap:9px; width:auto !important; min-width:150px; max-width:210px; margin:0 !important;
+  padding:8px 12px 8px 14px !important; min-height:0 !important; border-radius:14px; text-align:start;
+  background:linear-gradient(to left, var(--oc-soft), var(--card)) !important; color:inherit !important;
+  border:1px solid rgba(0,0,0,.06) !important; border-inline-start:4px solid var(--oc) !important; box-shadow:none !important;
+  scroll-snap-align:start; cursor:pointer; font-family:inherit; }
+.occ-card.occ-static{ cursor:default; }
+.occ-card.oc-amber{ --oc:var(--amber); --oc-soft:var(--amber-soft); }
+.occ-card.oc-blue{ --oc:var(--blue); --oc-soft:var(--blue-soft); }
+.occ-card.oc-purple{ --oc:var(--purple); --oc-soft:var(--purple-soft); }
+.oc-ic{ flex:none; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--card); color:var(--oc); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.oc-ic .ui-ic{ width:19px; height:19px; }
+.oc-tx{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+.oc-tx b{ font-size:14px; font-weight:800; white-space:nowrap; }
+.oc-tx small{ font-size:11.5px; opacity:.72; white-space:nowrap; font-weight:600; }
+.oc-tx small:empty{ display:none; }
+body.night .occ-card{ border-color:rgba(255,255,255,.08) !important; }
+body.night .oc-ic{ background:rgba(255,255,255,.06); }
+body.elder .oc-tx b{ font-size:16px; } body.elder .oc-tx small{ font-size:13px; }

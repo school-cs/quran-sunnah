@@ -4142,45 +4142,39 @@ function occasionsFor(now){
   const H = hijriNum(now), T = hijriNum(tmr);
   const siyam = () => navigate("fadail-siyam");
   const noFast = x => x && ((x.m === 10 && x.d === 1) || (x.m === 12 && x.d >= 10 && x.d <= 13));
-  // الجمعة وليلتها: سورة الكهف
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"🕌", t:"سورة الكهف", go: () => openMushaf(293) });
-  // الجمعة وليلتها: الإكثار من الصلاة على النبي ﷺ
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"💚", t:"الصلاة على النبي ﷺ", go: () => navigate("fadail-dhikr") });
-  if (w === 5) list.push({ ic:"🤲", t:"ساعة الإجابة", pr: 1, go: () => navigate("h-fadail-jumuah-1") });
+  // pr: 0 وقت قائم الآن، 1 خاص باليوم، 2 الباقي — c: لون البطاقة
   // الثلث الأخير من الليل (من المغرب إلى الفجر)
   try {
     const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
     const night = (P.Fajr + 1440 - P.Maghrib) % 1440, start = (P.Fajr - Math.round(night / 3) + 1440) % 1440;
     const inLast = start < P.Fajr ? (mins >= start && mins < P.Fajr) : (mins >= start || mins < P.Fajr);
-    if (inLast) {
-      const left = (P.Fajr - mins + 1440) % 1440, hh = Math.floor(left / 60), mm = left % 60;
-      list.push({ ic:"🌙", t:"الثلث الأخير · بقي على الفجر " + (hh ? toArabicDigits(hh) + ":" + toArabicDigits(String(mm).padStart(2, "0")) : toArabicDigits(mm) + " دقيقة"), pr: 0, go: () => navigate("h-fadail-duaa-19") });
-    }
+    if (inLast) list.push({ ic:"evening", t:"الثلث الأخير", s:"وقت استجابة الدعاء", c:"purple", pr: 0, go: () => navigate("h-fadail-duaa-19") });
   } catch (e) {}
-  // قبل النوم: سورة الملك
-  if (h >= 20 || h < 3) list.push({ ic:"🌙", t:"سورة الملك", go: () => openMushaf(562) });
+  if (w === 5) list.push({ ic:"dua", t:"ساعة الإجابة", s:"أكثر من الدعاء اليوم", c:"teal", pr: 1, go: () => navigate("h-fadail-jumuah-1") });
+  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"quran", t:"سورة الكهف", s: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", c:"blue", go: () => openMushaf(293) });
+  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"heart", t:"الصلاة على النبي ﷺ", s:"أكثر منها", c:"amber", go: () => navigate("fadail-dhikr") });
+  if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"قبل النوم", c:"purple", go: () => openMushaf(562) });
   if (H) {
-    if (H.m === 9) list.push({ ic:"🌙", t:"شهر رمضان المبارك", go: siyam });
-    if (H.m === 10 && H.d === 1) list.push({ ic:"🎉", t:"عيد الفطر مبارك، تقبّل الله منا ومنكم" });
-    if (H.m === 10 && H.d >= 2) list.push({ ic:"🌱", t:"صيام ست من شوال", go: siyam });
-    if (H.m === 12 && H.d <= 7) list.push({ ic:"✨", t:"العشر الأوائل من ذي الحجة", go: siyam });
-    if (H.m === 12 && H.d === 8) list.push({ ic:"🤲", t:"غدًا يوم عرفة", go: siyam });
-    if (H.m === 12 && H.d === 9) list.push({ ic:"🤲", t:"اليوم يوم عرفة", go: siyam });
-    if (H.m === 12 && H.d === 10) list.push({ ic:"🎉", t:"عيد الأضحى مبارك، تقبّل الله منا ومنكم" });
-    if (H.m === 12 && H.d >= 11 && H.d <= 13) list.push({ ic:"🕋", t:"أيام التشريق: أيام أكل وشرب وذكر لله" });
-    if (H.m === 1 && H.d === 8) list.push({ ic:"🌙", t:"غدًا تاسوعاء", go: siyam });
-    if (H.m === 1 && H.d === 9) list.push({ ic:"🌙", t:"اليوم تاسوعاء، وغدًا عاشوراء", go: siyam });
-    if (H.m === 1 && H.d === 10) list.push({ ic:"🌙", t:"اليوم عاشوراء", go: siyam });
+    if (H.m === 9) list.push({ ic:"evening", t:"شهر رمضان", s:"المبارك", c:"teal", pr: 1, go: siyam });
+    if (H.m === 10 && H.d === 1) list.push({ ic:"party-popper", t:"عيد الفطر مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
+    if (H.m === 10 && H.d >= 2) list.push({ ic:"sprout", t:"ست من شوال", s:"صيام التطوع", c:"teal", go: siyam });
+    if (H.m === 12 && H.d <= 7) list.push({ ic:"sparkles", t:"عشر ذي الحجة", s:"أكثر من العمل الصالح", c:"amber", pr: 1, go: siyam });
+    if (H.m === 12 && H.d === 8) list.push({ ic:"dua", t:"غدًا يوم عرفة", s:"صيام يوم عرفة", c:"amber", pr: 1, go: siyam });
+    if (H.m === 12 && H.d === 9) list.push({ ic:"dua", t:"اليوم يوم عرفة", s:"أكثر من الدعاء", c:"amber", pr: 1, go: siyam });
+    if (H.m === 12 && H.d === 10) list.push({ ic:"party-popper", t:"عيد الأضحى مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
+    if (H.m === 12 && H.d >= 11 && H.d <= 13) list.push({ ic:"prayer", t:"أيام التشريق", s:"أيام أكل وشرب وذكر لله", c:"teal", pr: 1 });
+    if (H.m === 1 && H.d === 8) list.push({ ic:"evening", t:"غدًا تاسوعاء", s:"صيام التطوع", c:"blue", go: siyam });
+    if (H.m === 1 && H.d === 9) list.push({ ic:"evening", t:"اليوم تاسوعاء", s:"وغدًا عاشوراء", c:"blue", pr: 1, go: siyam });
+    if (H.m === 1 && H.d === 10) list.push({ ic:"evening", t:"اليوم عاشوراء", s:"صيام التطوع", c:"blue", pr: 1, go: siyam });
     if (H.m !== 9 && H.m !== 12) {
-      if (H.d === 12) list.push({ ic:"🌕", t:"غدًا الأيام البيض", go: siyam });
-      if (H.d >= 13 && H.d <= 15) list.push({ ic:"🌕", t:"الأيام البيض", pr: 1, go: siyam });
+      if (H.d === 12) list.push({ ic:"evening", t:"الأيام البيض", s:"تبدأ غدًا", c:"blue", go: siyam });
+      if (H.d >= 13 && H.d <= 15) list.push({ ic:"evening", t:"الأيام البيض", s:"١٣، ١٤، ١٥", c:"blue", pr: 1, go: siyam });
     }
   }
   if (!(H && H.m === 9) && !noFast(T) && !noFast(H)) {
     const tw = tmr.getDay();
-    if (tw === 1 || tw === 4) list.push({ ic:"🍃", t:"صيام غدٍ " + (tw === 1 ? "الإثنين" : "الخميس"), go: siyam });
+    if (tw === 1 || tw === 4) list.push({ ic:"leaf", t: tw === 1 ? "صيام الإثنين" : "صيام الخميس", s:"غدًا", c:"teal", go: siyam });
   }
-  // الأهم الآن أولًا: (0) وقت قائم الآن، (1) خاص باليوم، ثم الباقي
   return list.map((o, i) => ({ o, i })).sort((a, b) => ((a.o.pr ?? 2) - (b.o.pr ?? 2)) || a.i - b.i).map(x => x.o);
 }
 function renderOccasionBar(){
@@ -4193,16 +4187,19 @@ function renderOccasionBar(){
   if (label){
     const d = document.createElement("div");
     d.className = "hijri-date";
-    d.textContent = "🗓️ " + label;
+    d.innerHTML = icon("calendar-days") + "<span></span>";
+    d.querySelector("span").textContent = label;
     box.appendChild(d);
   }
   if (list.length){
     const wrap = document.createElement("div");
-    wrap.className = "occ-chips occ-row";
+    wrap.className = "occ-cards";
     list.forEach(o => {
       const b = document.createElement(o.go ? "button" : "div");
-      b.className = "occ-chip" + (o.go ? "" : " occ-static");
-      b.textContent = o.ic + " " + (typeof tr === "function" ? tr(o.t) : o.t);
+      b.className = "occ-card oc-" + (o.c || "teal") + (o.go ? "" : " occ-static");
+      b.innerHTML = '<span class="oc-ic">' + icon(o.ic) + '</span><span class="oc-tx"><b></b><small></small></span>';
+      b.querySelector("b").textContent = o.t;
+      b.querySelector("small").textContent = o.s || "";
       if (o.go) { b.type = "button"; b.onclick = o.go; }
       wrap.appendChild(b);
     });
