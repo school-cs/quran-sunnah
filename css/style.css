@@ -1946,3 +1946,32 @@ body.elder .oc-tx b{ font-size:16px; } body.elder .oc-tx small{ font-size:13px; 
 .fri-row .oc-ic{ color:var(--primary); background:var(--primary-soft); }
 .fri-row .oc-tx b{ font-size:15px; } .fri-row .oc-tx small{ white-space:normal; font-size:12.5px; }
 body.night .fri-row{ border-color:rgba(255,255,255,.08) !important; }
+
+/* ===== v61: التذكيرات بنفس شكل بطاقات الأقسام ===== */
+.occ-cards{ gap:8px; }
+.occ-card{
+  flex-direction:column !important; justify-content:center; text-align:center; gap:4px !important;
+  min-width:112px; max-width:150px; padding:10px 10px 9px !important; border-radius:14px;
+  border:1px solid rgba(0,0,0,.06) !important; border-inline-start:1px solid rgba(0,0,0,.06) !important;
+  border-right:4px solid var(--oc) !important;
+  background:linear-gradient(to bottom, var(--card), var(--oc-soft)) !important;
+}
+.occ-card.occ-wide{ max-width:180px; }
+.occ-card .oc-ic{ width:auto; height:auto; background:none !important; box-shadow:none; color:var(--oc); }
+.occ-card .oc-ic .ui-ic{ width:24px; height:24px; }
+.occ-card .oc-tx{ align-items:center; }
+.occ-card .oc-tx b{ font-size:14px; }
+.occ-card .oc-tx small{ font-size:11px; white-space:normal; line-height:1.35; }
+body.night .occ-card{ background:linear-gradient(to bottom, var(--card), var(--oc-soft)) !important; }
+
+/* ===== v61: بطاقة «الآن» أصغر: العنوان وزر البدء في سطر واحد ===== */
+.smart-card{
+  display:grid !important; grid-template-columns:1fr auto; grid-template-areas:"k go" "t go" "p p";
+  align-items:center; column-gap:12px; row-gap:6px; padding:12px 14px !important;
+}
+.smart-card .smart-kicker{ grid-area:k; }
+.smart-card .smart-title{ grid-area:t; font-size:19px; line-height:1.3; }
+.smart-card .smart-go{ grid-area:go; width:auto !important; min-height:42px !important; padding:0 22px !important; border-radius:99px; margin:0 !important; font-size:15px; font-weight:800; }
+.smart-card .smart-prayer{ grid-area:p; padding:7px 12px; margin-top:2px; }
+.smart-card .smart-prayer strong{ font-size:16px; }
+body.elder .smart-card .smart-title{ font-size:21px; }

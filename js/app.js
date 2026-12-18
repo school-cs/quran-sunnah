@@ -4154,14 +4154,12 @@ function occasionsFor(now){
   if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"الكهف · الصلاة على النبي · الدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
   if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"قبل النوم", c:"purple", go: () => openMushaf(562) });
   if (H) {
-    if (H.m === 9) list.push({ ic:"evening", t:"شهر رمضان", s:"المبارك", c:"teal", pr: 1, go: siyam });
+    if (H.m === 9) list.push({ ic:"evening", t:"رمضان", s: H.d >= 21 ? "السحور · الإفطار · العشر الأواخر" : "السحور · الإفطار · الصيام", c:"teal", pr: 1, wide: true, go: () => openSeasonSheet("ramadan", H) });
     if (H.m === 10 && H.d === 1) list.push({ ic:"party-popper", t:"عيد الفطر مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
     if (H.m === 10 && H.d >= 2) list.push({ ic:"sprout", t:"ست من شوال", s:"صيام التطوع", c:"teal", go: siyam });
-    if (H.m === 12 && H.d <= 7) list.push({ ic:"sparkles", t:"عشر ذي الحجة", s:"أكثر من العمل الصالح", c:"amber", pr: 1, go: siyam });
-    if (H.m === 12 && H.d === 8) list.push({ ic:"dua", t:"غدًا يوم عرفة", s:"صيام يوم عرفة", c:"amber", pr: 1, go: siyam });
-    if (H.m === 12 && H.d === 9) list.push({ ic:"dua", t:"اليوم يوم عرفة", s:"أكثر من الدعاء", c:"amber", pr: 1, go: siyam });
+    if (H.m === 12 && H.d <= 9) list.push({ ic:"sparkles", t: H.d === 9 ? "يوم عرفة" : "عشر ذي الحجة", s: H.d === 8 ? "غدًا عرفة · العمل الصالح · الذكر" : H.d === 9 ? "الصيام · الدعاء · العمل الصالح" : "العمل الصالح · صيام عرفة · الذكر", c:"amber", pr: 1, wide: true, go: () => openSeasonSheet("dhulhijja", H) });
     if (H.m === 12 && H.d === 10) list.push({ ic:"party-popper", t:"عيد الأضحى مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
-    if (H.m === 12 && H.d >= 11 && H.d <= 13) list.push({ ic:"prayer", t:"أيام التشريق", s:"أيام أكل وشرب وذكر لله", c:"teal", pr: 1 });
+    if (H.m === 12 && H.d >= 11 && H.d <= 13) list.push({ ic:"prayer", t:"أيام التشريق", s:"أيام أكل وشرب وذكر لله", c:"teal", pr: 1, go: () => navigate(hadithRoute("hajj", "(1141)")) });
     if (H.m === 1 && H.d === 8) list.push({ ic:"evening", t:"غدًا تاسوعاء", s:"صيام التطوع", c:"blue", go: siyam });
     if (H.m === 1 && H.d === 9) list.push({ ic:"evening", t:"اليوم تاسوعاء", s:"وغدًا عاشوراء", c:"blue", pr: 1, go: siyam });
     if (H.m === 1 && H.d === 10) list.push({ ic:"evening", t:"اليوم عاشوراء", s:"صيام التطوع", c:"blue", pr: 1, go: siyam });
@@ -5002,8 +5000,11 @@ function themedDailyHadith(){
   const local = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12);
   const wd = local.getDay();
   let H = null; try { H = hijriNum(local); } catch (e) {}
-  let id = null;
+  let id = null, pick = null;
   if (wd === 5) id = "jumuah";
+  else if (H && H.m === 12 && H.d === 9) { id = "hajj"; pick = "(1348)"; }
+  else if (H && H.m === 12 && H.d <= 13) id = "hajj";
+  else if (H && H.m === 9) id = "siyam";
   else {
     const noFast = H && ((H.m === 10 && H.d === 1) || (H.m === 12 && H.d >= 10 && H.d <= 13));
     const fastDay = !noFast && (wd === 1 || wd === 4 || (H && (H.m === 9 || (H.d >= 13 && H.d <= 15) || (H.m === 12 && H.d === 9) || (H.m === 1 && (H.d === 9 || H.d === 10)))));
@@ -5013,6 +5014,60 @@ function themedDailyHadith(){
   const sec = fadail.find(c => c.id === id);
   if (!sec || !sec.items.length) return null;
   const n = sec.items.length;
+  if (pick) { const it = sec.items.find(x => x.ref.includes(pick)); if (it) return { cat: sec.title, ...it }; }
+  // رمضان: أحاديث رمضان فقط (الفضل والقيام والسحور والإفطار)، وفي العشر الأواخر: العشر والاعتكاف وليلة القدر أولًا
+  if (id === "siyam" && H && H.m === 9) {
+    const RAM = ["(760)", "(1151)", "(1903)", "(1152)", "(1923)", "(1957)", "(2026)"];
+    const isRam = x => RAM.some(r => x.ref.includes(r)) || /رمضان|ليلة القدر|العشر الأواخر|دخل العشر/.test(x.text);
+    const isTen = x => /ليلة القدر|العشر الأواخر|دخل العشر|يعتكف/.test(x.text);
+    let pool = sec.items.filter(isRam);
+    if (H.d >= 21) { const ten = sec.items.filter(isTen); pool = ten.length >= 3 ? ten : ten.concat(pool.filter(x => !isTen(x))); }
+    if (pool.length) return { cat: sec.title, ...pool[((day % pool.length) + pool.length) % pool.length] };
+  }
   const k = id === "jumuah" ? Math.floor(day / 7) : day;
   return { cat: sec.title, ...sec.items[((k % n) + n) % n] };
+}
+
+
+/* =========================================================
+   🌙 بطاقات المواسم: رمضان وعشر ذي الحجة (روابط لأحاديث الصحيحين في التطبيق)
+   ========================================================= */
+function hadithRoute(cat, ref){
+  const sec = typeof fadail !== "undefined" ? fadail.find(c => c.id === cat) : null;
+  const i = sec ? sec.items.findIndex(x => x.ref.includes(ref)) : -1;
+  return i >= 0 ? "h-fadail-" + cat + "-" + i : "fadail-" + cat;
+}
+function openSeasonSheet(kind, H){
+  let title, rows;
+  if (kind === "ramadan") {
+    title = "🌙 رمضان";
+    rows = [
+      { ic:"sun", t:"السحور", s:"«تسحروا؛ فإن في السحور بركة»", go: () => navigate(hadithRoute("siyam", "(1923)")) },
+      { ic:"evening", t:"تعجيل الإفطار", s:"«لا يزال الناس بخير ما عجلوا الفطر»", go: () => navigate(hadithRoute("siyam", "(1957)")) },
+      { ic:"star", t:"فضل صيام رمضان", s:"«من صام رمضان إيمانًا واحتسابًا…»", go: () => navigate(hadithRoute("siyam", "(760)")) }
+    ];
+    if (H && H.d >= 21) rows.push({ ic:"prayer", t:"العشر الأواخر", s:"الاعتكاف والاجتهاد في العبادة", go: () => navigate(hadithRoute("siyam", "(2026)")) });
+    rows.push({ ic:"hadith", t:"أحاديث الصيام", s:"كل أحاديث القسم", go: () => navigate("fadail-siyam") });
+  } else {
+    title = H && H.d === 9 ? "🤲 يوم عرفة" : "✨ عشر ذي الحجة";
+    rows = [
+      { ic:"sparkles", t:"العمل الصالح", s:"«ما العمل في أيام العشر أفضل من العمل في هذه»", go: () => navigate(hadithRoute("hajj", "(969)")) },
+      { ic:"leaf", t:"صيام يوم عرفة", s: H && H.d === 9 ? "اليوم" : "يوم ٩ ذي الحجة", go: () => navigate(hadithRoute("siyam", "(1162)")) },
+      { ic:"dua", t:"فضل يوم عرفة", s:"«ما من يوم أكثر من أن يعتق الله فيه عبدًا من النار…»", go: () => navigate(hadithRoute("hajj", "(1348)")) },
+      { ic:"tasbeeh", t:"التكبير والتهليل والذكر", s:"أكثر من ذكر الله في هذه الأيام", go: () => navigate("fadail-dhikr") },
+      { ic:"hadith", t:"أحاديث الحج والعمرة", s:"كل أحاديث القسم", go: () => navigate("fadail-hajj") }
+    ];
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "fri-sheet";
+  rows.forEach(r => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "fri-row";
+    b.innerHTML = '<span class="oc-ic">' + icon(r.ic) + '</span><span class="oc-tx"><b></b><small></small></span>';
+    b.querySelector("b").textContent = r.t;
+    b.querySelector("small").textContent = r.s;
+    b.onclick = () => { closeSheet(); setTimeout(r.go, 60); };
+    wrap.appendChild(b);
+  });
+  openSheet(title, wrap);
 }
