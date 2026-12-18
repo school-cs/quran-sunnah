@@ -1897,3 +1897,15 @@ body.elder .hadith-card .card-tools .mini-btn{ font-size:13px; min-height:58px !
 .sf-item{ padding:12px; border-radius:14px; background:var(--card); border:1px solid rgba(0,0,0,.06); }
 .sf-item .hadith-text{ margin:0 0 6px; }
 body.night .sf-item{ border-color:rgba(255,255,255,.08); }
+
+/* التذكيرات في سطر واحد يُسحب أفقيًا */
+.occ-chips.occ-row{ flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden; gap:6px; margin:6px -12px 0; padding:2px 12px 4px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
+.occ-chips.occ-row::-webkit-scrollbar{ display:none; }
+.occ-row .occ-chip{ flex:0 0 auto; white-space:nowrap; scroll-snap-align:start; font-size:13px; padding:6px 12px; min-height:34px; display:inline-flex; align-items:center; gap:5px; }
+.occ-row .occ-chip .emo-ic{ margin:0; }
+.occ-row .occ-chip .emo-ic .ui-ic{ width:16px; height:16px; }
+.occ-row .occ-chip:first-child{ background:#fde68a; border-color:#f59e0b; }
+body.night .occ-row .occ-chip:first-child{ background:rgba(251,191,36,.3); }
+.occasion-bar .hijri-date{ font-size:14px; }
+.occasion-bar{ padding:8px 12px; }

@@ -4143,19 +4143,22 @@ function occasionsFor(now){
   const siyam = () => navigate("fadail-siyam");
   const noFast = x => x && ((x.m === 10 && x.d === 1) || (x.m === 12 && x.d >= 10 && x.d <= 13));
   // الجمعة وليلتها: سورة الكهف
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"🕌", t: w === 5 ? "اليوم الجمعة: سورة الكهف" : "ليلة الجمعة: سورة الكهف", go: () => openMushaf(293) });
+  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"🕌", t:"سورة الكهف", go: () => openMushaf(293) });
   // الجمعة وليلتها: الإكثار من الصلاة على النبي ﷺ
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"💚", t:"أكثر من الصلاة على النبي ﷺ", go: () => navigate("fadail-dhikr") });
-  if (w === 5) list.push({ ic:"🤲", t:"يوم الجمعة فيه ساعة إجابة: أكثر من الدعاء", go: () => navigate("h-fadail-jumuah-1") });
+  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"💚", t:"الصلاة على النبي ﷺ", go: () => navigate("fadail-dhikr") });
+  if (w === 5) list.push({ ic:"🤲", t:"ساعة الإجابة", pr: 1, go: () => navigate("h-fadail-jumuah-1") });
   // الثلث الأخير من الليل (من المغرب إلى الفجر)
   try {
     const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
     const night = (P.Fajr + 1440 - P.Maghrib) % 1440, start = (P.Fajr - Math.round(night / 3) + 1440) % 1440;
     const inLast = start < P.Fajr ? (mins >= start && mins < P.Fajr) : (mins >= start || mins < P.Fajr);
-    if (inLast) list.push({ ic:"🌙", t:"الثلث الأخير من الليل: وقت نزول الرب واستجابة الدعاء", go: () => navigate("h-fadail-duaa-19") });
+    if (inLast) {
+      const left = (P.Fajr - mins + 1440) % 1440, hh = Math.floor(left / 60), mm = left % 60;
+      list.push({ ic:"🌙", t:"الثلث الأخير · بقي على الفجر " + (hh ? toArabicDigits(hh) + ":" + toArabicDigits(String(mm).padStart(2, "0")) : toArabicDigits(mm) + " دقيقة"), pr: 0, go: () => navigate("h-fadail-duaa-19") });
+    }
   } catch (e) {}
   // قبل النوم: سورة الملك
-  if (h >= 20 || h < 3) list.push({ ic:"🌙", t:"قبل النوم: سورة الملك", go: () => openMushaf(562) });
+  if (h >= 20 || h < 3) list.push({ ic:"🌙", t:"سورة الملك", go: () => openMushaf(562) });
   if (H) {
     if (H.m === 9) list.push({ ic:"🌙", t:"شهر رمضان المبارك", go: siyam });
     if (H.m === 10 && H.d === 1) list.push({ ic:"🎉", t:"عيد الفطر مبارك، تقبّل الله منا ومنكم" });
@@ -4169,15 +4172,16 @@ function occasionsFor(now){
     if (H.m === 1 && H.d === 9) list.push({ ic:"🌙", t:"اليوم تاسوعاء، وغدًا عاشوراء", go: siyam });
     if (H.m === 1 && H.d === 10) list.push({ ic:"🌙", t:"اليوم عاشوراء", go: siyam });
     if (H.m !== 9 && H.m !== 12) {
-      if (H.d === 12) list.push({ ic:"🌕", t:"غدًا تبدأ الأيام البيض (١٣، ١٤، ١٥)", go: siyam });
-      if (H.d >= 13 && H.d <= 15) list.push({ ic:"🌕", t:"الأيام البيض (١٣، ١٤، ١٥)", go: siyam });
+      if (H.d === 12) list.push({ ic:"🌕", t:"غدًا الأيام البيض", go: siyam });
+      if (H.d >= 13 && H.d <= 15) list.push({ ic:"🌕", t:"الأيام البيض", pr: 1, go: siyam });
     }
   }
   if (!(H && H.m === 9) && !noFast(T) && !noFast(H)) {
     const tw = tmr.getDay();
-    if (tw === 1 || tw === 4) list.push({ ic:"🍃", t:"غدًا " + (tw === 1 ? "الإثنين" : "الخميس") + ": صيام تطوع", go: siyam });
+    if (tw === 1 || tw === 4) list.push({ ic:"🍃", t:"صيام غدٍ " + (tw === 1 ? "الإثنين" : "الخميس"), go: siyam });
   }
-  return list;
+  // الأهم الآن أولًا: (0) وقت قائم الآن، (1) خاص باليوم، ثم الباقي
+  return list.map((o, i) => ({ o, i })).sort((a, b) => ((a.o.pr ?? 2) - (b.o.pr ?? 2)) || a.i - b.i).map(x => x.o);
 }
 function renderOccasionBar(){
   const box = document.getElementById("occasionBar");
@@ -4194,7 +4198,7 @@ function renderOccasionBar(){
   }
   if (list.length){
     const wrap = document.createElement("div");
-    wrap.className = "occ-chips";
+    wrap.className = "occ-chips occ-row";
     list.forEach(o => {
       const b = document.createElement(o.go ? "button" : "div");
       b.className = "occ-chip" + (o.go ? "" : " occ-static");
@@ -4960,3 +4964,6 @@ function openSurahFadl(){
   const names = list.map(n => quranSurahs[n - 1].n);
   openSheet("✨ فضل سورة " + names.join(" و"), wrap);
 }
+
+/* تحديث التذكيرات كل دقيقة (للوقت المتبقي على الفجر) */
+setInterval(() => { const h = location.hash.replace("#", ""); if (!h || h === "home") { try { renderOccasionBar(); } catch (e) {} } }, 60000);

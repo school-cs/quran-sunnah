@@ -23,6 +23,7 @@ function surahListEn(ar){ return ar.split(" · ").map(surahEnName).join(" · ");
 const ampm = t => t.replace(/(\d{1,2}:\d{2}) ص/g, "$1 AM").replace(/(\d{1,2}:\d{2}) م/g, "$1 PM");
 
 const I18N_EN = {
+"سورة الكهف": "Surat Al-Kahf", "الصلاة على النبي ﷺ": "Salawat upon the Prophet ﷺ", "ساعة الإجابة": "The hour of answered prayer", "سورة الملك": "Surat Al-Mulk", "غدًا الأيام البيض": "White Days start tomorrow", "الأيام البيض": "The White Days", "صيام غدٍ الإثنين": "Fast tomorrow (Monday)", "صيام غدٍ الخميس": "Fast tomorrow (Thursday)",
 "كل فضائل السور": "All surah virtues",
 "يوم الجمعة": "Friday", "فضائل السور": "Virtues of the surahs",
 "📜 حديث نبوي": "📜 Prophetic hadith", "حديث نبوي": "Prophetic hadith", "يوم الجمعة فيه ساعة إجابة: أكثر من الدعاء": "Friday has an hour of answered prayer: make plenty of dua", "الثلث الأخير من الليل: وقت نزول الرب واستجابة الدعاء": "The last third of the night: a time when dua is answered",
@@ -223,6 +224,7 @@ const I18N_EN = {
 };
 
 const I18N_RULES = [
+  [/^الثلث الأخير · بقي على الفجر (.+)$/, m => "Last third of the night · Fajr in " + m[1].replace(" دقيقة", " min")],
   [/^(✨ )?فضل سورة (.+)$/, m => (m[1] || "") + "Virtue of " + m[2].split(" و").map(x => trUI(x) || x).join(" & ")],
   [/^القبلة على بُعد (\d+)° من الشمال باتجاه عقارب الساعة$/, m => "Qibla is " + m[1] + "° clockwise from north"],
   [/^أدِر الجوال حتى يشير السهم إلى الأعلى \((\d+)°\)$/, m => "Turn your phone until the arrow points up (" + m[1] + "°)"],
