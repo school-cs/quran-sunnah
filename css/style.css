@@ -2080,3 +2080,18 @@ body.elder .ayah-bar .ayah-text{ font-size:min(22px, 5.2vw) !important; }
 .ayah-bar .ayah-label::before, .ayah-bar .ayah-label::after{ display:none !important; content:none !important; }
 .ayah-bar .ayah-label{ font-size:12.5px !important; }
 .occ-tick small:not(:empty)::before{ content:"— "; }
+
+/* v72: منع تحرك الصفحة يمينًا ويسارًا */
+html, body{ overflow-x:hidden; }
+@supports (overflow-x: clip){ html, body{ overflow-x:clip; } }
+html, body{ overscroll-behavior-x:none; max-width:100%; }
+#weeklyStats{ display:none !important; }
+
+/* إحصائيات السبحة اليومية */
+#todayTotal.stat-card{ margin:10px 0 6px; padding:10px 14px; border-radius:14px; background:var(--primary-soft); color:var(--primary); font-weight:800; font-size:15px; }
+.stats{ display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+.stats .stat-card{ padding:10px 14px; border-radius:14px; background:var(--card); border:1px solid rgba(0,0,0,.06); text-align:start; }
+.stats .stat-title{ font-weight:700; font-size:14.5px; line-height:1.7; }
+.stats .stat-count{ margin-top:4px; font-size:13.5px; font-weight:800; color:var(--primary); }
+body.night .stats .stat-card{ border-color:rgba(255,255,255,.08); }
+body.night #todayTotal.stat-card{ color:#5eead4; }

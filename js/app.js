@@ -1234,6 +1234,8 @@ function dayKeyOffset(n){
 function renderWeekly(){
   const box = document.getElementById("weeklyStats");
   if (!box) return;
+  // الإحصائيات يومية فقط (أُلغي السجل الأسبوعي)
+  box.innerHTML = ""; box.style.display = "none"; return;
   const h = getHistory();
   const days = [];
   for (let i = 6; i >= 0; i--){
