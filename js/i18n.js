@@ -23,6 +23,9 @@ function surahListEn(ar){ return ar.split(" · ").map(surahEnName).join(" · ");
 const ampm = t => t.replace(/(\d{1,2}:\d{2}) ص/g, "$1 AM").replace(/(\d{1,2}:\d{2}) م/g, "$1 PM");
 
 const I18N_EN = {
+"كل فضائل السور": "All surah virtues",
+"يوم الجمعة": "Friday", "فضائل السور": "Virtues of the surahs",
+"📜 حديث نبوي": "📜 Prophetic hadith", "حديث نبوي": "Prophetic hadith", "يوم الجمعة فيه ساعة إجابة: أكثر من الدعاء": "Friday has an hour of answered prayer: make plenty of dua", "الثلث الأخير من الليل: وقت نزول الرب واستجابة الدعاء": "The last third of the night: a time when dua is answered",
 "🧭 السماح باستخدام البوصلة": "🧭 Allow compass access", "المتصفح منع التطبيق من قراءة حساس البوصلة. لتفعيله:": "The browser blocked the compass sensor. To enable it:", "كيف أفعّلها؟": "How to enable?", "لم تصل قراءة من حساس البوصلة. ": "No compass reading. ", "وإلى أن تفعّليه: استخدمي درجة القبلة الظاهرة مع تطبيق البوصلة في جوالك.": "Meanwhile, use the Qibla degree shown with your phone's compass app.",
 "👓 وضع كبار السن (خط وأزرار أكبر)": "👓 Large mode (bigger text & buttons)", "👓 وضع كبار السن مفعّل": "👓 Large mode on", "أُوقف وضع كبار السن": "Large mode off", "🧭 اتجاه القبلة": "🧭 Qibla direction", "🧭 تشغيل البوصلة": "🧭 Start compass", "⏹ إيقاف البوصلة": "⏹ Stop compass", "📍 حدّد موقعي": "📍 Locate me", "اسمح بتحديد الموقع لمعرفة اتجاه القبلة.": "Allow location access to find the Qibla.", "✅ أنت متّجه إلى القبلة": "✅ You are facing the Qibla", "حرّك الجوال على شكل ٨ لمعايرة البوصلة…": "Move your phone in a figure-8 to calibrate…", "ضع الجوال مستويًا ثم شغّل البوصلة، أو استخدم الدرجة أعلاه مع بوصلة أخرى.": "Hold your phone flat and start the compass, or use the degree above with another compass.", "لم تصل قراءة من حساس البوصلة. جرّب من الجوال، أو استخدم الدرجة أعلاه.": "No compass reading. Try on a phone, or use the degree above.", "السور المحفوظة": "Memorized surahs", "📗 السور المحفوظة": "📗 Memorized surahs", "لم تحدّد بعد": "Not set yet", "تعديل السور المحفوظة": "Edit memorized surahs", "حدّد السور التي تحفظها": "Select the surahs you know", "تحديد جزء عمّ": "Select Juz Amma", "حُفظت السور المحفوظة": "Memorized surahs saved",
 "🌙 القراءة الليلية في المصحف": "🌙 Night reading in the Mushaf", "متوقفة": "Off", "مفعّلة (إضاءة أهدأ حول الصفحة)": "On (softer light around the page)", "🌙 القراءة الليلية: مفعّلة": "🌙 Night reading: on", "🌙 القراءة الليلية: متوقفة": "🌙 Night reading: off", "🌙 القراءة الليلية مفعّلة": "🌙 Night reading on", "أُوقفت القراءة الليلية": "Night reading off", "الانتقال والعرض": "Go to & display", "قُرئت · حتى العصر": "Done · until Asr", "قُرئت · حتى الفجر": "Done · until Fajr", "قُرئت الليلة": "Done tonight", "هل تقصد:": "Did you mean:", "جرّب كلمة أقصر أو بدون «ال».": "Try a shorter word.",
@@ -220,6 +223,7 @@ const I18N_EN = {
 };
 
 const I18N_RULES = [
+  [/^(✨ )?فضل سورة (.+)$/, m => (m[1] || "") + "Virtue of " + m[2].split(" و").map(x => trUI(x) || x).join(" & ")],
   [/^القبلة على بُعد (\d+)° من الشمال باتجاه عقارب الساعة$/, m => "Qibla is " + m[1] + "° clockwise from north"],
   [/^أدِر الجوال حتى يشير السهم إلى الأعلى \((\d+)°\)$/, m => "Turn your phone until the arrow points up (" + m[1] + "°)"],
   [/^أكمل الاستماع: سورة (.+)، الآية (.+)$/, m => "Continue listening: " + (trUI(m[1]) || m[1]) + ", ayah " + m[2]],

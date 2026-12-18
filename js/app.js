@@ -1875,7 +1875,7 @@ function getNextPrayer(prayers) {
 /* =========================================================
    🌟 بناء صفحات فضائل الأعمال والأذكار من البيانات
    ========================================================= */
-const FADAIL_ORDER = ["iman", "quran", "salah", "siyam", "sadaqa", "hajj", "duaa", "dhikr"];
+const FADAIL_ORDER = ["iman", "quran", "suwar", "salah", "jumuah", "siyam", "sadaqa", "hajj", "duaa", "dhikr"];
 const ADAB_ORDER = ["mahasin", "muamalat", "yawmi"];
 const TARHIB_ORDER = ["all"];
 /* صفحات الأحاديث: فضائل الأعمال، والأخلاق والآداب (نفس طريقة العرض والبحث) */
@@ -2283,6 +2283,7 @@ function showMushafPage(p, fromRecite){
   localStorage.setItem("mushafLastPage", p);
   logActivity("p", p);
   khatmaOnPage(p);
+  try { updateSurahFadl(p); } catch (e) {}
   const img = document.getElementById("mrImg");
   const loading = document.getElementById("mrLoading");
   if (img) {
@@ -4022,7 +4023,7 @@ function renderDailyHadith(){
   box.innerHTML = "";
   const head = document.createElement("div");
   head.className = "daily-head";
-  head.innerHTML = '<span>🌟 حديث اليوم</span><small></small>';
+  head.innerHTML = '<span>📜 حديث نبوي</span><small></small>';
   head.querySelector("small").textContent = it.cat;
   const t = document.createElement("div");
   t.className = "hadith-text daily-text";
@@ -4038,7 +4039,7 @@ function renderDailyHadith(){
   const sh = document.createElement("button");
   sh.className = "mini-btn"; sh.textContent = "📋 نسخ / مشاركة";
   sh.onclick = () => handleDuaCopy(it.text + "\n\n" + it.ref);
-  tools.append(more, sh, makeImgBtn({ head: "حديث اليوم", text: it.text, source: it.ref }), makeStar({ text: it.text, source: it.ref, type: "حديث" }));
+  tools.append(more, sh, makeImgBtn({ head: "حديث نبوي", text: it.text, source: it.ref }), makeStar({ text: it.text, source: it.ref, type: "حديث" }));
   box.append(head, t, r, tools);
   t.onclick = () => openDailyHadith(it);
 }
@@ -4055,7 +4056,7 @@ function openDailyHadith(it){
   const r = document.createElement("div");
   r.className = "hadith-source"; r.textContent = it.ref;
   wrap.append(t, r);
-  openSheet("حديث اليوم", wrap);
+  openSheet("📜 حديث نبوي", wrap);
 }
 
 /* =========================================================
@@ -4145,6 +4146,14 @@ function occasionsFor(now){
   if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"🕌", t: w === 5 ? "اليوم الجمعة: سورة الكهف" : "ليلة الجمعة: سورة الكهف", go: () => openMushaf(293) });
   // الجمعة وليلتها: الإكثار من الصلاة على النبي ﷺ
   if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"💚", t:"أكثر من الصلاة على النبي ﷺ", go: () => navigate("fadail-dhikr") });
+  if (w === 5) list.push({ ic:"🤲", t:"يوم الجمعة فيه ساعة إجابة: أكثر من الدعاء", go: () => navigate("h-fadail-jumuah-1") });
+  // الثلث الأخير من الليل (من المغرب إلى الفجر)
+  try {
+    const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
+    const night = (P.Fajr + 1440 - P.Maghrib) % 1440, start = (P.Fajr - Math.round(night / 3) + 1440) % 1440;
+    const inLast = start < P.Fajr ? (mins >= start && mins < P.Fajr) : (mins >= start || mins < P.Fajr);
+    if (inLast) list.push({ ic:"🌙", t:"الثلث الأخير من الليل: وقت نزول الرب واستجابة الدعاء", go: () => navigate("h-fadail-duaa-19") });
+  } catch (e) {}
   // قبل النوم: سورة الملك
   if (h >= 20 || h < 3) list.push({ ic:"🌙", t:"قبل النوم: سورة الملك", go: () => openMushaf(562) });
   if (H) {
@@ -4892,3 +4901,62 @@ function openHifzSurahs(){
     if (box && !box.querySelector(".hz-surahs")) box.insertAdjacentHTML("beforeend", hifzSurahsBlockHTML());
   };
 })();
+
+
+/* =========================================================
+   ✨ زر «فضل السورة» داخل المصحف (من قسم فضائل السور فقط — الصحيحان)
+   ========================================================= */
+const SURAH_FADL_REFS = {
+  1: ["(4474)", "(806)"],
+  2: ["(806)", "(780)", "(810)", "(5009)"],
+  18: ["(809)"],
+  112: ["(5013)", "(811)", "(7375)"],
+  113: ["(814)", "(5016)"],
+  114: ["(814)", "(5016)"]
+};
+function surahFadlItems(n){
+  const refs = SURAH_FADL_REFS[n];
+  const sec = typeof fadail !== "undefined" ? fadail.find(c => c.id === "suwar") : null;
+  if (!refs || !sec) return [];
+  return sec.items.map((it, i) => ({ it, i })).filter(x => refs.some(r => x.it.ref.includes(r)));
+}
+function surahsForFadl(p){
+  const set = new Map();
+  const cur = surahOfPage(p); set.set(quranSurahs.indexOf(cur) + 1, cur);
+  quranSurahs.forEach((x, i) => { if (x.p === p) set.set(i + 1, x); });
+  return [...set.keys()].filter(n => SURAH_FADL_REFS[n]).sort((a, b) => a - b);
+}
+function updateSurahFadl(p){
+  const b = document.getElementById("surahFadlBtn");
+  if (!b) return;
+  const list = surahsForFadl(p);
+  if (!list.length) { b.classList.add("hidden"); return; }
+  const names = list.map(n => quranSurahs[n - 1].n);
+  b.querySelector(".sf-txt").textContent = "فضل سورة " + names.join(" و");
+  b.dataset.surahs = list.join(",");
+  b.classList.remove("hidden");
+}
+function openSurahFadl(){
+  const b = document.getElementById("surahFadlBtn");
+  const list = (b && b.dataset.surahs ? b.dataset.surahs.split(",").map(Number) : []);
+  const seen = new Set();
+  const wrap = document.createElement("div");
+  wrap.className = "sf-sheet";
+  list.forEach(n => {
+    surahFadlItems(n).forEach(({ it, i }) => {
+      if (seen.has(i)) return; seen.add(i);
+      const c = document.createElement("div");
+      c.className = "sf-item";
+      const t = document.createElement("p"); t.className = "hadith-text"; t.textContent = it.text;
+      const r = document.createElement("div"); r.className = "hadith-source"; r.textContent = it.ref;
+      c.append(t, r);
+      wrap.appendChild(c);
+    });
+  });
+  const more = document.createElement("button");
+  more.className = "mini-btn"; more.textContent = "كل فضائل السور";
+  more.onclick = () => { closeSheet(); closeMushaf(); setTimeout(() => navigate("fadail-suwar"), 50); };
+  wrap.appendChild(more);
+  const names = list.map(n => quranSurahs[n - 1].n);
+  openSheet("✨ فضل سورة " + names.join(" و"), wrap);
+}
