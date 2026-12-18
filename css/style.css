@@ -2062,3 +2062,17 @@ body.night .ayah-bar .ayah-text{ color:#a7f3d0; }
 body.night .ayah-bar .ayah-label{ color:#fcd34d !important; }
 @media (max-width:340px){ .ayah-bar .ayah-text{ font-size:18px !important; } }
 body.elder .ayah-bar .ayah-text{ font-size:22px !important; }
+
+/* ===== v64: الآية سطرين (كل آية في سطر) وإزالة المعيّنات ===== */
+.ayah-bar::before, .ayah-bar::after{ display:none !important; content:none !important; }
+.ayah-bar{ padding:8px 10px 7px !important; }
+.ayah-bar .ayah-text{ padding:0 !important; line-height:1.95 !important; font-size:min(20px, 4.9vw) !important; }
+.ayah-bar .ayah-line{ display:block; white-space:nowrap; }
+.ayah-bar .ayah-label{ color:#b8860b !important; }
+.ayah-bar .ayah-label::before{ background:linear-gradient(to left, transparent, rgba(184,134,11,.6)); }
+.ayah-bar .ayah-label::after{ background:linear-gradient(to right, transparent, rgba(184,134,11,.6)); }
+.hdr-date{ color:#b8860b; }
+body.night .ayah-bar .ayah-label, body.night .hdr-date{ color:#facc15 !important; }
+body.elder .ayah-bar .ayah-text{ font-size:min(22px, 5.2vw) !important; }
+.occ-tick small{ font-size:13px; }
+.ayah-bar .ayah-text .ayah-ref{ margin-top:3px !important; }

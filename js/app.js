@@ -423,7 +423,11 @@ function showAyahBar() {
   const labelEl = document.getElementById("ayahLabel");
   if (!textEl) return;
   if (labelEl) labelEl.textContent = "قال الله تعالى";
-  textEl.textContent = "﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا ﴾";
+  // كل آية في سطر (النص نفسه دون تغيير، فقط تقسيم الأسطر)
+  textEl.textContent = "";
+  ["﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝", "وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا ﴾"].forEach(t => {
+    const l = document.createElement("span"); l.className = "ayah-line"; l.textContent = t; textEl.appendChild(l);
+  });
   const ref = document.createElement("span");
   ref.className = "ayah-ref"; ref.textContent = "سورة الأحزاب: 41 - 42";
   textEl.appendChild(ref);
@@ -4148,16 +4152,16 @@ function occasionsFor(now){
     const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
     const night = (P.Fajr + 1440 - P.Maghrib) % 1440, start = (P.Fajr - Math.round(night / 3) + 1440) % 1440;
     const inLast = start < P.Fajr ? (mins >= start && mins < P.Fajr) : (mins >= start || mins < P.Fajr);
-    if (inLast) list.push({ ic:"evening", t:"الثلث الأخير", s:"وقت استجابة الدعاء", c:"purple", pr: 0, go: () => navigate("h-fadail-duaa-19") });
+    if (inLast) list.push({ ic:"evening", t:"الثلث الأخير من الليل", s:"وقت نزول الرب واستجابة الدعاء", c:"purple", pr: 0, go: () => navigate("h-fadail-duaa-19") });
   } catch (e) {}
   // الجمعة وليلتها: بطاقة واحدة تجمع كل ما يتعلق بها
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"الكهف · الصلاة على النبي · الدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
-  if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"قبل النوم", c:"purple", go: () => openMushaf(562) });
+  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ والدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
+  if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"اقرأها قبل النوم", c:"purple", go: () => openMushaf(562) });
   if (H) {
-    if (H.m === 9) list.push({ ic:"evening", t:"رمضان", s: H.d >= 21 ? "السحور · الإفطار · العشر الأواخر" : "السحور · الإفطار · الصيام", c:"teal", pr: 1, wide: true, go: () => openSeasonSheet("ramadan", H) });
+    if (H.m === 9) list.push({ ic:"evening", t:"رمضان", s: H.d >= 21 ? "اجتهد في العشر الأواخر، ولا تترك السحور" : "تسحّر فإن في السحور بركة، وعجّل الفطر", c:"teal", pr: 1, wide: true, go: () => openSeasonSheet("ramadan", H) });
     if (H.m === 10 && H.d === 1) list.push({ ic:"party-popper", t:"عيد الفطر مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
     if (H.m === 10 && H.d >= 2) list.push({ ic:"sprout", t:"ست من شوال", s:"صيام التطوع", c:"teal", go: siyam });
-    if (H.m === 12 && H.d <= 9) list.push({ ic:"sparkles", t: H.d === 9 ? "يوم عرفة" : "عشر ذي الحجة", s: H.d === 8 ? "غدًا عرفة · العمل الصالح · الذكر" : H.d === 9 ? "الصيام · الدعاء · العمل الصالح" : "العمل الصالح · صيام عرفة · الذكر", c:"amber", pr: 1, wide: true, go: () => openSeasonSheet("dhulhijja", H) });
+    if (H.m === 12 && H.d <= 9) list.push({ ic:"sparkles", t: H.d === 9 ? "يوم عرفة" : "عشر ذي الحجة", s: H.d === 8 ? "غدًا يوم عرفة: صيامه وكثرة الدعاء" : H.d === 9 ? "صُمه وأكثر من الدعاء والذكر" : "أكثر من العمل الصالح والذكر، وصيام عرفة", c:"amber", pr: 1, wide: true, go: () => openSeasonSheet("dhulhijja", H) });
     if (H.m === 12 && H.d === 10) list.push({ ic:"party-popper", t:"عيد الأضحى مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
     if (H.m === 12 && H.d >= 11 && H.d <= 13) list.push({ ic:"prayer", t:"أيام التشريق", s:"أيام أكل وشرب وذكر لله", c:"teal", pr: 1, go: () => navigate(hadithRoute("hajj", "(1141)")) });
     if (H.m === 1 && H.d === 8) list.push({ ic:"evening", t:"غدًا تاسوعاء", s:"صيام التطوع", c:"blue", go: siyam });
@@ -4170,7 +4174,7 @@ function occasionsFor(now){
   }
   if (!(H && H.m === 9) && !noFast(T) && !noFast(H)) {
     const tw = tmr.getDay();
-    if (tw === 1 || tw === 4) list.push({ ic:"leaf", t: tw === 1 ? "صيام الإثنين" : "صيام الخميس", s:"غدًا", c:"teal", go: siyam });
+    if (tw === 1 || tw === 4) list.push({ ic:"leaf", t: tw === 1 ? "غدًا الإثنين" : "غدًا الخميس", s:"يُسنّ صيامه", c:"teal", go: siyam });
   }
   return list.map((o, i) => ({ o, i })).sort((a, b) => ((a.o.pr ?? 2) - (b.o.pr ?? 2)) || a.i - b.i).map(x => x.o);
 }
