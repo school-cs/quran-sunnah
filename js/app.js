@@ -4189,18 +4189,48 @@ function renderOccasionBar(){
     box.appendChild(d);
   }
   if (list.length){
-    const wrap = document.createElement("div");
-    wrap.className = "occ-cards";
-    list.forEach(o => {
-      const b = document.createElement(o.go ? "button" : "div");
-      b.className = "occ-card oc-" + (o.c || "teal") + (o.go ? "" : " occ-static") + (o.wide ? " occ-wide" : "");
-      b.innerHTML = '<span class="oc-ic">' + icon(o.ic) + '</span><span class="oc-tx"><b></b><small></small></span>';
-      b.querySelector("b").textContent = o.t;
-      b.querySelector("small").textContent = o.s || "";
-      if (o.go) { b.type = "button"; b.onclick = o.go; }
-      wrap.appendChild(b);
+    // شريط نص متحرك هادئ: يتوقف عند اللمس، والضغط على أي تذكير يفتحه
+    const tk = document.createElement("div");
+    tk.className = "occ-ticker";
+    const track = document.createElement("div");
+    track.className = "occ-track";
+    const mkSet = () => {
+      const g = document.createElement("div");
+      g.className = "occ-set";
+      list.forEach(o => {
+        const b = document.createElement(o.go ? "button" : "span");
+        b.className = "occ-tick oc-" + (o.c || "teal");
+        b.innerHTML = '<span class="ot-ic">' + icon(o.ic) + '</span><b></b><small></small>';
+        b.querySelector("b").textContent = o.t;
+        b.querySelector("small").textContent = o.s ? "— " + o.s : "";
+        if (o.go) { b.type = "button"; b.onclick = o.go; }
+        g.appendChild(b);
+      });
+      return g;
+    };
+    track.appendChild(mkSet());
+    tk.appendChild(track);
+    box.appendChild(tk);
+    requestAnimationFrame(() => {
+      const set = track.firstChild;
+      const w = set.scrollWidth, cw = tk.clientWidth;
+      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (w <= cw - 8 || reduce) { tk.classList.add("static"); return; }
+      const copy = mkSet(); copy.setAttribute("aria-hidden", "true");
+      copy.querySelectorAll("button").forEach((b, i) => { b.tabIndex = -1; b.onclick = set.children[i].onclick; });
+      track.appendChild(copy);
+      track.style.setProperty("--dist", (set.getBoundingClientRect().width) + "px");
+      track.style.animationDuration = Math.max(12, Math.round(w / 32)) + "s";
+      tk.classList.add("moving");
+      let rt = null;
+      const pause = () => { clearTimeout(rt); tk.classList.add("paused"); };
+      const resume = () => { clearTimeout(rt); rt = setTimeout(() => tk.classList.remove("paused"), 2500); };
+      tk.addEventListener("pointerdown", pause);
+      tk.addEventListener("pointerenter", pause);
+      tk.addEventListener("pointerup", resume);
+      tk.addEventListener("pointerleave", resume);
+      tk.addEventListener("pointercancel", resume);
     });
-    box.appendChild(wrap);
   }
   box.classList.toggle("hidden", !label && !list.length);
 }

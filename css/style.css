@@ -1975,3 +1975,43 @@ body.night .occ-card{ background:linear-gradient(to bottom, var(--card), var(--o
 .smart-card .smart-prayer{ grid-area:p; padding:7px 12px; margin-top:2px; }
 .smart-card .smart-prayer strong{ font-size:16px; }
 body.elder .smart-card .smart-title{ font-size:21px; }
+
+/* ===== v62: التذكيرات نص متحرك هادئ ===== */
+.occasion-bar{ padding:8px 0 6px !important; overflow:hidden; }
+.occasion-bar .hijri-date{ padding:0 12px; font-size:13.5px; }
+.occ-ticker{ position:relative; overflow:hidden; margin-top:6px; direction:rtl;
+  -webkit-mask-image:linear-gradient(to left, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+          mask-image:linear-gradient(to left, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+.occ-ticker.static{ -webkit-mask-image:none; mask-image:none; }
+.occ-track{ display:flex; width:max-content; }
+.occ-ticker.static .occ-track{ width:100%; justify-content:center; flex-wrap:wrap; }
+.occ-ticker.moving .occ-track{ animation:occMove 30s linear infinite; }
+.occ-ticker.moving:hover .occ-track, .occ-ticker.moving:active .occ-track, .occ-ticker.moving:focus-within .occ-track{ animation-play-state:paused; }
+@keyframes occMove{ from{ transform:translateX(0); } to{ transform:translateX(var(--dist)); } }
+.occ-set{ display:flex; align-items:center; flex:none; }
+.occ-ticker.static .occ-set{ flex-wrap:wrap; justify-content:center; row-gap:2px; }
+.occ-tick{ --oc:var(--primary);
+  display:inline-flex !important; align-items:center; gap:5px; flex:none; width:auto !important; min-height:0 !important; margin:0 !important;
+  padding:4px 14px !important; background:none !important; border:0 !important; box-shadow:none !important; color:inherit !important;
+  font:inherit; font-size:13.5px; white-space:nowrap; cursor:pointer; position:relative; }
+.occ-ticker:not(.static) .occ-tick::after, .occ-ticker.static .occ-tick:not(:last-child)::after{ content:""; position:absolute; left:-2px; top:50%; width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.3; transform:translateY(-50%); }
+.occ-tick.oc-amber{ --oc:var(--amber); } .occ-tick.oc-blue{ --oc:var(--blue); } .occ-tick.oc-purple{ --oc:var(--purple); }
+.occ-tick .ot-ic{ display:flex; color:var(--oc); }
+.occ-tick .ot-ic .ui-ic{ width:17px; height:17px; }
+.occ-tick b{ font-weight:800; color:var(--oc); }
+body.night .occ-tick b{ filter:brightness(1.35); }
+.occ-tick small{ font-size:12.5px; opacity:.75; font-weight:600; }
+.occ-tick small:empty{ display:none; }
+body.elder .occ-tick{ font-size:15.5px; } body.elder .occ-tick small{ font-size:14px; }
+@media (prefers-reduced-motion: reduce){ .occ-ticker.moving .occ-track{ animation:none; } }
+
+/* ===== v62: ترتيب أعلى الرئيسية وتقليل المساحات ===== */
+.app{ padding-bottom:calc(78px + env(safe-area-inset-bottom)) !important; }
+.ayah-bar{ margin:6px auto 2px !important; padding:6px 12px !important; }
+.ayah-bar .ayah-label{ margin-bottom:0; font-size:12.5px; }
+.ayah-text{ font-size:16px !important; line-height:1.8 !important; }
+.ayah-text .ayah-ref{ font-size:11.5px; line-height:1.4; }
+#home{ row-gap:8px; padding-top:6px; }
+#home > div[style*="grid-column"]{ font-size:14px !important; margin:2px 0 -2px; }
+.ayah-text{ text-wrap:balance; }
+.occ-ticker.paused .occ-track{ animation-play-state:paused !important; }
