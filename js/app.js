@@ -99,8 +99,21 @@ function notifyComplete(){
   if (completionMode === "vibrate" && navigator.vibrate) navigator.vibrate(200);
   if (completionMode === "sound") playBeep(800, 0.3);
 }
+/* المعوذات بعد الصلاة: ثلاث مرات بعد الفجر والمغرب، ومرة بعد باقي الصلوات (كما في حصن المسلم) */
+function qulsRepeatNow(){
+  try {
+    const P = dayPrayerMins(); const d = new Date(); const m = d.getHours() * 60 + d.getMinutes();
+    return (m >= P.Fajr && m < P.Dhuhr) || (m >= P.Maghrib && m < P.Isha) ? 3 : 1;
+  } catch (e) { return 1; }
+}
+function applyQulsRepeat(){
+  const r = qulsRepeatNow();
+  azkarPrayer.forEach(z => { if (/قل هو الله احد|قل اعوذ برب الفلق|قل اعوذ برب الناس/.test(normalizeAr(z.text).replace(/\s+/g, " "))) z.repeat = r; });
+}
+applyQulsRepeat();
 function showPrayerZikr(){
   if (!azkarPrayer.length) return;
+  if (prayerIndex === 0 && prayerCount === 0) applyQulsRepeat();
 
   const z = azkarPrayer[prayerIndex];
   if (!z) return;
