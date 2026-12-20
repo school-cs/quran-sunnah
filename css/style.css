@@ -1492,7 +1492,7 @@ html.lang-en .about-ar{ display:none; }
 #sleep .zikrText{
   /* ✅ مقاس ثابت لمربع الذكر في كل الأذكار (لا يتغير بطول النص)، ويُمرَّر النص الطويل داخله */
   height:clamp(110px, calc(100vh - 500px), 340px) !important;
-  height:clamp(110px, calc(100dvh - 500px), 340px) !important;
+  height:clamp(110px, calc(100svh - 500px), 340px) !important;
   min-height:0 !important;
   max-height:none !important;
 }
@@ -2095,3 +2095,28 @@ html, body{ overscroll-behavior-x:none; max-width:100%; }
 .stats .stat-count{ margin-top:4px; font-size:13.5px; font-weight:800; color:var(--primary); }
 body.night .stats .stat-card{ border-color:rgba(255,255,255,.08); }
 body.night #todayTotal.stat-card{ color:#5eead4; }
+
+/* v73: عناوين صغيرة تحت أيقونات أعلى المصحف */
+.mr-top > button:not(.mr-title){ flex-direction:column !important; gap:1px; height:50px !important; min-width:46px !important; width:46px !important; padding:3px 2px !important; }
+.mr-top .mr-lbl{ display:block; font-size:10px; font-weight:700; line-height:1.1; opacity:.85; white-space:nowrap; font-family:'IBM Plex Arabic',sans-serif; }
+.mr-top .emo-ic .ui-ic{ width:20px !important; height:20px !important; }
+body.elder .mr-top > button:not(.mr-title){ height:56px !important; width:52px !important; min-width:52px !important; }
+body.elder .mr-top .mr-lbl{ font-size:11.5px; }
+.mr-hl rect{ fill:rgba(255,200,40,.32); mix-blend-mode:multiply; }
+body.night .mr-hl rect, .mushaf-reader.night-read .mr-hl rect{ fill:rgba(255,200,40,.4); }
+
+/* v73: صفحة الدعاء الموحدة */
+.dua-jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px;position:sticky;top:0;z-index:5;padding:8px 4px;background:var(--bg,#f8fafc)}
+.dua-jump button{border:1px solid rgba(15,118,110,.35);background:rgba(15,118,110,.08);color:#0f766e;border-radius:999px;padding:6px 12px;font:600 13px 'IBM Plex Arabic',sans-serif;cursor:pointer}
+body.night .dua-jump{background:#020617}
+body.night .dua-jump button{color:#5eead4;border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.08)}
+#duaContent .dua-sec{scroll-margin-top:64px}
+#duaContent .dua-group-title{scroll-margin-top:64px}
+.dua-occ{display:inline-block;font:700 12.5px 'IBM Plex Arabic',sans-serif;color:#b45309;background:rgba(212,160,23,.12);border-radius:8px;padding:2px 10px;margin-bottom:6px}
+body.night .dua-occ{color:#fcd34d;background:rgba(252,211,77,.1)}
+#dua .dua-jump{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+#dua .dua-jump::-webkit-scrollbar{display:none}
+#dua .dua-jump button{width:auto !important;flex:0 0 auto;margin:0 !important;min-height:0;height:auto;padding:7px 14px !important;box-shadow:none;font-size:13px}
+@media (min-width:420px){#dua .dua-jump{justify-content:center}}
+#duaContent .dua-list{list-style:none;padding-inline-start:0}
+#dua .dua-jump button{padding:7px 12px !important}

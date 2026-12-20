@@ -194,30 +194,14 @@
 <div id="dua" class="view hidden">
   <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>🤲 الدعاء</h2>
-
-  <div class="dashboard hub-list">
-  <button class="home-tile hub-tile c-teal" onclick="navigate('sunnahDua')"><span class="tile-ic" data-ic="quran"></span><span>الأدعية من القرآن الكريم والسنة النبوية</span></button>
-  <button class="home-tile hub-tile c-purple" onclick="navigate('jawamiDua')"><span class="tile-ic" data-ic="dua"></span><span>جوامع الدعاء</span></button>
-  </div>
-</div>
-
-<div id="sunnahDua" class="view hidden">
-  <button class="back-btn" onclick="navigate('dua')">⬅ الدعاء</button>
-  <h2>🤲 الأدعية من القرآن الكريم والسنة النبوية</h2>
-  <p class="dua-intro">أدعية القرآن الكريم مع اسم السورة ورقم الآية، وأدعية السنة النبوية مع مصدرها ورقم الحديث. اضغط على الدعاء لنسخه أو مشاركته.</p>
-  <div class="dua-content" id="sunnahDuaContent"></div>
-</div>
-
- <div id="jawamiDua" class="view hidden">
-<button class="back-btn" onclick="navigate('dua')">⬅ الدعاء</button>
-
-  <h2 class="dua-title">🤲 جوامع الدعاء</h2>
-  <p class="dua-intro">
-    أدعية جامعة تشمل الثناء على الله، والتوحيد، والاستعاذة، وسؤال خيري الدنيا والآخرة.
-  </p>
-
-  <div class="dua-content" id="jawamiDuaContent"></div>
-
+  <p class="dua-intro">أدعية القرآن الكريم مع اسم السورة ورقم الآية، ثم أدعية السنة النبوية من صحيحي البخاري ومسلم برقم الحديث، ثم جوامع الدعاء مع مصدر كل دعاء. اضغط على الدعاء لنسخه أو مشاركته.</p>
+  <nav class="dua-jump" aria-label="أقسام الدعاء">
+    <button type="button" onclick="duaJump('duaSecQuran')">القرآن</button>
+    <button type="button" onclick="duaJump('duaSecSunnah')">الصحيحان</button>
+    <button type="button" onclick="duaJump('duaSecOcc')">المناسبات</button>
+    <button type="button" onclick="duaJump('duaSecJawami')">جوامع الدعاء</button>
+  </nav>
+  <div class="dua-content" id="duaContent"></div>
 </div>
   
 <div id="prayer" class="view hidden">
@@ -410,13 +394,13 @@
   </div>
 
 <button class="home-tile hub-tile c-amber" onclick="navigate('names')">
-    <span class="tile-ic" data-ic="sparkles"></span>
+    <span class="tile-ic" data-ic="asma"></span>
     <span>أسماء الله الحسنى</span>
     <small class="tile-src">شرح السعدي</small>
   </button>
 
 <button class="home-tile hub-tile c-purple" onclick="navigate('asma2')">
- <span class="tile-ic" data-ic="sparkles"></span>
+ <span class="tile-ic" data-ic="asma"></span>
  <span>أسماء الله الحسنى</span>
  <small class="tile-src">محمد مصطفى</small>
   </button>
@@ -508,7 +492,7 @@
  <!-- صفحة أسماء الله الحسنى -->
 <div id="names" class="view hidden">
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
-  <h2>✨ أسماء الله الحسنى</h2>
+  <h2><span data-ic="asma"></span> أسماء الله الحسنى</h2>
   <p class="asma-source-note">من شرح الشيخ عبدالرحمن السعدي في «تيسير الكريم الرحمن»</p>
 
   <div id="asmaContainer"></div>
@@ -523,7 +507,7 @@
   <button class="back-btn" onclick="navigate('library')">⬅ المكتبة
   </button>
 
-  <h2>✨ أسماء الله الحسنى</h2>
+  <h2><span data-ic="asma"></span> أسماء الله الحسنى</h2>
   <p class="asma-source-note">من كتاب «أسماء الله الحسنى» لمحمد مصطفى</p>
 
 <div id="asma2Content" class="asma2-content"></div>
@@ -896,12 +880,12 @@
 <!-- 📖 قارئ المصحف -->
 <div id="mushafReader" class="mushaf-reader hidden" dir="rtl" aria-label="قارئ المصحف">
   <div class="mr-top">
-    <button onclick="closeMushaf()" aria-label="إغلاق">✕</button>
+    <button onclick="closeMushaf()" aria-label="إغلاق">✕<small class="mr-lbl">إغلاق</small></button>
     <button type="button" class="mr-title" onclick="openMushafJump()" aria-label="الانتقال إلى سورة أو جزء"><b id="mrSurah"></b><small id="mrJuz"></small></button>
-    <button id="mrPlayBtn" onclick="toggleRecite()" aria-label="الاستماع بصوت الشيخ الحصري">🎧</button>
-    <button id="mrTafsirBtn" onclick="openPageTafsir()" aria-label="تفسير السعدي">📘</button>
-    <button id="mrMarkBtn" onclick="toggleMushafBookmark()" aria-label="وضع علامة">🔖</button>
-    <button id="mrZoomBtn" onclick="toggleMushafZoom()" aria-label="تكبير">🔍</button>
+    <button id="mrPlayBtn" onclick="toggleRecite()" aria-label="الاستماع بصوت الشيخ الحصري">🎧<small class="mr-lbl">استماع</small></button>
+    <button id="mrTafsirBtn" onclick="openPageTafsir()" aria-label="تفسير السعدي">📘<small class="mr-lbl">تفسير</small></button>
+    <button id="mrMarkBtn" onclick="toggleMushafBookmark()" aria-label="وضع علامة">🔖<small class="mr-lbl">علامة</small></button>
+    <button id="mrZoomBtn" onclick="toggleMushafZoom()" aria-label="تكبير">🔍<small class="mr-lbl">تكبير</small></button>
   </div>
   <div class="mr-stage" id="mrStage">
     <div class="mr-page" id="mrPage">

@@ -571,7 +571,7 @@ function showStats(){
     html += `
       <div class="stat-card">
         <div class="stat-title">${z}</div>
-        <div class="stat-count">🔢 ${todayStats[z]} مرة</div>
+        <div class="stat-count">🔁 ${todayStats[z]} مرة</div>
       </div>
     `;
   }
@@ -674,73 +674,61 @@ handleRoute(); // ✅ تفعيل الراوتر عند تحميل الصفحة
 
 
 
-function renderSunnahDua() {
-  const container = document.getElementById("sunnahDuaContent");
-  if (!container) return;
+function duaJump(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderDuaPage() {
+  const container = document.getElementById("duaContent");
+  if (!container || container.dataset.done) return;
   container.innerHTML = "";
-  const secHead = t => { const s = document.createElement("h3"); s.className = "fadail-sec dua-sec"; s.textContent = t; return s; };
-  // أدعية القرآن الكريم
-  if (typeof quranDua !== "undefined") {
-    container.appendChild(secHead("من القرآن الكريم"));
-    const ul = document.createElement("ul");
-    ul.className = "dua-list quran-dua";
-    quranDua.forEach(d => {
-      const li = document.createElement("li");
-      const p = document.createElement("div");
-      p.className = "qdua-text";
-      p.textContent = d.text;
-      const src = document.createElement("small");
-      src.className = "dua-source";
-      src.textContent = d.source;
-      li.append(p, src, makeStar({ text: d.text, source: d.source, type: "الدعاء من القرآن" }), makeImgBtn({ head: "دعاء من القرآن الكريم", text: d.text, source: d.source, quran: true }));
-      li.onclick = () => handleDuaCopy(d.text + "\n\n" + d.source);
-      ul.appendChild(li);
-    });
-    container.appendChild(ul);
-  }
-  container.appendChild(secHead("من السنة النبوية"));
-  sunnahDua.forEach(group => {
-    const h = document.createElement("h3");
-    h.className = "dua-group-title";
-    h.textContent = group.title;
-    const ul = document.createElement("ul");
-    ul.className = "dua-list";
-    group.items.forEach(d => {
-      const li = document.createElement("li");
-      const p = document.createElement("div");
-      p.textContent = d.text;
-      const src = document.createElement("small");
-      src.className = "dua-source";
-      src.textContent = d.source;
-      li.append(p, src, makeStar({ text: d.text, source: d.source, type: "الدعاء من السنة" }), makeImgBtn({ head: "دعاء من السنة النبوية", text: d.text, source: d.source }));
-      li.onclick = () => handleDuaCopy(d.text + "\n\n" + d.source);
-      ul.appendChild(li);
-    });
-    container.append(h, ul);
+  const secHead = (t, id) => { const s = document.createElement("h3"); s.className = "fadail-sec dua-sec"; s.textContent = t; if (id) s.id = id; return s; };
+  const grpHead = t => { const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = t; return h; };
+  const item = (d, type, head, quran) => {
+    const li = document.createElement("li");
+    if (d.occ) { const o = document.createElement("div"); o.className = "dua-occ"; o.textContent = d.occ; li.appendChild(o); }
+    const p = document.createElement("div");
+    if (quran) p.className = "qdua-text";
+    p.textContent = d.text;
+    li.appendChild(p);
+    if (d.source) { const src = document.createElement("small"); src.className = "dua-source"; src.textContent = d.source; li.appendChild(src); }
+    li.append(makeStar({ text: d.text, source: d.source || "", type }), makeImgBtn({ kind: "dua", head, text: d.text, source: d.source || "", quran: !!quran }));
+    li.onclick = () => handleDuaCopy(d.text + (d.source ? "\n\n" + d.source : ""), "دعاء");
+    return li;
+  };
+  // 1) القرآن الكريم مرتبًا حسب الموضوع
+  container.appendChild(secHead("من القرآن الكريم", "duaSecQuran"));
+  let ul = null, g = null;
+  quranDua.forEach(d => {
+    if (d.g !== g) { g = d.g; container.appendChild(grpHead(g)); ul = document.createElement("ul"); ul.className = "dua-list quran-dua"; container.appendChild(ul); }
+    ul.appendChild(item(d, "الدعاء من القرآن", "دعاء من القرآن الكريم", true));
   });
+  // 2) السنة النبوية: الصحيحان فقط
+  container.appendChild(secHead("من السنة النبوية (صحيح البخاري ومسلم)", "duaSecSunnah"));
+  sunnahDua.forEach(group => {
+    const h = grpHead(group.title);
+    if (/المناسبات/.test(group.title)) h.id = "duaSecOcc";
+    const list = document.createElement("ul");
+    list.className = "dua-list";
+    group.items.forEach(d => list.appendChild(item(d, "الدعاء من السنة", "دعاء من السنة النبوية")));
+    container.append(h, list);
+  });
+  // 3) جوامع الدعاء مع المصدر
+  container.appendChild(secHead("جوامع الدعاء", "duaSecJawami"));
+  const note = document.createElement("p");
+  note.className = "dua-intro";
+  note.textContent = "أدعية مأثورة من كتب السنة الأخرى، مكتوب تحت كل دعاء مصدره.";
+  container.appendChild(note);
+  const jl = document.createElement("ul");
+  jl.className = "dua-list";
+  jawamiDua.forEach(d => jl.appendChild(item(d, "جوامع الدعاء", "من جوامع الدعاء")));
+  container.appendChild(jl);
+  container.dataset.done = "1";
+  if (typeof iconizeAll === "function") try { iconizeAll(container); } catch (e) {}
 }
 
-  // ✅ الأفضل لمشروعك
-function renderJawamiDua() {
-  const container = document.getElementById("jawamiDuaContent");
-  if (!container) return;
-
-  container.innerHTML = ""; // ✅ مهم جدًا
-
-  const fragment = document.createDocumentFragment();
-
-jawamiDua.forEach(dua => {
-  const p = document.createElement("p");
-  p.textContent = dua.text;
-  p.appendChild(document.createElement("br"));
-  p.appendChild(makeStar({ text: dua.text, source: "", type: "جوامع الدعاء" }));
-  p.onclick = () => handleDuaCopy(dua.text);
-  fragment.appendChild(p);
-});
-
-container.appendChild(fragment);
-}
 function openView(id) {
+  if (id === "sunnahDua" || id === "jawamiDua") id = "dua";
 // ✅ مزامنة الرابط مع الصفحة
   if (location.hash.replace("#", "") !== id) {
     location.hash = id;
@@ -782,11 +770,8 @@ page.classList.remove("hidden");
 page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
 
  // ✅ تحميل جوامع الدعاء عند فتح الصفحة
-  if (id === "jawamiDua") {
-    renderJawamiDua();
-  } 
-  if (id === "sunnahDua") {
-    renderSunnahDua();
+  if (id === "dua") {
+    renderDuaPage();
   }
   if (id === "favorites") {
     renderFavorites();
@@ -1341,8 +1326,12 @@ function renderItemList(container, items, opts = {}){
       li.appendChild(src);
     }
     li.appendChild(makeStar(it, opts.onStar));
-    li.appendChild(makeImgBtn({ head: it.type || "", text: it.text, source: it.source || "" }));
-    li.onclick = () => handleDuaCopy(it.source ? `${it.text}\n\n${it.source}` : it.text);
+    const fk = /أسماء/.test(it.type || "") ? "asma" : /دعاء|أدعية/.test(it.type || "") ? "dua" : /أذكار/.test(it.type || "") ? "dua" : "hadith";
+    li.appendChild(makeImgBtn(() => {
+      if (fk === "asma") { const parts = String(it.text).split("\n"); return { kind: "asma", name: parts[0], text: parts.slice(1).join(" "), source: it.source || "" }; }
+      return { kind: fk, head: it.type || "", text: it.text, source: it.source || "", quran: /القرآن/.test(it.type || "") };
+    }));
+    li.onclick = () => handleDuaCopy(it.source ? `${it.text}\n\n${it.source}` : it.text, fk === "asma" ? "أسماء الله الحسنى" : fk === "dua" ? "دعاء" : (it.type || "حديث نبوي"));
     ul.appendChild(li);
   });
   container.appendChild(ul);
@@ -1403,7 +1392,7 @@ function buildSearchIndex(){
     idx.push({ text, source: source || "", type, n: normalizeAr(text + " " + (source || "")) });
   };
   sunnahDua.forEach(g => g.items.forEach(d => add(d.text, d.source, "الدعاء من السنة")));
-  jawamiDua.forEach(d => add(d.text, "", "جوامع الدعاء"));
+  jawamiDua.forEach(d => add(d.text, d.source || "", "جوامع الدعاء"));
   [[azkarMorning, "أذكار الصباح"], [azkarEvening, "أذكار المساء"],
    [azkarPrayer, "أذكار الصلاة"], [azkarSleep, "أذكار النوم"]].forEach(([list, type]) => {
     list.forEach(z => add(z.text, `التكرار: ${z.repeat}`, type));
@@ -1680,7 +1669,7 @@ ${text}
 
 ${source || ""}`.trim();
 
-  copyToClipboard(fullText);
+  handleDuaCopy("أسماء الله الحسنى\n\n" + fullText, "أسماء الله الحسنى");
 }
 
 /* =========================
@@ -1688,19 +1677,19 @@ ${source || ""}`.trim();
    ========================= */
 
 function shareAsmaImage(name, text, source) {
-  shareCardImage({ head: name, text, source, kind: "أسماء الله الحسنى" });
+  shareCardImage({ kind: "asma", name, text, source });
 }
 
     /* =========================
    🤲 نسخ / مشاركة الدعاء
    ========================= */
 
-function handleDuaCopy(text){
+function handleDuaCopy(text, title){
 
   // ✅ محاولة المشاركة أولًا
   if (navigator.share) {
     navigator.share({
-      title: "دعاء",
+      title: title || "القرآن الكريم والسنة النبوية",
       text: text
     }).catch(err => {
       // ✅ إذا فشلت المشاركة (وليس إلغاء المستخدم) → نسخ تلقائي
@@ -2038,13 +2027,13 @@ document.querySelectorAll(".hadith-card").forEach(card => {
     const text = textEl.textContent.replace(/\s+/g, " ").trim();
     const src = srcEl ? srcEl.textContent.trim() : "";
     const link = hadithLink(card);
-    handleDuaCopy((src ? `${text}\n\n${src}` : text) + (link ? "\n\n" + link : ""));
+    handleDuaCopy((src ? `${text}\n\n${src}` : text) + (link ? "\n\n" + link : ""), "حديث نبوي");
   });
   const tools = document.createElement("div");
   tools.className = "card-tools";
   tools.appendChild(btn);
   tools.appendChild(makeImgBtn(() => ({
-    head: "حديث نبوي",
+    kind: "hadith", head: "حديث نبوي",
     text: textEl.textContent.replace(/\s+/g, " ").trim(),
     source: srcEl ? srcEl.textContent.trim() : ""
   })));
@@ -2579,13 +2568,18 @@ function highlightAyah(s, a){
   if (!item || !svg) return;
   const dy = MUSHAF_AYAT[mushafPage][1], hd = dy * 0.47, f = item[2];
   let top = Infinity, bottom = -Infinity;
+  // تظليل أفقي مستقيم بارتفاع ثابت لكل سطر (مثل تطبيقات المصاحف)، دون المساس بصورة الصفحة
+  const bh = dy * 0.9;
   for (let i = 0; i < f.length; i += 4) {
     const [l, r, yl, yr] = [f[i], f[i+1], f[i+2], f[i+3]];
-    const pg = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-    pg.setAttribute("points", `${l},${yl-hd} ${r},${yr-hd} ${r},${yr+hd} ${l},${yl+hd}`);
-    pg.setAttribute("class", "hl-in");
-    svg.appendChild(pg);
-    top = Math.min(top, yl - hd, yr - hd); bottom = Math.max(bottom, yl + hd, yr + hd);
+    const yc = (yl + yr) / 2;
+    const rc = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rc.setAttribute("x", l - 4); rc.setAttribute("width", Math.max(8, r - l + 8));
+    rc.setAttribute("y", yc - bh / 2); rc.setAttribute("height", bh);
+    rc.setAttribute("rx", 6); rc.setAttribute("ry", 6);
+    rc.setAttribute("class", "hl-in");
+    svg.appendChild(rc);
+    top = Math.min(top, yc - bh / 2); bottom = Math.max(bottom, yc + bh / 2);
   }
   // في وضع التكبير: نحرّك الصفحة لتبقى الآية ظاهرة
   const r = document.getElementById("mushafReader");
@@ -4049,8 +4043,8 @@ function renderDailyHadith(){
   more.onclick = () => openDailyHadith(it);
   const sh = document.createElement("button");
   sh.className = "mini-btn"; sh.textContent = "📋 نسخ / مشاركة";
-  sh.onclick = () => handleDuaCopy(it.text + "\n\n" + it.ref);
-  tools.append(more, sh, makeImgBtn({ head: "حديث نبوي", text: it.text, source: it.ref }), makeStar({ text: it.text, source: it.ref, type: "حديث" }));
+  sh.onclick = () => handleDuaCopy(it.text + "\n\n" + it.ref, "حديث نبوي");
+  tools.append(more, sh, makeImgBtn({ kind: "hadith", head: "حديث نبوي", text: it.text, source: it.ref }), makeStar({ text: it.text, source: it.ref, type: "حديث" }));
   box.append(head, t, r, tools);
   t.onclick = () => openDailyHadith(it);
 }
@@ -4162,7 +4156,10 @@ function occasionsFor(now){
     if (inLast) list.push({ ic:"evening", t:"الثلث الأخير من الليل", s:"وقت نزول الرب واستجابة الدعاء", c:"purple", pr: 0, go: () => navigate("h-fadail-duaa-19") });
   } catch (e) {}
   // الجمعة وليلتها: بطاقة واحدة تجمع كل ما يتعلق بها
-  if (w === 5 || (w === 4 && h >= 18)) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"قراءة سورة الكهف، والإكثار من الصلاة على النبي ﷺ والدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
+  // من مغرب الخميس إلى مغرب الجمعة
+  let friOn = false;
+  try { const P = dayPrayerMins(), mins = h * 60 + now.getMinutes(); friOn = (w === 4 && mins >= P.Maghrib) || (w === 5 && mins < P.Maghrib); } catch (e) { friOn = w === 5 || (w === 4 && h >= 18); }
+  if (friOn) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"قراءة سورة الكهف، والإكثار من الصلاة على النبي ﷺ والدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
   if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"قراءتها قبل النوم", c:"purple", go: () => openMushaf(562) });
   if (H) {
     if (H.m === 9) list.push({ ic:"evening", t:"رمضان", s: H.d >= 21 ? "الاجتهاد في العشر الأواخر، وبركة السحور" : "بركة السحور، وتعجيل الفطر", c:"teal", pr: 1, wide: true, go: () => openSeasonSheet("ramadan", H) });
@@ -4171,18 +4168,24 @@ function occasionsFor(now){
     if (H.m === 12 && H.d <= 9) list.push({ ic:"sparkles", t: H.d === 9 ? "يوم عرفة" : "عشر ذي الحجة", s: H.d === 8 ? "غدًا يوم عرفة: صيامه والإكثار من الدعاء" : H.d === 9 ? "صيامه، والإكثار من الدعاء والذكر" : "فضل العمل الصالح والذكر، وصيام يوم عرفة", c:"amber", pr: 1, wide: true, go: () => openSeasonSheet("dhulhijja", H) });
     if (H.m === 12 && H.d === 10) list.push({ ic:"party-popper", t:"عيد الأضحى مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
     if (H.m === 12 && H.d >= 11 && H.d <= 13) list.push({ ic:"prayer", t:"أيام التشريق", s:"أيام أكل وشرب وذكر لله", c:"teal", pr: 1, go: () => navigate(hadithRoute("hajj", "(1141)")) });
-    if (H.m === 1 && H.d === 8) list.push({ ic:"evening", t:"غدًا تاسوعاء", s:"صيام التطوع", c:"blue", go: siyam });
-    if (H.m === 1 && H.d === 9) list.push({ ic:"evening", t:"اليوم تاسوعاء", s:"وغدًا عاشوراء", c:"blue", pr: 1, go: siyam });
-    if (H.m === 1 && H.d === 10) list.push({ ic:"evening", t:"اليوم عاشوراء", s:"صيام التطوع", c:"blue", pr: 1, go: siyam });
-    if (H.m !== 9 && H.m !== 12) {
-      if (H.d === 12) list.push({ ic:"evening", t:"الأيام البيض", s:"تبدأ غدًا", c:"blue", go: siyam });
-      if (H.d >= 13 && H.d <= 15) list.push({ ic:"evening", t:"الأيام البيض", s:"١٣، ١٤، ١٥", c:"blue", pr: 1, go: siyam });
+  }
+  // صيام التطوع: التذكير من فجر اليوم السابق إلى فجر يوم الصيام
+  try {
+    const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
+    const eff = new Date(now); if (mins < P.Fajr) eff.setDate(eff.getDate() - 1);
+    const F = new Date(eff.getFullYear(), eff.getMonth(), eff.getDate() + 1, 12);
+    const HF = hijriNum(F), fw = F.getDay();
+    if (HF && HF.m !== 9 && !noFast(HF)) {
+      const parts = [];
+      if (fw === 1) parts.push("الإثنين");
+      if (fw === 4) parts.push("الخميس");
+      let t = parts.length ? "غدًا " + parts[0] : "", s = "يُسنّ صيامه", c = "teal";
+      if (HF.d >= 13 && HF.d <= 15 && HF.m !== 12) { t = t ? t + " ومن الأيام البيض" : "غدًا من الأيام البيض"; s = "صيام يوم " + toArabicDigits(HF.d) + " من الشهر"; c = "blue"; }
+      if (HF.m === 1 && HF.d === 9) { t = "غدًا تاسوعاء"; s = "صيام التطوع"; c = "blue"; }
+      if (HF.m === 1 && HF.d === 10) { t = "غدًا عاشوراء"; s = "صيام التطوع"; c = "blue"; }
+      if (t) list.push({ ic:"leaf", t, s, c, pr: 1, go: siyam });
     }
-  }
-  if (!(H && H.m === 9) && !noFast(T) && !noFast(H)) {
-    const tw = tmr.getDay();
-    if (tw === 1 || tw === 4) list.push({ ic:"leaf", t: tw === 1 ? "غدًا الإثنين" : "غدًا الخميس", s:"يُسنّ صيامه", c:"teal", go: siyam });
-  }
+  } catch (e) {}
   // لا يوجد تذكير مرتبط بالوقت: ذكر من أحاديث الصحيحين (قسم فضل الذكر) يتغيّر كل يوم
   if (!list.length) {
     const D = [
@@ -4299,6 +4302,8 @@ function roundRect(ctx, x, y, w, h, r){
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 async function shareCardImage(o){
+  if (o.kind === "asma") o = { ...o, head: "أسماء الله الحسنى" };
+  if (!o.kind) o = { ...o, kind: /دعاء|أدعية|أذكار/.test(o.head || "") ? "dua" : "hadith" };
   const text = String(o.text || "").replace(/\s+/g, " ").trim();
   if (!text) return;
   const fam = o.quran ? "'Amiri Quran', 'IBM Plex Arabic'" : "'Salawat', 'IBM Plex Arabic'";
@@ -4315,7 +4320,8 @@ async function shareCardImage(o){
   const srcTxt = o.source ? toArabicDigits(o.source) : "";
   const srcLines = srcTxt ? wrapText(ctx, srcTxt, inner - tp * 2) : [];
   const srcBlock = srcLines.length ? Math.round(fs * 0.8) + 10 + 50 + (srcLines.length - 1) * 44 + 14 : 0;
-  const cardH = tp + fs + (lines.length - 1) * lh + Math.round(fs * 0.45) + srcBlock + tp;
+  const lead = o.kind === "asma" ? 150 : o.kind === "hadith" ? 70 : o.kind === "dua" ? 64 : 0;   // رأس داخل البطاقة حسب النوع
+  const cardH = tp + lead + fs + (lines.length - 1) * lh + Math.round(fs * 0.45) + srcBlock + tp;
   const H = Math.max(1080, 190 + cardH + 170);   // مربعة على الأقل لتناسب واتساب والحالات
   c.width = W; c.height = H;
   const ctx2 = c.getContext("2d"); ctx2.direction = "rtl";
@@ -4336,11 +4342,27 @@ async function shareCardImage(o){
   ctx2.fillStyle = "#fffdf7"; ctx2.fill();
   ctx2.strokeStyle = "#d4a017"; ctx2.lineWidth = 3; roundRect(ctx2, pad + 12, cy + 12, inner - 24, cardH - 24, 28); ctx2.stroke();
   // النص القصير (حتى ٤ أسطر) في الوسط، والطويل لليمين ليسهل قراءته
-  const centered = lines.length <= 4;
+  let leadY = cy + tp;
+  if (o.kind === "asma") {          // اسم الله بخط كبير داخل البطاقة
+    ctx2.textAlign = "center"; ctx2.fillStyle = "#0f766e";
+    ctx2.font = "700 76px 'IBM Plex Arabic'";
+    ctx2.fillText(o.name || "", W / 2, leadY + 72);
+    ctx2.fillStyle = "rgba(212,160,23,.7)"; ctx2.fillRect(W / 2 - 90, leadY + 112, 180, 3);
+  } else if (o.kind === "hadith") { // تمهيد الحديث
+    ctx2.textAlign = "center"; ctx2.fillStyle = "#b45309";
+    ctx2.font = "700 30px 'IBM Plex Arabic'";
+    ctx2.fillText("من السنة النبوية", W / 2, leadY + 28);
+    ctx2.fillStyle = "rgba(212,160,23,.55)"; ctx2.fillRect(W / 2 - 250, leadY + 16, 120, 2); ctx2.fillRect(W / 2 + 130, leadY + 16, 120, 2);
+  } else if (o.kind === "dua") {    // زخرفة الدعاء
+    ctx2.fillStyle = "#d4a017";
+    drawStar8(ctx2, W / 2, leadY + 18, 18); ctx2.fill();
+    ctx2.fillRect(W / 2 - 150, leadY + 17, 110, 2); ctx2.fillRect(W / 2 + 40, leadY + 17, 110, 2);
+  }
+  const centered = o.kind === "dua" ? lines.length <= 6 : o.kind === "asma" ? false : lines.length <= 4;
   ctx2.textAlign = centered ? "center" : "right"; ctx2.fillStyle = "#0f172a";
   ctx2.font = `500 ${fs}px ${fam}`;
   const tx = centered ? W / 2 : W - pad - tp;
-  let y = cy + tp + fs;
+  let y = cy + tp + lead + fs;
   const maxW = inner - tp * 2;
   lines.forEach((l, k) => {
     const last = k === lines.length - 1;
@@ -4399,26 +4421,32 @@ try { renderOccasionBar(); } catch (e) {}
    ========================================================= */
 function st_done(k){ try { return khatmaStatus(k).done; } catch (e) { return false; } }
 function renderResumeCard(){
+  // يظهر فقط عند وجود ختمة جارية أو علامة مضافة
   const c = document.getElementById("resumeCard");
   if (!c) return;
-  const last = localStorage.getItem("mushafLastPage");
   const k = typeof getKhatma === "function" ? getKhatma() : null;
-  if (!last && !k) { c.classList.add("hidden"); syncSmartResume(); return; }
-  const p = getMushafLast();
-  document.getElementById("resumeInfo").textContent = "سورة " + surahOfPage(p).n + " · صفحة " + p;
+  const kOn = k && !st_done(k);
+  const marks = typeof getMushafMarks === "function" ? getMushafMarks() : [];
   const kb = document.getElementById("resumeKhatma");
-  if (kb) {
-    if (k) {
-      const st = khatmaStatus(k);
-      const remain = Math.max(0, st.targetEnd - k.reached);
+  if (!kOn && !marks.length) { c.classList.add("hidden"); syncSmartResume(); return; }
+  let target;
+  if (kOn) {
+    target = Math.min(MUSHAF_PAGES, k.reached + 1);
+    const st = khatmaStatus(k);
+    const remain = Math.max(0, st.targetEnd - k.reached);
+    document.getElementById("resumeInfo").textContent = "ورد الختمة: سورة " + surahOfPage(target).n + " · صفحة " + target;
+    if (kb) {
       kb.querySelector("i").style.width = st.pct + "%";
-      kb.querySelector("small").textContent = st.done ? "أتممت الختمة، تقبّل الله منك"
-        : "الختمة " + st.pct + "٪ · " + juzOfPage(Math.max(1, k.reached)).n + (remain ? " · ورد اليوم " + remain + " صفحة" : " · أنهيت ورد اليوم");
+      kb.querySelector("small").textContent = "الختمة " + st.pct + "٪ · " + juzOfPage(Math.max(1, k.reached)).n + (remain ? " · ورد اليوم " + remain + " صفحة" : " · أنهيت ورد اليوم");
       kb.classList.remove("hidden");
-      if (!last) document.getElementById("resumeInfo").textContent = "ابدأ ورد اليوم من صفحة " + Math.min(MUSHAF_PAGES, k.reached + 1);
-    } else kb.classList.add("hidden");
+    }
+  } else {
+    const m = marks[0];
+    target = m.p;
+    document.getElementById("resumeInfo").textContent = "العلامة" + (m.name ? " «" + m.name + "»" : "") + ": سورة " + surahOfPage(target).n + " · صفحة " + target;
+    if (kb) kb.classList.add("hidden");
   }
-  c.onclick = () => openMushaf(k && !st_done(k) && !last ? k.reached + 1 : getMushafLast());
+  c.onclick = () => openMushaf(target);
   c.classList.remove("hidden");
   syncSmartResume();
 }
@@ -4987,8 +5015,8 @@ function surahFadlItems(n){
   return sec.items.map((it, i) => ({ it, i })).filter(x => refs.some(r => x.it.ref.includes(r)));
 }
 function surahsForFadl(p){
+  // يظهر في أول صفحة من السورة فقط
   const set = new Map();
-  const cur = surahOfPage(p); set.set(quranSurahs.indexOf(cur) + 1, cur);
   quranSurahs.forEach((x, i) => { if (x.p === p) set.set(i + 1, x); });
   return [...set.keys()].filter(n => SURAH_FADL_REFS[n]).sort((a, b) => a - b);
 }
