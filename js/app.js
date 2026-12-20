@@ -1414,10 +1414,19 @@ function renderItemList(container, items, opts = {}){
   container.appendChild(ul);
 }
 let favTab = "all";
+function favHadithLabel(text){
+  const nz = x => normalizeAr(x).replace(/\s+/g, " ").trim().slice(0, 80); const n = nz(text);
+  const pages = [["fadail", "فضائل الأعمال"], ["adab", "الأخلاق والآداب"], ["tarhib", "التحذير والترهيب"]];
+  for (const [k, name] of pages) {
+    const D = HPAGES[k].data();
+    for (const c of D) for (const it of c.items) if (nz(it.text) === n) return ["حديث", name, k === "tarhib" ? "" : c.title].filter(Boolean).join(" · ");
+  }
+  return "";
+}
 function renderFavorites(){
   const box = document.getElementById("favoritesContent");
   if (!box) return;
-  const list = getFavorites();
+  const list = getFavorites().map(it => (it.type === "حديث" ? { ...it, type: favHadithLabel(it.text) || it.type } : it));
   if (!list.length){
     box.innerHTML = `<div class="empty-state fav-empty"><span class="fe-ic">${icon("star")}</span><b>لا توجد عناصر في المفضلة بعد</b><span>اضغط «أضف للمفضلة» تحت أي حديث أو دعاء أو ذكر ليظهر هنا.</span>
       <div class="fe-go"><button class="mini-btn" onclick="navigate('hadith')">${icon("hadith")} الأحاديث</button><button class="mini-btn" onclick="navigate('dua')">${icon("dua")} الأدعية</button><button class="mini-btn" onclick="navigate('azkarHub')">${icon("azkar")} الأذكار</button></div></div>`;
@@ -2116,10 +2125,13 @@ document.querySelectorAll(".hadith-card").forEach(card => {
     text: textEl.textContent.replace(/\s+/g, " ").trim(),
     source: srcEl ? srcEl.textContent.trim() : ""
   })));
+  const secEl = card.closest(".fadail-section");
+  const pageName = { "fsec-": "فضائل الأعمال", "asec-": "الأخلاق والآداب", "tsec-": "التحذير والترهيب" }[(secEl && secEl.id || "").slice(0, 5)] || "";
+  const secTitle = secEl && secEl.querySelector(".fs-title") && secEl.id.slice(0, 5) !== "tsec-" ? secEl.querySelector(".fs-title").textContent : "";
   tools.appendChild(makeStar({
     text: textEl.textContent.replace(/\s+/g, " ").trim(),
     source: srcEl ? srcEl.textContent.trim() : "",
-    type: "حديث"
+    type: ["حديث", pageName, secTitle].filter(Boolean).join(" · ")
   }));
   card.appendChild(tools);
 });
@@ -2615,6 +2627,8 @@ const pad3 = n => String(n).padStart(3, "0");
 const ayahUrl = (s, a) => RECITE_BASE + pad3(s) + pad3(a) + ".mp3";
 
 /* ---------- مقاس الصفحة وطبقة التلوين ---------- */
+/* تباعد الأسطر في صورة كل صفحة (بالبكسل لعرض 1000) لتوحيد حجم الخط */
+const MUSHAF_DY = [68,64,83,83,79,89,75,82,72,87,74,80,85,82,85,82,82,88,84,86,90,83,86,80,84,87,85,81,79,85,81,81,76,81,80,83,78,82,80,88,80,82,80,82,89,86,92,84,81,81,84,82,86,81,86,81,86,79,82,85,88,82,83,82,82,83,85,82,87,85,85,82,83,80,78,84,82,91,81,83,91,80,82,83,87,82,86,86,83,89,81,80,86,87,84,87,81,94,80,90,82,88,82,94,88,86,83,89,81,87,85,88,87,88,89,86,85,88,83,80,87,88,84,87,85,93,86,88,83,92,84,88,79,80,84,94,85,94,80,88,88,88,81,81,86,83,91,83,84,84,82,88,81,89,82,85,81,87,80,83,79,84,82,84,79,81,82,84,79,83,80,84,81,85,80,81,84,83,80,84,85,84,86,85,84,88,81,86,83,84,87,86,86,86,82,81,84,90,85,103,80,92,88,87,94,86,91,79,88,89,86,85,85,85,88,91,85,92,85,90,83,89,86,90,86,90,84,94,81,92,82,90,86,86,84,85,83,83,86,84,84,82,83,82,79,82,83,84,82,86,80,82,82,83,82,83,87,86,82,87,83,82,82,84,81,82,80,82,86,83,75,80,91,82,89,82,84,82,97,80,85,80,84,84,84,80,80,84,85,83,80,84,84,83,83,87,81,84,83,81,86,82,82,82,97,81,89,85,87,87,95,79,88,84,86,87,83,84,86,86,88,81,85,89,85,87,93,86,86,86,88,94,92,89,88,83,96,83,88,86,91,90,94,87,88,86,96,84,86,82,97,83,85,80,82,84,90,84,85,82,96,78,82,82,84,85,85,81,88,81,85,82,96,82,81,79,85,82,83,80,82,82,84,78,85,82,83,83,85,87,91,84,88,85,87,80,87,88,82,83,94,80,85,83,83,80,84,82,88,82,84,90,86,86,80,81,84,82,83,83,84,80,86,83,84,86,84,80,84,84,87,81,83,85,96,82,81,78,83,80,85,81,88,79,88,81,85,80,81,81,84,85,86,79,85,80,83,81,85,85,90,81,89,78,84,83,85,82,84,80,88,83,83,81,81,86,83,80,80,76,84,77,82,78,81,80,82,81,85,79,86,83,84,89,88,79,86,79,86,80,83,81,84,81,81,80,85,84,82,81,83,80,82,80,84,82,81,77,82,81,82,82,82,78,83,79,86,80,84,77,87,78,81,80,82,77,88,77,85,79,81,81,82,77,83,78,86,85,82,82,86,79,81,81,83,80,79,82,85,78,86,78,82,79,87,80,83,79,85,78,85,79,81,80,85,84,83,80,78,82,80,79,79,74,76,79,80,76,80,80,81,81,80,78,78,82,85,82,86,84,82,87,85,82];
 function fitMushafPage(){
   const page = document.getElementById("mrPage");
   const stage = document.getElementById("mrStage");
@@ -2622,7 +2636,13 @@ function fitMushafPage(){
   if (!page || !stage || !img || !img.naturalWidth) return;
   const ratio = img.naturalHeight / img.naturalWidth;
   const W = stage.clientWidth, H = stage.clientHeight;
-  const fit = Math.max(50, Math.min(W, H / ratio));
+  let fit = Math.max(50, Math.min(W, H / ratio));
+  // توحيد حجم الخط بين الصفحات: صور المسح تختلف في نسبة الخط إلى عرض الصفحة،
+  // فنصغّر الصفحات ذات الخط الأكبر قليلًا حتى يبدو الخط بالحجم نفسه في كل الصفحات
+  try {
+    const dy = MUSHAF_DY[mushafPage - 1];
+    if (dy && mushafPage > 2) { const dyRef = 80; if (dy > dyRef) fit = fit * dyRef / dy; }
+  } catch (e) {}
   const zoomed = document.getElementById("mushafReader")?.classList.contains("zoomed");
   const w = zoomed ? Math.min(fit * 1.8, 1600) : fit;
   page.style.setProperty("width", w + "px", zoomed ? "important" : "");
@@ -4153,7 +4173,7 @@ function renderDailyHadith(){
   const sh = document.createElement("button");
   sh.className = "mini-btn"; sh.textContent = "📋 نسخ / مشاركة";
   sh.onclick = () => handleDuaCopy(it.text + "\n\n" + it.ref, "حديث نبوي");
-  tools.append(more, sh, makeImgBtn({ kind: "hadith", head: "حديث نبوي", text: it.text, source: it.ref }), makeStar({ text: it.text, source: it.ref, type: "حديث" }));
+  tools.append(more, sh, makeImgBtn({ kind: "hadith", head: "حديث نبوي", text: it.text, source: it.ref }), makeStar({ text: it.text, source: it.ref, type: "حديث" + (it.cat ? " · " + it.cat : "") }));
   box.append(head, t, r, tools);
   t.onclick = () => openDailyHadith(it);
 }
@@ -4451,7 +4471,7 @@ async function shareCardImage(o){
     { a: "#6b5a2e", b: "#3f3519", t: "#fef08a" }    // ذهبي ترابي
   ];
   let pi = 0; try { pi = (+localStorage.getItem("sharePal") || 0) % PAL.length; localStorage.setItem("sharePal", String(pi + 1)); } catch (e) {}
-  const pal = PAL[pi];
+  const pal = o.pal || PAL[pi];
   const g = ctx2.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, pal.a); g.addColorStop(1, pal.b);
   ctx2.fillStyle = g; ctx2.fillRect(0, 0, W, H);
@@ -4459,7 +4479,7 @@ async function shareCardImage(o){
   rg.addColorStop(0, "rgba(255,255,255,.10)"); rg.addColorStop(1, "rgba(255,255,255,0)");
   ctx2.fillStyle = rg; ctx2.fillRect(0, 0, W, H);
   // زخرفة هندسية خفيفة
-  ctx2.strokeStyle = "rgba(255,255,255,.05)"; ctx2.lineWidth = 1.5;
+  ctx2.strokeStyle = pal.p || "rgba(255,255,255,.05)"; ctx2.lineWidth = 1.5;
   for (let y = 0; y < H + 90; y += 90) for (let x = (y / 90 % 2) * 45; x < W + 90; x += 90) { drawStar8(ctx2, x, y, 24); ctx2.stroke(); }
   // البطاقة في منتصف المساحة بين العنوان والتذييل
   const cy = 190 + Math.round((H - 190 - 170 - cardH) / 2);
@@ -4515,7 +4535,7 @@ async function shareCardImage(o){
     srcLines.forEach(l => { ctx2.fillText(l, W / 2, sy); sy += 44; });
   }
   // التذييل
-  ctx2.textAlign = "center"; ctx2.fillStyle = "rgba(255,255,255,.9)";
+  ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
   ctx2.font = "700 32px 'IBM Plex Arabic'";
   ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 70);
   c.toBlob(blob => {
