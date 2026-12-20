@@ -2186,3 +2186,6 @@ body.night .hisn-search input{ background:#0f172a; border-color:rgba(147,197,253
 body.night .hisn-tile{ background:#13233a !important; color:#dbeafe !important; border-color:rgba(147,197,253,.18); }
 body.night .hisn-tile .tile-ic{ background:rgba(147,197,253,.12); color:#93c5fd; }
 .hisn-back{ margin:0 0 6px; }
+/* v77: بطاقات أبواب حصن المسلم نصية، والمصدر أسفل العدّاد */
+.hisn-tile{ min-height:68px; justify-content:center; padding:12px 8px !important; font-size:13.5px; border-inline-start:3px solid #4a7fb5; }
+#prayer .zikr-src, #morning .zikr-src, #evening .zikr-src, #sleep .zikr-src{ margin:10px 10px 0; }

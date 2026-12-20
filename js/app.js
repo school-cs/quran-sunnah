@@ -743,7 +743,7 @@ function renderHisn() {
   grid.innerHTML = "";
   hisnMuslim.forEach((ch, i) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "hisn-tile";
-    b.innerHTML = '<span class="tile-ic" data-ic="' + hisnIcon(ch.title) + '"></span><span class="ht-t"></span>';
+    b.innerHTML = '<span class="ht-t"></span>';
     b.querySelector(".ht-t").textContent = ch.title;
     b.onclick = () => hisnOpenChapter(i);
     grid.appendChild(b);
@@ -988,7 +988,9 @@ function zikrSrc(key, z){
   if (!el) {
     el = document.createElement("div"); el.id = key + "ZikrSrc"; el.className = "zikr-src";
     el.addEventListener("click", e => { e.stopPropagation(); el.classList.toggle("open"); });
-    box.insertAdjacentElement("afterend", el);
+    const view = document.getElementById(key);
+    const fin = document.getElementById(key + "FinishMsg");
+    if (fin && fin.parentNode) fin.parentNode.insertBefore(el, fin); else (view || box.parentNode).appendChild(el);
   }
   const list = (z && z.src ? z.src : []).filter(t => !/^وإذا أمسى قال/.test(t));
   el.classList.remove("open");

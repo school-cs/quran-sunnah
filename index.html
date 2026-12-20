@@ -421,7 +421,7 @@
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
   <h2>📙 حصن المسلم</h2>
   <p class="book-by">أدعية وأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</p>
-  <div class="hisn-search"><input type="search" id="hisnSearch" placeholder="ابحث بالموقف: سفر، مطر، مريض، طعام…" aria-label="بحث في حصن المسلم" autocomplete="off"></div>
+  <div class="hisn-search"><input type="search" id="hisnSearch" placeholder="ابحث هنا" aria-label="بحث في حصن المسلم" autocomplete="off"></div>
   <div class="hisn-grid" id="hisnGrid"></div>
   <div id="hisnChapter" class="hidden">
     <button class="mini-btn hisn-back" type="button" onclick="hisnShowGrid()">⬅ الأبواب</button>
@@ -779,62 +779,56 @@
     <summary>عن التطبيق</summary>
     <div class="about-ar">
     <p>
-      تطبيق «القرآن الكريم والسنة النبوية» يجمع المصحف الشريف مع التلاوة والتفسير،
-      والأذكار والأدعية، والأحاديث النبوية من صحيحي البخاري ومسلم، وأسماء الله الحسنى، مع سبحة إلكترونية ومواقيت الصلاة.
+      «القرآن الكريم والسنة النبوية» تطبيق مجاني يجمع لك في مكان واحد: المصحف الشريف بالتلاوة والتفسير، والأحاديث النبوية من الصحيحين،
+      والأذكار والأدعية، وأسماء الله الحسنى، مع السبحة ومواقيت الصلاة. يعمل بلا إعلانات ولا تسجيل، وبدون إنترنت بعد أول فتح.
     </p>
 
     <h4 class="about-h">القرآن الكريم</h4>
     <ul>
-      <li>صفحات المصحف الشريف بالرسم العثماني من مصحف المدينة النبوية (604 صفحات)، الصادر عن <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a>.</li>
-      <li>التلاوة بصوت الشيخ محمود خليل الحصري (مرتّل)، من موقع <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a>، وعند تعذّره تُجلب التلاوة نفسها من <a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a> أو <a href="https://alquran.cloud" target="_blank" rel="noopener">Islamic Network</a>.</li>
-      <li>التفسير من كتاب «تيسير الكريم الرحمن في تفسير كلام المنان»، تأليف الشيخ عبد الرحمن بن ناصر السعدي (ت 1376هـ). والنص الإلكتروني من مكتبة <a href="https://qul.tarteel.ai" target="_blank" rel="noopener">QUL</a> عبر مستودع tafsir_api على GitHub.</li>
-      <li>كل ما يُعرض من آيات في المصحف والتلاوة وختمة التدبّر وخطة الحفظ ونتائج البحث هو من صفحات مصحف المدينة نفسها.</li>
-      <li>يُستخدم نص مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Tanzil Quran Text، بترخيص المشاع الإبداعي، دون أي تعديل) في الخلفية للبحث في القرآن فقط، ومنه نُقل نص أدعية القرآن الكريم المكتوبة في صفحة الدعاء.</li>
-    </ul>
-
-    <h4 class="about-h">الأذكار والأدعية</h4>
-    <ul>
-      <li>أذكار الصباح والمساء والصلاة والنوم من كتاب «حصن المسلم من أذكار الكتاب والسنة»، تأليف الشيخ سعيد بن علي بن وهف القحطاني.</li>
-      <li>الأدعية من السنة النبوية وجوامع الدعاء، ومصدر كل دعاء مذكور تحته.</li>
+      <li>صفحات مصحف المدينة النبوية (604 صفحات) الصادر عن <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a>، كما هي دون أي تعديل.</li>
+      <li>التلاوة بصوت الشيخ محمود خليل الحصري (مرتّل) من <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a>، ومن <a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a> أو <a href="https://alquran.cloud" target="_blank" rel="noopener">Islamic Network</a> عند تعذّره، مع تلوين الآية أثناء التلاوة.</li>
+      <li>التفسير من «تيسير الكريم الرحمن» للشيخ عبد الرحمن بن ناصر السعدي رحمه الله، والنص من مكتبة <a href="https://qul.tarteel.ai" target="_blank" rel="noopener">QUL</a>.</li>
+      <li>الختمة والورد اليومي، وختمة التدبّر، وخطة الحفظ والمراجعة، والعلامات، والبحث في القرآن.</li>
+      <li>نص <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> يُستخدم في الخلفية للبحث، ومنه نص أدعية القرآن في صفحة الدعاء، دون أي تعديل.</li>
     </ul>
 
     <h4 class="about-h">الأحاديث النبوية</h4>
     <ul>
-      <li>جميع الأحاديث من صحيحي البخاري ومسلم.</li>
+      <li>جميع الأحاديث من صحيح البخاري وصحيح مسلم، مع رقم كل حديث.</li>
+      <li>الأقسام: فضائل الأعمال، والأخلاق والآداب، والتحذير والترهيب، مع حديث نبوي يومي يناسب المناسبة.</li>
+    </ul>
+
+    <h4 class="about-h">الأذكار والأدعية</h4>
+    <ul>
+      <li>أذكار الصباح والمساء والنوم وبعد الصلاة من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، والمصدر تحت كل ذكر كما في طبعة 1436هـ.</li>
+      <li>في المكتبة أدعية وأذكار أخرى من «حصن المسلم» مرتبة حسب الموقف، مع البحث فيها.</li>
+      <li>صفحة الدعاء: أدعية من القرآن الكريم، ثم من السنة النبوية في صحيحي البخاري ومسلم، ثم جوامع الدعاء من كتب السنة الأخرى، ومصدر كل دعاء مكتوب تحته.</li>
     </ul>
 
     <h4 class="about-h">أسماء الله الحسنى</h4>
     <ul>
-      <li>من كتاب «تيسير الكريم الرحمن في تفسير كلام المنان» للشيخ عبد الرحمن بن ناصر السعدي.</li>
-      <li>ومن كتاب «أسماء الله الحسنى» لمحمد مصطفى.</li>
+      <li>بشرح الشيخ عبد الرحمن السعدي من «تيسير الكريم الرحمن»، وبشرح محمد مصطفى من كتاب «أسماء الله الحسنى».</li>
     </ul>
 
     <h4 class="about-h">مصادر أخرى</h4>
     <ul>
-      <li>الخطوط: IBM Plex Sans Arabic وAmiri Quran وAmiri (لرمز ﷺ)، مضمّنة في التطبيق برخصة SIL Open Font License.</li>
-      <li>مواقيت الصلاة من خدمة <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan.com</a> حسب موقعك، والتاريخ الهجري بتقويم أم القرى من نظام الجهاز.</li>
+      <li>مواقيت الصلاة من <a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan.com</a> حسب موقعك، والتاريخ الهجري بتقويم أم القرى.</li>
+      <li>الخطوط: IBM Plex Sans Arabic وAmiri Quran وAmiri، برخصة SIL Open Font License.</li>
     </ul>
 
     <h4 class="about-h">الخصوصية</h4>
     <ul>
-      <li>كل بياناتك (المفضلة، الختمة، خطة الحفظ، الإحصاءات، الإعدادات) محفوظة على جهازك فقط، ولا تُرسل إلى أي جهة، ولا يوجد تسجيل دخول ولا إعلانات ولا تتبّع.</li>
-      <li>الموقع الجغرافي يُستخدم لحساب مواقيت الصلاة فقط، ولا يُحفظ إلا على جهازك.</li>
-    </ul>
-
-    <h4 class="about-h">الاستخدام</h4>
-    <ul>
-      <li>يعمل بدون إنترنت بعد أول فتح، عدا التلاوة ومواقيت الصلاة.</li>
-      <li>في صفحة القرآن: الختمة والورد اليومي، وختمة التدبّر، وخطة الحفظ والمراجعة مع الاستماع والتكرار.</li>
-      <li>لقراءة المصحف والتفسير كاملين بدون إنترنت: من صفحة القرآن اضغط «بلا إنترنت» ثم «حفظ المصحف والتفسير».</li>
-      <li>من الإعدادات يمكنك حفظ نسخة احتياطية من المفضلة والختمة، واسترجاعها عند تغيير الجوال.</li>
+      <li>بياناتك (المفضلة، والختمة، والعلامات، والإعدادات) محفوظة على جهازك فقط، ولا تُرسل إلى أي جهة.</li>
+      <li>الموقع يُستخدم لحساب مواقيت الصلاة واتجاه القبلة فقط.</li>
+      <li>يمكنك حفظ نسخة احتياطية من الإعدادات واسترجاعها عند تغيير الجوال.</li>
     </ul>
 
     <h4 class="about-h">التثبيت على الجهاز</h4>
     <ul>
-      <li><b>أندرويد:</b> افتح الموقع في كروم أو متصفح سامسونج، ثم من القائمة ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li>
-      <li><b>آيفون وآيباد:</b> افتح الموقع في سفاري، ثم اضغط زر المشاركة ⬆️ واختر «إضافة إلى الشاشة الرئيسية». (التثبيت من سفاري فقط)</li>
-      <li><b>الكمبيوتر:</b> افتحه في كروم أو إيدج، ثم اضغط أيقونة التثبيت في شريط العنوان. ويعمل أيضًا في فايرفوكس وسفاري دون تثبيت.</li>
-      <li>يُنصح بالتثبيت، خاصة في الآيفون، ليحتفظ الجهاز بالملفات المحفوظة ولا يحذفها.</li>
+      <li><b>أندرويد:</b> من كروم، القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+      <li><b>آيفون وآيباد:</b> من سفاري، زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</li>
+      <li><b>الكمبيوتر:</b> من كروم أو إيدج، أيقونة التثبيت في شريط العنوان.</li>
+      <li>لقراءة المصحف والتفسير بدون إنترنت: من صفحة القرآن اضغط «بلا إنترنت» ثم «حفظ المصحف والتفسير».</li>
     </ul>
     </div>
     <div class="about-en" data-noi18n dir="ltr" lang="en">
@@ -849,8 +843,8 @@
     </ul>
     <h4 class="about-h">Adhkar &amp; Supplications</h4>
     <ul>
-      <li>Morning, evening, after-prayer and bedtime adhkar from “Hisn al-Muslim” by Sheikh Sa‘id bin Ali bin Wahf al-Qahtani.</li>
-      <li>Supplications from the Sunnah and comprehensive supplications, with the source of each one shown below it.</li>
+      <li>Morning, evening, after-prayer and bedtime adhkar from “Hisn al-Muslim” by Sheikh Sa‘id bin Ali bin Wahf al-Qahtani, with the source under each one as in the 1436 AH edition. More supplications from the book are in the Library, arranged by situation.</li>
+      <li>The Dua page: supplications from the Quran, then from the Sunnah (Bukhari and Muslim), then comprehensive supplications from other hadith books, each with its source.</li>
     </ul>
     <h4 class="about-h">Prophetic Hadiths</h4>
     <ul>
