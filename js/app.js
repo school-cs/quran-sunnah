@@ -700,7 +700,7 @@ function renderHisn() {
     const h = document.createElement("h3"); h.className = "dua-group-title"; h.id = "hisnCh" + i; h.textContent = ch.title;
     const b = document.createElement("button"); b.type = "button"; b.textContent = ch.title; b.onclick = () => duaJump("hisnCh" + i);
     nav.appendChild(b);
-    const ul = document.createElement("ul"); ul.className = "dua-list";
+    const ul = document.createElement("ul"); ul.className = "dua-list dl-hisn";
     ch.items.forEach(d => ul.appendChild(duaItem(d, "حصن المسلم", "من حصن المسلم")));
     box.append(h, ul);
   });
@@ -710,31 +710,27 @@ function renderDuaPage() {
   const container = document.getElementById("duaContent");
   if (!container || container.dataset.done) return;
   container.innerHTML = "";
-  const secHead = (t, id) => { const s = document.createElement("h3"); s.className = "fadail-sec dua-sec"; s.textContent = t; if (id) s.id = id; return s; };
+  const secHead = (t, id, sub, cls) => { const s = document.createElement("h3"); s.className = "fadail-sec dua-sec " + (cls || ""); s.textContent = t; if (id) s.id = id; if (sub) { const sm = document.createElement("small"); sm.className = "dua-sec-sub"; sm.textContent = sub; s.appendChild(sm); } return s; };
   const grpHead = t => { const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = t; return h; };
   const item = (d, type, head, quran) => duaItem(d, type, head, quran);
   // 1) القرآن الكريم (مرتبة حسب الموضوع بلا عناوين فرعية)
-  container.appendChild(secHead("من القرآن الكريم", "duaSecQuran"));
-  const ul = document.createElement("ul"); ul.className = "dua-list quran-dua";
+  container.appendChild(secHead("أدعية من القرآن الكريم", "duaSecQuran", "", "sec-quran"));
+  const ul = document.createElement("ul"); ul.className = "dua-list quran-dua dl-quran";
   quranDua.forEach(d => ul.appendChild(item(d, "الدعاء من القرآن", "دعاء من القرآن الكريم", true)));
   container.appendChild(ul);
   // 2) السنة النبوية: الصحيحان فقط
-  container.appendChild(secHead("من السنة النبوية (صحيح البخاري ومسلم)", "duaSecSunnah"));
+  container.appendChild(secHead("أدعية من السنة النبوية", "duaSecSunnah", "من صحيح البخاري وصحيح مسلم", "sec-sunnah"));
   sunnahDua.forEach(group => {
     const h = grpHead(group.title);
     const list = document.createElement("ul");
-    list.className = "dua-list";
+    list.className = "dua-list dl-sunnah";
     group.items.forEach(d => list.appendChild(item(d, "الدعاء من السنة", "دعاء من السنة النبوية")));
     container.append(h, list);
   });
   // 3) جوامع الدعاء مع المصدر
-  container.appendChild(secHead("جوامع الدعاء", "duaSecJawami"));
-  const note = document.createElement("p");
-  note.className = "dua-intro";
-  note.textContent = "أدعية مأثورة من كتب السنة الأخرى، مكتوب تحت كل دعاء مصدره.";
-  container.appendChild(note);
+  container.appendChild(secHead("جوامع الدعاء", "duaSecJawami", "أدعية مأثورة من كتب السنة الأخرى", "sec-jawami"));
   const jl = document.createElement("ul");
-  jl.className = "dua-list";
+  jl.className = "dua-list dl-jawami";
   jawamiDua.forEach(d => jl.appendChild(item(d, "جوامع الدعاء", "من جوامع الدعاء")));
   container.appendChild(jl);
   container.dataset.done = "1";
@@ -2580,6 +2576,27 @@ function findAyahOnPage(p, s, a){
   if (typeof MUSHAF_AYAT === "undefined" || !MUSHAF_AYAT[p]) return null;
   return MUSHAF_AYAT[p][2].find(x => x[0] === s && x[1] === a) || null;
 }
+const _lineCache = {};
+function mushafLineCenters(p){
+  // محاور أسطر الصفحة: تجميع كل أجزاء الآيات حسب ارتفاعها ثم أخذ الوسيط لكل سطر
+  if (_lineCache[p]) return _lineCache[p];
+  const d = MUSHAF_AYAT[p]; if (!d) return [];
+  const dy = d[1], ys = [];
+  d[2].forEach(it => { const f = it[2]; for (let i = 0; i < f.length; i += 4) ys.push((f[i+2] + f[i+3]) / 2); });
+  ys.sort((x, y) => x - y);
+  let gs = [], grp = [];
+  ys.forEach(y => { if (grp.length && y - grp[grp.length - 1] > dy * 0.35) { gs.push(grp); grp = []; } grp.push(y); });
+  if (grp.length) gs.push(grp);
+  const med = g => g[Math.floor(g.length / 2)];
+  for (;;) {   // دمج المجموعات المتقاربة حتى يبقى لكل سطر محور واحد
+    let best = -1, bg = Infinity;
+    for (let i = 1; i < gs.length; i++) { const gap = med(gs[i]) - med(gs[i - 1]); if (gap < dy * 0.65 && gap < bg) { bg = gap; best = i; } }
+    if (best < 0) break;
+    gs.splice(best - 1, 2, gs[best - 1].concat(gs[best]).sort((x, y) => x - y));
+  }
+  const out = gs.map(med);
+  return (_lineCache[p] = out);
+}
 function highlightAyah(s, a){
   clearHighlight();
   const item = findAyahOnPage(mushafPage, s, a);
@@ -2587,19 +2604,28 @@ function highlightAyah(s, a){
   if (!item || !svg) return;
   const dy = MUSHAF_AYAT[mushafPage][1], hd = dy * 0.47, f = item[2];
   let top = Infinity, bottom = -Infinity;
-  // تظليل أفقي مستقيم بارتفاع ثابت لكل سطر (مثل تطبيقات المصاحف)، دون المساس بصورة الصفحة
+  // تظليل أفقي مستقيم: تُجمع أجزاء الآية في كل سطر في شريط واحد على محور السطر الموحّد في الصفحة
   const bh = dy * 0.9;
+  const lines = mushafLineCenters(mushafPage);
+  const snap = y => { let best = y, d = Infinity; for (const c of lines) { const e = Math.abs(c - y); if (e < d) { d = e; best = c; } } return d <= dy * 0.7 ? best : y; };
+  const rows = new Map();
   for (let i = 0; i < f.length; i += 4) {
     const [l, r, yl, yr] = [f[i], f[i+1], f[i+2], f[i+3]];
-    const yc = (yl + yr) / 2;
+    const yc = snap((yl + yr) / 2);
+    const k = Math.round(yc);
+    const row = rows.get(k) || { l: Infinity, r: -Infinity, y: yc };
+    row.l = Math.min(row.l, l); row.r = Math.max(row.r, r);
+    rows.set(k, row);
+  }
+  rows.forEach(row => {
     const rc = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rc.setAttribute("x", l - 4); rc.setAttribute("width", Math.max(8, r - l + 8));
-    rc.setAttribute("y", yc - bh / 2); rc.setAttribute("height", bh);
+    rc.setAttribute("x", row.l - 4); rc.setAttribute("width", Math.max(8, row.r - row.l + 8));
+    rc.setAttribute("y", row.y - bh / 2); rc.setAttribute("height", bh);
     rc.setAttribute("rx", 6); rc.setAttribute("ry", 6);
     rc.setAttribute("class", "hl-in");
     svg.appendChild(rc);
-    top = Math.min(top, yc - bh / 2); bottom = Math.max(bottom, yc + bh / 2);
-  }
+    top = Math.min(top, row.y - bh / 2); bottom = Math.max(bottom, row.y + bh / 2);
+  });
   // في وضع التكبير: نحرّك الصفحة لتبقى الآية ظاهرة
   const r = document.getElementById("mushafReader");
   const stage = document.getElementById("mrStage");

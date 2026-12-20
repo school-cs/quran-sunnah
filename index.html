@@ -194,14 +194,13 @@
 <div id="dua" class="view hidden">
   <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>🤲 الدعاء</h2>
-  <p class="dua-intro">أدعية القرآن الكريم مع اسم السورة ورقم الآية، ثم أدعية السنة النبوية من صحيحي البخاري ومسلم برقم الحديث، ثم جوامع الدعاء مع مصدر كل دعاء. اضغط على الدعاء لنسخه أو مشاركته.</p>
   <nav class="dua-jump" aria-label="أقسام الدعاء">
-    <button type="button" onclick="duaJump('duaSecQuran')">القرآن</button>
-    <button type="button" onclick="duaJump('duaSecSunnah')">الصحيحان</button>
+    <button type="button" onclick="duaJump('duaSecQuran')">القرآن الكريم</button>
+    <button type="button" onclick="duaJump('duaSecSunnah')">السنة النبوية</button>
     <button type="button" onclick="duaJump('duaSecJawami')">جوامع الدعاء</button>
   </nav>
   <div class="dua-content" id="duaContent"></div>
-  <button class="home-tile hub-tile c-teal hisn-link" onclick="navigate('hisn')"><span class="tile-ic" data-ic="hisn"></span><span>أدعية المناسبات في «حصن المسلم»</span><small class="tile-src">الاستيقاظ، الوضوء، المسجد، السفر، المطر، المرض…</small></button>
+  <button class="home-tile hub-tile c-teal hisn-link" onclick="navigate('hisn')"><span class="tile-ic" data-ic="hisn"></span><span>حصن المسلم</span><small class="tile-src">أدعية وأذكار اليوم والليلة والمناسبات</small></button>
 </div>
   
 <div id="prayer" class="view hidden">
@@ -405,15 +404,15 @@
  <small class="tile-src">محمد مصطفى</small>
   </button>
 
-<button class="home-tile hub-tile c-blue" onclick="navigate('hisn')">
-  <span class="tile-ic" data-ic="hisn"></span>
-  <span>حصن المسلم</span>
-  <small class="tile-src">أذكار وأدعية اليوم والليلة مما في الصحيحين</small>
-</button>
-
 <button class="home-tile hub-tile c-teal" onclick="navigate('hadith')">
   <span class="tile-ic" data-ic="hadith"></span>
   <span>الأحاديث النبوية</span>
+</button>
+
+<button class="home-tile hub-tile c-blue" onclick="navigate('hisn')">
+  <span class="tile-ic" data-ic="hisn"></span>
+  <span>حصن المسلم</span>
+  <small class="tile-src">للشيخ سعيد بن وهف القحطاني</small>
 </button>
 </div>
 
@@ -421,7 +420,7 @@
 <div id="hisn" class="view hidden">
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
   <h2>📙 حصن المسلم</h2>
-  <p class="dua-intro">أذكار وأدعية من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، واقتصرنا على ما رواه البخاري ومسلم، مع رقم الحديث تحت كل ذكر. أذكار الصباح والمساء والنوم وبعد الصلاة تجدها في قسم الأذكار.</p>
+  <p class="book-by">أدعية وأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</p>
   <nav class="dua-jump hisn-jump" id="hisnJump" aria-label="أبواب حصن المسلم"></nav>
   <div class="dua-content" id="hisnContent"></div>
 </div>

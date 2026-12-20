@@ -2128,3 +2128,40 @@ body.night .dua-note{color:#94a3b8}
 #hisnContent .dua-list{list-style:none;padding-inline-start:0}
 #hisnContent .dua-group-title{scroll-margin-top:64px}
 .hisn-link{width:100%;margin-top:16px}
+
+/* v75: بطاقات الدعاء وحصن المسلم بألوان هادئة مميزة لكل قسم */
+#duaContent .dua-list, #hisnContent .dua-list{ list-style:none; padding:0; margin:0 0 6px; }
+#duaContent .dua-list li, #hisnContent .dua-list li{
+  --acc:#2f8f78; --tint:#f4faf7;
+  background:var(--tint); border:1px solid color-mix(in srgb, var(--acc) 18%, transparent);
+  border-inline-start:4px solid var(--acc); border-radius:16px; padding:14px 16px 12px;
+  margin-bottom:12px; box-shadow:0 1px 3px rgba(15,23,42,.05);
+}
+#duaContent .dl-quran li{ --acc:#c09a3e; --tint:#fffaf0; }
+#duaContent .dl-sunnah li{ --acc:#2f8f78; --tint:#f3faf7; }
+#duaContent .dl-jawami li{ --acc:#7c6fb0; --tint:#f7f6fc; }
+#hisnContent .dl-hisn li{ --acc:#4a7fb5; --tint:#f4f8fc; }
+#duaContent .dua-list li .dua-source, #hisnContent .dua-list li .dua-source{
+  display:table; margin:10px 0 4px; font-size:12.5px; font-weight:600; color:color-mix(in srgb, var(--acc) 80%, #1f2937);
+  background:color-mix(in srgb, var(--acc) 10%, transparent); border-radius:8px; padding:2px 10px;
+}
+#duaContent .dl-quran li .qdua-text{ color:#3b2f17; }
+#duaContent .dua-sec{ flex-wrap:wrap; margin-top:22px; }
+#duaContent .dua-sec.sec-quran{ background:#fdf3dc; color:#6b4f12; }
+#duaContent .dua-sec.sec-sunnah{ background:#dff3ea; color:#14532d; }
+#duaContent .dua-sec.sec-jawami{ background:#ebe8f7; color:#3f3470; }
+.dua-sec-sub{ flex-basis:100%; font-size:13px; font-weight:600; opacity:.8; margin-top:2px; }
+#duaContent .dua-group-title{ font-size:16px; color:#2f6f5e; margin:16px 4px 8px; }
+#hisnContent .dua-group-title{ font-size:17px; color:#33608f; margin:20px 4px 8px; padding-bottom:6px; border-bottom:2px solid rgba(74,127,181,.18); }
+#hisnContent .dua-occ{ color:#33608f; background:rgba(74,127,181,.12); }
+.book-by{ text-align:center; font-size:14px; color:#475569; margin:-4px 8px 12px; line-height:1.8; }
+body.night #duaContent .dua-list li, body.night #hisnContent .dua-list li{ --tint:color-mix(in srgb, var(--acc) 10%, #0f172a); border-color:color-mix(in srgb, var(--acc) 30%, transparent); box-shadow:none; }
+body.night #duaContent .dl-quran li .qdua-text{ color:#f5e7c4; }
+body.night #duaContent .dua-list li .dua-source, body.night #hisnContent .dua-list li .dua-source{ color:color-mix(in srgb, var(--acc) 60%, #e5e7eb); }
+body.night #duaContent .dua-sec.sec-quran{ background:rgba(192,154,62,.16); color:#f3d98b; }
+body.night #duaContent .dua-sec.sec-sunnah{ background:rgba(47,143,120,.18); color:#86efac; }
+body.night #duaContent .dua-sec.sec-jawami{ background:rgba(124,111,176,.2); color:#c4b5fd; }
+body.night #duaContent .dua-group-title{ color:#86efac; }
+body.night #hisnContent .dua-group-title{ color:#93c5fd; }
+body.night #hisnContent .dua-occ{ color:#93c5fd; background:rgba(147,197,253,.12); }
+body.night .book-by{ color:#94a3b8; }
