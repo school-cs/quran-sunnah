@@ -678,36 +678,50 @@ function duaJump(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+function duaItem(d, type, head, quran) {
+  const li = document.createElement("li");
+  if (d.occ) { const o = document.createElement("div"); o.className = "dua-occ"; o.textContent = d.occ; li.appendChild(o); }
+  const p = document.createElement("div");
+  if (quran) p.className = "qdua-text";
+  p.textContent = d.text;
+  li.appendChild(p);
+  if (d.note) { const nt = document.createElement("div"); nt.className = "dua-note"; nt.textContent = d.note; li.appendChild(nt); }
+  if (d.source) { const src = document.createElement("small"); src.className = "dua-source"; src.textContent = d.source; li.appendChild(src); }
+  const full = (d.occ ? d.occ + ":\n" : "") + d.text + (d.source ? "\n\n" + d.source : "");
+  li.append(makeStar({ text: d.text, source: d.source || "", type }), makeImgBtn({ kind: "dua", head, text: d.text, source: d.source || "", quran: !!quran }));
+  li.onclick = () => handleDuaCopy(full, type === "حصن المسلم" ? "حصن المسلم" : "دعاء");
+  return li;
+}
+function renderHisn() {
+  const box = document.getElementById("hisnContent"), nav = document.getElementById("hisnJump");
+  if (!box || box.dataset.done || typeof hisnMuslim === "undefined") return;
+  box.innerHTML = ""; nav.innerHTML = "";
+  hisnMuslim.forEach((ch, i) => {
+    const h = document.createElement("h3"); h.className = "dua-group-title"; h.id = "hisnCh" + i; h.textContent = ch.title;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = ch.title; b.onclick = () => duaJump("hisnCh" + i);
+    nav.appendChild(b);
+    const ul = document.createElement("ul"); ul.className = "dua-list";
+    ch.items.forEach(d => ul.appendChild(duaItem(d, "حصن المسلم", "من حصن المسلم")));
+    box.append(h, ul);
+  });
+  box.dataset.done = "1";
+}
 function renderDuaPage() {
   const container = document.getElementById("duaContent");
   if (!container || container.dataset.done) return;
   container.innerHTML = "";
   const secHead = (t, id) => { const s = document.createElement("h3"); s.className = "fadail-sec dua-sec"; s.textContent = t; if (id) s.id = id; return s; };
   const grpHead = t => { const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = t; return h; };
-  const item = (d, type, head, quran) => {
-    const li = document.createElement("li");
-    if (d.occ) { const o = document.createElement("div"); o.className = "dua-occ"; o.textContent = d.occ; li.appendChild(o); }
-    const p = document.createElement("div");
-    if (quran) p.className = "qdua-text";
-    p.textContent = d.text;
-    li.appendChild(p);
-    if (d.source) { const src = document.createElement("small"); src.className = "dua-source"; src.textContent = d.source; li.appendChild(src); }
-    li.append(makeStar({ text: d.text, source: d.source || "", type }), makeImgBtn({ kind: "dua", head, text: d.text, source: d.source || "", quran: !!quran }));
-    li.onclick = () => handleDuaCopy(d.text + (d.source ? "\n\n" + d.source : ""), "دعاء");
-    return li;
-  };
-  // 1) القرآن الكريم مرتبًا حسب الموضوع
+  const item = (d, type, head, quran) => duaItem(d, type, head, quran);
+  // 1) القرآن الكريم (مرتبة حسب الموضوع بلا عناوين فرعية)
   container.appendChild(secHead("من القرآن الكريم", "duaSecQuran"));
-  let ul = null, g = null;
-  quranDua.forEach(d => {
-    if (d.g !== g) { g = d.g; container.appendChild(grpHead(g)); ul = document.createElement("ul"); ul.className = "dua-list quran-dua"; container.appendChild(ul); }
-    ul.appendChild(item(d, "الدعاء من القرآن", "دعاء من القرآن الكريم", true));
-  });
+  const ul = document.createElement("ul"); ul.className = "dua-list quran-dua";
+  quranDua.forEach(d => ul.appendChild(item(d, "الدعاء من القرآن", "دعاء من القرآن الكريم", true)));
+  container.appendChild(ul);
   // 2) السنة النبوية: الصحيحان فقط
   container.appendChild(secHead("من السنة النبوية (صحيح البخاري ومسلم)", "duaSecSunnah"));
   sunnahDua.forEach(group => {
     const h = grpHead(group.title);
-    if (/المناسبات/.test(group.title)) h.id = "duaSecOcc";
     const list = document.createElement("ul");
     list.className = "dua-list";
     group.items.forEach(d => list.appendChild(item(d, "الدعاء من السنة", "دعاء من السنة النبوية")));
@@ -772,6 +786,9 @@ page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
  // ✅ تحميل جوامع الدعاء عند فتح الصفحة
   if (id === "dua") {
     renderDuaPage();
+  }
+  if (id === "hisn") {
+    renderHisn();
   }
   if (id === "favorites") {
     renderFavorites();
@@ -1015,7 +1032,7 @@ const NAV_TABS = {
   quran:"quran",
   azkarHub:"azkar", morning:"azkar", evening:"azkar", prayer:"azkar", sleep:"azkar",
   tasbeeh:"tasbeeh",
-  prayersTime:"more", library:"more", names:"more", asma2:"more", hadith:"more", fadail:"more", adab:"more", tarhib:"more",
+  prayersTime:"more", library:"more", hisn:"more", names:"more", asma2:"more", hadith:"more", fadail:"more", adab:"more", tarhib:"more",
   dua:"more", jawamiDua:"more", sunnahDua:"more", favorites:"more", search:"more", settings:"more"
 };
 function setActiveNav(route){
@@ -1326,7 +1343,7 @@ function renderItemList(container, items, opts = {}){
       li.appendChild(src);
     }
     li.appendChild(makeStar(it, opts.onStar));
-    const fk = /أسماء/.test(it.type || "") ? "asma" : /دعاء|أدعية/.test(it.type || "") ? "dua" : /أذكار/.test(it.type || "") ? "dua" : "hadith";
+    const fk = /أسماء/.test(it.type || "") ? "asma" : /دعاء|أدعية|حصن/.test(it.type || "") ? "dua" : /أذكار/.test(it.type || "") ? "dua" : "hadith";
     li.appendChild(makeImgBtn(() => {
       if (fk === "asma") { const parts = String(it.text).split("\n"); return { kind: "asma", name: parts[0], text: parts.slice(1).join(" "), source: it.source || "" }; }
       return { kind: fk, head: it.type || "", text: it.text, source: it.source || "", quran: /القرآن/.test(it.type || "") };
@@ -1347,7 +1364,7 @@ function renderFavorites(){
     return;
   }
   const cats = { all: "الكل", hadith: "الأحاديث", dua: "الأدعية", azkar: "الأذكار", asma: "الأسماء الحسنى" };
-  const catOf = it => { const t = String(it.type || ""); return /أذكار/.test(t) ? "azkar" : /دعاء|أدعية/.test(t) ? "dua" : /أسماء/.test(t) ? "asma" : "hadith"; };
+  const catOf = it => { const t = String(it.type || ""); return /أذكار/.test(t) ? "azkar" : /دعاء|أدعية|حصن/.test(t) ? "dua" : /أسماء/.test(t) ? "asma" : "hadith"; };
   const present = ["all", ...Object.keys(cats).filter(c => c !== "all" && list.some(it => catOf(it) === c))];
   if (!present.includes(favTab)) favTab = "all";
   box.innerHTML = "";
@@ -1393,6 +1410,8 @@ function buildSearchIndex(){
   };
   sunnahDua.forEach(g => g.items.forEach(d => add(d.text, d.source, "الدعاء من السنة")));
   jawamiDua.forEach(d => add(d.text, d.source || "", "جوامع الدعاء"));
+  quranDua.forEach(d => add(d.text, d.source, "الدعاء من القرآن"));
+  if (typeof hisnMuslim !== "undefined") hisnMuslim.forEach(c => c.items.forEach(d => add(d.text, (d.occ ? d.occ + " · " : "") + d.source, "حصن المسلم")));
   [[azkarMorning, "أذكار الصباح"], [azkarEvening, "أذكار المساء"],
    [azkarPrayer, "أذكار الصلاة"], [azkarSleep, "أذكار النوم"]].forEach(([list, type]) => {
     list.forEach(z => add(z.text, `التكرار: ${z.repeat}`, type));

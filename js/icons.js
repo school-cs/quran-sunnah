@@ -6,6 +6,7 @@ const ICONS = {
  "tasbeeh": "<circle cx=\"20.00\" cy=\"12.00\" r=\"1.5\" /> <circle cx=\"18.93\" cy=\"16.00\" r=\"1.5\" /> <circle cx=\"16.00\" cy=\"18.93\" r=\"1.5\" /> <circle cx=\"12.00\" cy=\"20.00\" r=\"1.5\" /> <circle cx=\"8.00\" cy=\"18.93\" r=\"1.5\" /> <circle cx=\"5.07\" cy=\"16.00\" r=\"1.5\" /> <circle cx=\"4.00\" cy=\"12.00\" r=\"1.5\" /> <circle cx=\"5.07\" cy=\"8.00\" r=\"1.5\" /> <circle cx=\"8.00\" cy=\"5.07\" r=\"1.5\" /> <circle cx=\"12.00\" cy=\"4.00\" r=\"1.5\" /> <circle cx=\"16.00\" cy=\"5.07\" r=\"1.5\" /> <circle cx=\"18.93\" cy=\"8.00\" r=\"1.5\" />",
  "more": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
  "asma": "<path d=\"M12 5v16\" /> <path d=\"M16 13h2\" /> <path d=\"M16 9h2\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" /> <path d=\"M6 13h2\" /> <path d=\"M6 9h2\" />",
+ "hisn": "<path d=\"M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2\" /> <path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\" />",
  "dua": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" /> <path d=\"M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z\" />",
  "morning": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />",
  "evening": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />",
@@ -82,7 +83,7 @@ else fillIcons();
    (لا يمس نصوص القرآن والأحاديث والأذكار)
    ========================================================= */
 const EMOJI_ICON = {
-  "✅":"circle-check","🌱":"sprout","📗":"book-check","📖":"quran","📅":"calendar-days","📆":"calendar","🌙":"evening",
+  "✅":"circle-check","🌱":"sprout","📗":"book-check","📙":"hisn","📔":"asma","📖":"quran","📅":"calendar-days","📆":"calendar","🌙":"evening",
   "🎉":"party-popper","📿":"tasbeeh","📘":"book-text","🎧":"headphones","📊":"chart-column","⏲":"timer","🔁":"repeat",
   "🕰️":"clock","🕰":"clock","⏰":"clock","⭐":"star","☆":"star","★":"star","📋":"copy","🤲":"dua","⚠️":"triangle-alert","⚠":"triangle-alert","🕌":"prayer",
   "🌟":"sparkles","✨":"sparkles","🙈":"eye-off","📍":"map-pin","🌅":"morning","🔍":"search","📴":"wifi-off","🔖":"bookmark",

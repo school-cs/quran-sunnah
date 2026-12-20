@@ -2120,3 +2120,11 @@ body.night .dua-occ{color:#fcd34d;background:rgba(252,211,77,.1)}
 @media (min-width:420px){#dua .dua-jump{justify-content:center}}
 #duaContent .dua-list{list-style:none;padding-inline-start:0}
 #dua .dua-jump button{padding:7px 12px !important}
+.dua-note{font-size:13px;color:#64748b;margin-top:6px;line-height:1.7}
+body.night .dua-note{color:#94a3b8}
+#hisn .dua-jump{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+#hisn .dua-jump::-webkit-scrollbar{display:none}
+#hisn .dua-jump button{width:auto !important;flex:0 0 auto;margin:0 !important;min-height:0;height:auto;padding:7px 12px !important;box-shadow:none;font-size:13px}
+#hisnContent .dua-list{list-style:none;padding-inline-start:0}
+#hisnContent .dua-group-title{scroll-margin-top:64px}
+.hisn-link{width:100%;margin-top:16px}
