@@ -2197,3 +2197,13 @@ body.night .hisn-tile .tile-ic{ background:rgba(147,197,253,.12); color:#93c5fd;
 #duaContent .dua-list li .dua-source, #hisnContent .dua-list li .dua-source{ font-size:calc(var(--font-base) - 3.5px); }
 .hisn-tile{ font-size:calc(var(--font-base) - 2.5px); }
 .zikr-src{ font-size:calc(var(--font-base) - 4px); }
+/* v82: اختيار خلفية صورة المشاركة */
+.share-pick{ display:flex; flex-direction:column; gap:10px; }
+.sp-prev{ display:flex; justify-content:center; }
+.sp-prev img{ width:min(100%, 320px); border-radius:14px; box-shadow:0 4px 18px rgba(15,23,42,.15); background:#f1f5f9; min-height:200px; }
+.sp-lbl{ font:700 14px 'IBM Plex Arabic',sans-serif; color:#475569; margin-top:4px; }
+.sp-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.sp-sw{ width:auto !important; margin:0 !important; min-height:0; border:2px solid transparent; border-radius:999px; padding:7px 14px !important; font:600 13px 'IBM Plex Arabic',sans-serif; box-shadow:0 1px 3px rgba(0,0,0,.1); cursor:pointer; }
+.sp-sw.on{ border-color:#0f766e; box-shadow:0 0 0 2px rgba(15,118,110,.25); }
+.sp-go{ margin-top:6px !important; }
+body.night .sp-lbl{ color:#cbd5e1; }

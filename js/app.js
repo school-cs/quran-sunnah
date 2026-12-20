@@ -4443,7 +4443,72 @@ function roundRect(ctx, x, y, w, h, r){
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
+/* خلفيات صور المشاركة: فاتحة وغامقة، يختارها المستخدم وتُحفظ */
+const SHARE_PALS = [
+  { id: "mint",  n: "نعناعي", a: "#e8f5ef", b: "#cfe9dd", t: "#0f5b45", f: "#2f6b58", p: "rgba(15,91,69,.07)" },
+  { id: "sand",  n: "رملي",   a: "#faf3e6", b: "#ecdcc0", t: "#7a5a1e", f: "#7a6440", p: "rgba(122,90,30,.07)" },
+  { id: "sky",   n: "سماوي",  a: "#eaf2fb", b: "#d3e3f4", t: "#1f4e79", f: "#3a5f82", p: "rgba(31,78,121,.07)" },
+  { id: "lav",   n: "خزامى",  a: "#f3effa", b: "#e1d8f0", t: "#4c3d7a", f: "#5e5287", p: "rgba(76,61,122,.07)" },
+  { id: "sage",  n: "مريمية", a: "#eef2e8", b: "#d9e2cd", t: "#45573a", f: "#55664a", p: "rgba(69,87,58,.08)" },
+  { id: "rose",  n: "وردي",   a: "#fbf0ee", b: "#f0dcd7", t: "#8a3f37", f: "#7d524c", p: "rgba(138,63,55,.06)" },
+  { id: "emer",  n: "زمردي",  a: "#0f766e", b: "#064e3b", t: "#fde68a", dark: 1 },
+  { id: "navy",  n: "كحلي",   a: "#1e3a5f", b: "#0f1f38", t: "#fcd34d", dark: 1 },
+  { id: "olive", n: "زيتوني", a: "#5b6b4e", b: "#36412d", t: "#fef3c7", dark: 1 },
+  { id: "brown", n: "بني",    a: "#7a4b3a", b: "#4a2c22", t: "#fde7c4", dark: 1 },
+  { id: "plum",  n: "بنفسجي", a: "#4c4473", b: "#2c2747", t: "#f5d0fe", dark: 1 },
+  { id: "teal",  n: "فيروزي", a: "#155e75", b: "#0b3a49", t: "#a5f3fc", dark: 1 }
+];
+function sharePalChoice(){
+  let id = "auto"; try { id = localStorage.getItem("sharePalId") || "auto"; } catch (e) {}
+  if (id !== "auto") { const p = SHARE_PALS.find(x => x.id === id); if (p) return p; }
+  let i = 0; try { i = (+localStorage.getItem("sharePal") || 0); } catch (e) {}
+  const light = SHARE_PALS.filter(x => !x.dark);
+  return light[i % light.length];
+}
 async function shareCardImage(o){
+  if (!String(o.text || "").trim()) return;
+  const wrap = document.createElement("div");
+  wrap.className = "share-pick";
+  wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div><div class="sp-lbl">اختر الخلفية</div><div class="sp-row" data-k="auto"></div><div class="sp-row" data-k="light"></div><div class="sp-row" data-k="dark"></div><button type="button" class="sp-go">مشاركة الصورة</button>';
+  const img = wrap.querySelector("img");
+  let cur = sharePalChoice(), sel = (() => { try { return localStorage.getItem("sharePalId") || "auto"; } catch (e) { return "auto"; } })();
+  let canvas = null;
+  const draw = async () => { canvas = await renderShareCanvas({ ...o, pal: cur }); img.src = canvas.toDataURL("image/jpeg", .85); };
+  const mk = (id, label, bg, fg) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "sp-sw" + (sel === id ? " on" : "");
+    b.style.background = bg; if (fg) b.style.color = fg; b.textContent = label;
+    b.onclick = async () => {
+      sel = id; try { localStorage.setItem("sharePalId", id); } catch (e) {}
+      wrap.querySelectorAll(".sp-sw").forEach(x => x.classList.remove("on")); b.classList.add("on");
+      cur = id === "auto" ? sharePalChoice() : SHARE_PALS.find(x => x.id === id);
+      await draw();
+    };
+    return b;
+  };
+  wrap.querySelector('[data-k="auto"]').appendChild(mk("auto", "تلقائي (يتغيّر كل مرة)", "linear-gradient(90deg,#e8f5ef,#faf3e6,#eaf2fb,#f3effa)", "#334155"));
+  SHARE_PALS.forEach(p => wrap.querySelector(p.dark ? '[data-k="dark"]' : '[data-k="light"]').appendChild(mk(p.id, p.n, `linear-gradient(135deg,${p.a},${p.b})`, p.dark ? "#fff" : p.t)));
+  wrap.querySelector(".sp-go").onclick = () => {
+    if (!canvas) return;
+    if (sel === "auto") { try { localStorage.setItem("sharePal", String((+localStorage.getItem("sharePal") || 0) + 1)); } catch (e) {} }
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const file = new File([blob], "quran-app.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: o.head || "" }).catch(() => {});
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "quran-app.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        showToast("تم حفظ الصورة");
+      }
+    }, "image/png");
+  };
+  openSheet("مشاركة صورة", wrap);
+  await draw();
+}
+
+async function renderShareCanvas(o){
   if (o.kind === "asma") o = { ...o, head: "أسماء الله الحسنى" };
   if (!o.kind) o = { ...o, kind: /دعاء|أدعية|أذكار/.test(o.head || "") ? "dua" : "hadith" };
   const text = String(o.text || "").replace(/\s+/g, " ").trim();
@@ -4474,17 +4539,7 @@ async function shareCardImage(o){
   c.width = W; c.height = H;
   const ctx2 = c.getContext("2d"); ctx2.direction = "rtl";
   // الخلفية: ألوان هادئة متجددة مع كل مشاركة
-  const PAL = [
-    { a: "#0f766e", b: "#064e3b", t: "#fde68a" },   // أخضر زمردي
-    { a: "#1e3a5f", b: "#0f1f38", t: "#fcd34d" },   // كحلي ليلي
-    { a: "#5b6b4e", b: "#36412d", t: "#fef3c7" },   // زيتوني
-    { a: "#7a4b3a", b: "#4a2c22", t: "#fde7c4" },   // بني دافئ
-    { a: "#4c4473", b: "#2c2747", t: "#f5d0fe" },   // بنفسجي هادئ
-    { a: "#155e75", b: "#0b3a49", t: "#a5f3fc" },   // فيروزي عميق
-    { a: "#6b5a2e", b: "#3f3519", t: "#fef08a" }    // ذهبي ترابي
-  ];
-  let pi = 0; try { pi = (+localStorage.getItem("sharePal") || 0) % PAL.length; localStorage.setItem("sharePal", String(pi + 1)); } catch (e) {}
-  const pal = o.pal || PAL[pi];
+  const pal = o.pal || SHARE_PALS[0];
   const g = ctx2.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, pal.a); g.addColorStop(1, pal.b);
   ctx2.fillStyle = g; ctx2.fillRect(0, 0, W, H);
@@ -4501,7 +4556,8 @@ async function shareCardImage(o){
   ctx2.font = "700 46px 'IBM Plex Arabic'";
   ctx2.fillText(o.head || "", W / 2, cy - 60);
   roundRect(ctx2, pad, cy, inner, cardH, 36);
-  ctx2.fillStyle = "#fffdf7"; ctx2.fill();
+  ctx2.save(); ctx2.shadowColor = pal.dark ? "rgba(0,0,0,.25)" : "rgba(60,50,30,.14)"; ctx2.shadowBlur = 40; ctx2.shadowOffsetY = 10;
+  ctx2.fillStyle = "#fffdf7"; ctx2.fill(); ctx2.restore();
   ctx2.strokeStyle = "#d4a017"; ctx2.lineWidth = 3; roundRect(ctx2, pad + 12, cy + 12, inner - 24, cardH - 24, 28); ctx2.stroke();
   // النص القصير (حتى ٤ أسطر) في الوسط، والطويل لليمين ليسهل قراءته
   let leadY = cy + tp;
@@ -4551,19 +4607,7 @@ async function shareCardImage(o){
   ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
   ctx2.font = "700 32px 'IBM Plex Arabic'";
   ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 70);
-  c.toBlob(blob => {
-    if (!blob) return;
-    const file = new File([blob], "quran-app.png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: o.head || "" }).catch(() => {});
-    } else {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "quran-app.png";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-      showToast("تم حفظ الصورة");
-    }
-  }, "image/png");
+  return c;
 }
 
 /* =========================================================
