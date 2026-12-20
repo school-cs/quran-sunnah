@@ -689,7 +689,7 @@ function duaItem(d, type, head, quran) {
   if (d.source) { const src = document.createElement("small"); src.className = "dua-source"; src.textContent = d.source; li.appendChild(src); }
   const full = (d.occ ? d.occ + ":\n" : "") + d.text + (d.source ? "\n\n" + d.source : "");
   li.append(makeStar({ text: d.text, source: d.source || "", type }), makeImgBtn({ kind: "dua", head, text: d.text, source: d.source || "", quran: !!quran }));
-  li.onclick = () => handleDuaCopy(full, type === "حصن المسلم" ? "حصن المسلم" : "دعاء");
+  li.onclick = () => handleDuaCopy(full, /^حصن المسلم/.test(type) ? "حصن المسلم" : "دعاء");
   return li;
 }
 const HISN_IC = [[/الاستيقاظ/,"alarm-clock"],[/الخلاء|الوضوء/,"droplets"],[/المسجد|الأذان|الاستفتاح|الركوع|السجود|التشهد|السلام من الصلاة|قبل السلام|الاستخارة/,"prayer"],[/الصلاة على النبي/,"dua"],
@@ -697,10 +697,10 @@ const HISN_IC = [[/الاستيقاظ/,"alarm-clock"],[/الخلاء|الوضو�
   [/الطعام|الصائم|سقاه|الثمر|ماله/,"utensils"],[/العطاس|التعجب/,"smile"],[/الزوجة/,"heart"],[/السفر|المسافر|منزل/,"plane"],[/السلام|سببته|مدح/,"message-circle"],[/الديك/,"bell"],
   [/المحرم|الركن|الصفا|المشعر|الجمار/,"landmark"],[/الاستغفار/,"repeat"],[/التسبيح/,"tasbeeh"],[/الآداب/,"book-heart"],[/الهم|الكرب|العدو|خاف|الشك|الوسوسة|الشيطان|الغضب|الدجال|يرضاه/,"shield"]];
 function hisnIcon(t){ for (const [re, ic] of HISN_IC) if (re.test(t)) return ic; return "hisn"; }
-function hisnItemsList(items){
+function hisnItemsList(items, title){
   const ul = document.createElement("ul"); ul.className = "dua-list dl-hisn";
   items.forEach(d => {
-    const li = duaItem({ occ: d.occ, text: d.text, source: (d.src || []).join(" "), note: d.count > 1 ? "التكرار: " + d.count : "" }, "حصن المسلم", "من حصن المسلم");
+    const li = duaItem({ occ: d.occ, text: d.text, source: (d.src || []).join(" "), note: d.count > 1 ? "التكرار: " + d.count : "" }, "حصن المسلم" + (title ? " · " + title : ""), "من حصن المسلم");
     ul.appendChild(li);
   });
   return ul;
@@ -715,7 +715,7 @@ function hisnOpenChapter(i){
   const box = document.getElementById("hisnContent");
   box.innerHTML = "";
   const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = ch.title;
-  box.append(h, hisnItemsList(ch.items));
+  box.append(h, hisnItemsList(ch.items, ch.title));
   document.getElementById("hisnGrid").classList.add("hidden");
   document.getElementById("hisnChapter").classList.remove("hidden");
   document.getElementById("hisn").scrollIntoView({ block: "start" });
@@ -731,7 +731,7 @@ function hisnSearchRun(q){
     if (!items.length) return;
     n += items.length;
     const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = ch.title;
-    box.append(h, hisnItemsList(items));
+    box.append(h, hisnItemsList(items, ch.title));
   });
   if (!n) box.innerHTML = '<div class="empty-state">لا توجد نتائج. جرّبي كلمة أخرى مثل: سفر، مطر، مريض.</div>';
   document.getElementById("hisnGrid").classList.add("hidden");
@@ -1542,7 +1542,7 @@ function loadAsma2(){
     body.append(m, o, ay);
     c.appendChild(makeAsmaCard({ i, name: it.name, body, src: "أسماء الله الحسنى لمحمد مصطفى",
       copy: () => copyAsmaText(it.name, full, it.author),
-      img: () => shareAsmaImage(it.name, it.meaning, it.author),
+      img: () => shareAsmaImage(it.name, it.meaning, "أسماء الله الحسنى لمحمد مصطفى", { occ: it.occurrence, ev: it.evidence }),
       fav: { text: `${it.name}\n${it.meaning}`, source: "محمد مصطفى", type: "أسماء الله الحسنى" }, view: "asma2" }));
   });
   c.dataset.ready = "1";
@@ -1755,8 +1755,8 @@ ${source || ""}`.trim();
    صورة Canvas (مختصرة)
    ========================= */
 
-function shareAsmaImage(name, text, source) {
-  shareCardImage({ kind: "asma", name, text, source });
+function shareAsmaImage(name, text, source, extra) {
+  shareCardImage({ kind: "asma", name, text, source, ...(extra || {}) });
 }
 
     /* =========================
@@ -4416,7 +4416,7 @@ async function shareCardImage(o){
   const text = String(o.text || "").replace(/\s+/g, " ").trim();
   if (!text) return;
   const fam = o.quran ? "'Amiri Quran', 'IBM Plex Arabic'" : "'Salawat', 'IBM Plex Arabic'";
-  try { await Promise.all([document.fonts.load("40px 'Salawat'", "\uFDFA"), document.fonts.load("500 40px 'IBM Plex Arabic'"), document.fonts.load("700 40px 'IBM Plex Arabic'"), o.quran ? document.fonts.load("44px 'Amiri Quran'") : 0]); } catch (e) {}
+  try { await Promise.all([document.fonts.load("40px 'Salawat'", "\uFDFA"), document.fonts.load("500 40px 'IBM Plex Arabic'"), document.fonts.load("700 40px 'IBM Plex Arabic'"), (o.quran || o.ev) ? document.fonts.load("44px 'Amiri Quran'") : 0]); } catch (e) {}
   const W = 1080, pad = 70, inner = W - pad * 2, tp = 60;
   const fs = text.length > 700 ? 32 : text.length > 350 ? 36 : 42;
   const lh = Math.round(fs * (o.quran ? 2.1 : 1.85));
@@ -4429,22 +4429,42 @@ async function shareCardImage(o){
   const srcTxt = o.source ? toArabicDigits(o.source) : "";
   const srcLines = srcTxt ? wrapText(ctx, srcTxt, inner - tp * 2) : [];
   const srcBlock = srcLines.length ? Math.round(fs * 0.8) + 10 + 50 + (srcLines.length - 1) * 44 + 14 : 0;
+  // نص إضافي (الورود والشاهد من القرآن لأسماء الله الحسنى)
+  const exFs = 34, exLh = 66;
+  let exOcc = [], exEv = [];
+  if (o.occ) { ctx.font = "600 30px 'IBM Plex Arabic'"; exOcc = wrapText(ctx, o.occ, inner - tp * 2); }
+  if (o.ev && o.ev.length) { ctx.font = `400 ${exFs}px 'Amiri Quran', 'IBM Plex Arabic'`; o.ev.forEach(l => exEv.push(...wrapText(ctx, l, inner - tp * 2))); }
+  const exBlock = (exOcc.length ? 30 + exOcc.length * 46 : 0) + (exEv.length ? 30 + exEv.length * exLh : 0);
   const lead = o.kind === "asma" ? 150 : o.kind === "hadith" ? 70 : o.kind === "dua" ? 64 : 0;   // رأس داخل البطاقة حسب النوع
-  const cardH = tp + lead + fs + (lines.length - 1) * lh + Math.round(fs * 0.45) + srcBlock + tp;
+  const cardH = tp + lead + fs + (lines.length - 1) * lh + Math.round(fs * 0.45) + exBlock + srcBlock + tp;
   const H = Math.max(1080, 190 + cardH + 170);   // مربعة على الأقل لتناسب واتساب والحالات
   c.width = W; c.height = H;
   const ctx2 = c.getContext("2d"); ctx2.direction = "rtl";
-  // الخلفية
+  // الخلفية: ألوان هادئة متجددة مع كل مشاركة
+  const PAL = [
+    { a: "#0f766e", b: "#064e3b", t: "#fde68a" },   // أخضر زمردي
+    { a: "#1e3a5f", b: "#0f1f38", t: "#fcd34d" },   // كحلي ليلي
+    { a: "#5b6b4e", b: "#36412d", t: "#fef3c7" },   // زيتوني
+    { a: "#7a4b3a", b: "#4a2c22", t: "#fde7c4" },   // بني دافئ
+    { a: "#4c4473", b: "#2c2747", t: "#f5d0fe" },   // بنفسجي هادئ
+    { a: "#155e75", b: "#0b3a49", t: "#a5f3fc" },   // فيروزي عميق
+    { a: "#6b5a2e", b: "#3f3519", t: "#fef08a" }    // ذهبي ترابي
+  ];
+  let pi = 0; try { pi = (+localStorage.getItem("sharePal") || 0) % PAL.length; localStorage.setItem("sharePal", String(pi + 1)); } catch (e) {}
+  const pal = PAL[pi];
   const g = ctx2.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#0f766e"); g.addColorStop(1, "#064e3b");
+  g.addColorStop(0, pal.a); g.addColorStop(1, pal.b);
   ctx2.fillStyle = g; ctx2.fillRect(0, 0, W, H);
+  const rg = ctx2.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H * 0.35, W * 0.9);
+  rg.addColorStop(0, "rgba(255,255,255,.10)"); rg.addColorStop(1, "rgba(255,255,255,0)");
+  ctx2.fillStyle = rg; ctx2.fillRect(0, 0, W, H);
   // زخرفة هندسية خفيفة
-  ctx2.strokeStyle = "rgba(255,255,255,.045)"; ctx2.lineWidth = 1.5;
+  ctx2.strokeStyle = "rgba(255,255,255,.05)"; ctx2.lineWidth = 1.5;
   for (let y = 0; y < H + 90; y += 90) for (let x = (y / 90 % 2) * 45; x < W + 90; x += 90) { drawStar8(ctx2, x, y, 24); ctx2.stroke(); }
   // البطاقة في منتصف المساحة بين العنوان والتذييل
   const cy = 190 + Math.round((H - 190 - 170 - cardH) / 2);
   // العنوان
-  ctx2.textAlign = "center"; ctx2.fillStyle = "#fde68a";
+  ctx2.textAlign = "center"; ctx2.fillStyle = pal.t;
   ctx2.font = "700 46px 'IBM Plex Arabic'";
   ctx2.fillText(o.head || "", W / 2, cy - 60);
   roundRect(ctx2, pad, cy, inner, cardH, 36);
@@ -4479,6 +4499,14 @@ async function shareCardImage(o){
     else ctx2.fillText(l, tx, y);
     if (!last) y += lh;
   });
+  if (exOcc.length) {
+    y += 30; ctx2.textAlign = "center"; ctx2.fillStyle = "#0f766e"; ctx2.font = "600 30px 'IBM Plex Arabic'";
+    exOcc.forEach(l => { y += 46; ctx2.fillText(l, W / 2, y); });
+  }
+  if (exEv.length) {
+    y += 30; ctx2.textAlign = "center"; ctx2.fillStyle = "#3b2f17"; ctx2.font = `400 ${exFs}px 'Amiri Quran', 'IBM Plex Arabic'`;
+    exEv.forEach(l => { y += exLh; ctx2.fillText(l, W / 2, y); });
+  }
   if (srcLines.length){
     const divY = y + Math.round(fs * 0.8) + 10;
     ctx2.fillStyle = "rgba(212,160,23,.7)"; ctx2.fillRect(W / 2 - 60, divY, 120, 3);

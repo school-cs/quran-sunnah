@@ -2189,3 +2189,11 @@ body.night .hisn-tile .tile-ic{ background:rgba(147,197,253,.12); color:#93c5fd;
 /* v77: بطاقات أبواب حصن المسلم نصية، والمصدر أسفل العدّاد */
 .hisn-tile{ min-height:68px; justify-content:center; padding:12px 8px !important; font-size:13.5px; border-inline-start:3px solid #4a7fb5; }
 #prayer .zikr-src, #morning .zikr-src, #evening .zikr-src, #sleep .zikr-src{ margin:10px 10px 0; }
+/* v79: حجم الخط يشمل صفحة الدعاء وحصن المسلم */
+#duaContent .dua-list li > div, #hisnContent .dua-list li > div{ font-size:var(--font-base); }
+#duaContent .dl-quran li .qdua-text{ font-size:calc(var(--font-base) + 5px); }
+#duaContent .dua-list li > .dua-occ, #hisnContent .dua-list li > .dua-occ{ font-size:calc(var(--font-base) - 3px); }
+#duaContent .dua-list li > .dua-note, #hisnContent .dua-list li > .dua-note{ font-size:calc(var(--font-base) - 3px); }
+#duaContent .dua-list li .dua-source, #hisnContent .dua-list li .dua-source{ font-size:calc(var(--font-base) - 3.5px); }
+.hisn-tile{ font-size:calc(var(--font-base) - 2.5px); }
+.zikr-src{ font-size:calc(var(--font-base) - 4px); }
