@@ -421,8 +421,12 @@
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
   <h2>📙 حصن المسلم</h2>
   <p class="book-by">أدعية وأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</p>
-  <nav class="dua-jump hisn-jump" id="hisnJump" aria-label="أبواب حصن المسلم"></nav>
-  <div class="dua-content" id="hisnContent"></div>
+  <div class="hisn-search"><input type="search" id="hisnSearch" placeholder="ابحث بالموقف: سفر، مطر، مريض، طعام…" aria-label="بحث في حصن المسلم" autocomplete="off"></div>
+  <div class="hisn-grid" id="hisnGrid"></div>
+  <div id="hisnChapter" class="hidden">
+    <button class="mini-btn hisn-back" type="button" onclick="hisnShowGrid()">⬅ الأبواب</button>
+    <div class="dua-content" id="hisnContent"></div>
+  </div>
 </div>
 
 <!-- 📜 الأحاديث النبوية (صفحة جامعة لأقسام الأحاديث) -->

@@ -107,7 +107,7 @@ function showPrayerZikr(){
 
   prayerCount = 0;
 
-  document.getElementById("prayerZikrBox").textContent = z.text;
+  document.getElementById("prayerZikrBox").textContent = z.text; zikrSrc("prayer", z);
 
  prayerTouchCountEl.innerText = cntTxt(prayerCount, z.repeat);
   updateAzkarProgress("prayer", prayerIndex, prayerCount, azkarPrayer);
@@ -120,7 +120,7 @@ function showPrayerZikr(){
 
   morningCount = 0;
 
-  document.getElementById("morningZikrBox").textContent = z.text;
+  document.getElementById("morningZikrBox").textContent = z.text; zikrSrc("morning", z);
 
   morningTouchCountEl.innerText = cntTxt(morningCount, z.repeat);
   updateAzkarProgress("morning", morningIndex, morningCount, azkarMorning);
@@ -134,7 +134,7 @@ function showEveningZikr(){
 
   eveningCount = 0;
 
-  document.getElementById("eveningZikrBox").textContent = z.text;
+  document.getElementById("eveningZikrBox").textContent = z.text; zikrSrc("evening", z);
 
   eveningTouchCountEl.innerText = cntTxt(eveningCount, z.repeat);
   updateAzkarProgress("evening", eveningIndex, eveningCount, azkarEvening);
@@ -149,7 +149,7 @@ function showSleepZikr(){
 
   sleepCount = 0;
 
-  document.getElementById("sleepZikrBox").textContent = z.text;
+  document.getElementById("sleepZikrBox").textContent = z.text; zikrSrc("sleep", z);
 
  sleepTouchCountEl.innerText = cntTxt(sleepCount, z.repeat);
   updateAzkarProgress("sleep", sleepIndex, sleepCount, azkarSleep);
@@ -159,7 +159,7 @@ function showSleepZikr(){
   prayerCount++;
 
   // ✅ مربع الذكر: نص فقط بدون عدّ
-  document.getElementById("prayerZikrBox").textContent = z.text;
+  document.getElementById("prayerZikrBox").textContent = z.text; zikrSrc("prayer", z);
 
   // ✅ العدّ يظهر فقط في زر التسبيح
   prayerTouchCountEl.innerText = cntTxt(prayerCount, z.repeat);
@@ -188,7 +188,7 @@ function handleMorningTap(){
   morningCount++;
 
   // ✅ مربع الذكر: نص فقط بدون عدّ
-  document.getElementById("morningZikrBox").textContent = z.text;
+  document.getElementById("morningZikrBox").textContent = z.text; zikrSrc("morning", z);
 
   // ✅ العدّ يظهر فقط في زر التسبيح
   morningTouchCountEl.innerText = cntTxt(morningCount, z.repeat);
@@ -215,7 +215,7 @@ function handleEveningTap(){
   const z = azkarEvening[eveningIndex];
   eveningCount++;
 
-  document.getElementById("eveningZikrBox").textContent = z.text;
+  document.getElementById("eveningZikrBox").textContent = z.text; zikrSrc("evening", z);
 
  eveningTouchCountEl.innerText = cntTxt(eveningCount, z.repeat);
   updateAzkarProgress("evening", eveningIndex, eveningCount, azkarEvening);
@@ -242,7 +242,7 @@ function handleEveningTap(){
   sleepCount++;
 
   // تحديث نص الذكر
-  document.getElementById("sleepZikrBox").textContent = z.text;
+  document.getElementById("sleepZikrBox").textContent = z.text; zikrSrc("sleep", z);
 
   // تحديث العداد
 sleepTouchCountEl.innerText = cntTxt(sleepCount, z.repeat);
@@ -692,19 +692,66 @@ function duaItem(d, type, head, quran) {
   li.onclick = () => handleDuaCopy(full, type === "حصن المسلم" ? "حصن المسلم" : "دعاء");
   return li;
 }
-function renderHisn() {
-  const box = document.getElementById("hisnContent"), nav = document.getElementById("hisnJump");
-  if (!box || box.dataset.done || typeof hisnMuslim === "undefined") return;
-  box.innerHTML = ""; nav.innerHTML = "";
-  hisnMuslim.forEach((ch, i) => {
-    const h = document.createElement("h3"); h.className = "dua-group-title"; h.id = "hisnCh" + i; h.textContent = ch.title;
-    const b = document.createElement("button"); b.type = "button"; b.textContent = ch.title; b.onclick = () => duaJump("hisnCh" + i);
-    nav.appendChild(b);
-    const ul = document.createElement("ul"); ul.className = "dua-list dl-hisn";
-    ch.items.forEach(d => ul.appendChild(duaItem(d, "حصن المسلم", "من حصن المسلم")));
-    box.append(h, ul);
+const HISN_IC = [[/الاستيقاظ/,"alarm-clock"],[/الخلاء|الوضوء/,"droplets"],[/المسجد|الأذان|الاستفتاح|الركوع|السجود|التشهد|السلام من الصلاة|قبل السلام|الاستخارة/,"prayer"],[/الصلاة على النبي/,"dua"],
+  [/الرؤيا|الفزع/,"sleep"],[/الدين/,"key"],[/المريض|وجع|مصيبة|الميت|التعزية|القبور/,"heart-pulse"],[/الأولاد/,"baby"],[/الريح/,"wind"],[/المطر|الاستسقاء|الاستصحاء/,"cloud-rain"],
+  [/الطعام|الصائم|سقاه|الثمر|ماله/,"utensils"],[/العطاس|التعجب/,"smile"],[/الزوجة/,"heart"],[/السفر|المسافر|منزل/,"plane"],[/السلام|سببته|مدح/,"message-circle"],[/الديك/,"bell"],
+  [/المحرم|الركن|الصفا|المشعر|الجمار/,"landmark"],[/الاستغفار/,"repeat"],[/التسبيح/,"tasbeeh"],[/الآداب/,"book-heart"],[/الهم|الكرب|العدو|خاف|الشك|الوسوسة|الشيطان|الغضب|الدجال|يرضاه/,"shield"]];
+function hisnIcon(t){ for (const [re, ic] of HISN_IC) if (re.test(t)) return ic; return "hisn"; }
+function hisnItemsList(items){
+  const ul = document.createElement("ul"); ul.className = "dua-list dl-hisn";
+  items.forEach(d => {
+    const li = duaItem({ occ: d.occ, text: d.text, source: (d.src || []).join(" "), note: d.count > 1 ? "التكرار: " + d.count : "" }, "حصن المسلم", "من حصن المسلم");
+    ul.appendChild(li);
   });
-  box.dataset.done = "1";
+  return ul;
+}
+function hisnShowGrid(){
+  document.getElementById("hisnGrid").classList.remove("hidden");
+  document.getElementById("hisnChapter").classList.add("hidden");
+  const q = document.getElementById("hisnSearch"); if (q) q.value = "";
+}
+function hisnOpenChapter(i){
+  const ch = hisnMuslim[i]; if (!ch) return;
+  const box = document.getElementById("hisnContent");
+  box.innerHTML = "";
+  const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = ch.title;
+  box.append(h, hisnItemsList(ch.items));
+  document.getElementById("hisnGrid").classList.add("hidden");
+  document.getElementById("hisnChapter").classList.remove("hidden");
+  document.getElementById("hisn").scrollIntoView({ block: "start" });
+}
+function hisnSearchRun(q){
+  const nq = normalizeAr(q || "");
+  if (nq.length < 2) { hisnShowGrid(); return; }
+  const box = document.getElementById("hisnContent"); box.innerHTML = "";
+  let n = 0;
+  hisnMuslim.forEach(ch => {
+    const hitT = normalizeAr(ch.title).includes(nq);
+    const items = ch.items.filter(d => hitT || normalizeAr(d.text).includes(nq));
+    if (!items.length) return;
+    n += items.length;
+    const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = ch.title;
+    box.append(h, hisnItemsList(items));
+  });
+  if (!n) box.innerHTML = '<div class="empty-state">لا توجد نتائج. جرّبي كلمة أخرى مثل: سفر، مطر، مريض.</div>';
+  document.getElementById("hisnGrid").classList.add("hidden");
+  document.getElementById("hisnChapter").classList.remove("hidden");
+}
+function renderHisn() {
+  const grid = document.getElementById("hisnGrid");
+  if (!grid || grid.dataset.done || typeof hisnMuslim === "undefined") return;
+  grid.innerHTML = "";
+  hisnMuslim.forEach((ch, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "hisn-tile";
+    b.innerHTML = '<span class="tile-ic" data-ic="' + hisnIcon(ch.title) + '"></span><span class="ht-t"></span>';
+    b.querySelector(".ht-t").textContent = ch.title;
+    b.onclick = () => hisnOpenChapter(i);
+    grid.appendChild(b);
+  });
+  if (typeof fillIcons === "function") try { fillIcons(grid); } catch (e) {}
+  const q = document.getElementById("hisnSearch");
+  if (q && !q.dataset.on) { q.dataset.on = "1"; let t; q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => hisnSearchRun(q.value), 200); }); }
+  grid.dataset.done = "1";
 }
 function renderDuaPage() {
   const container = document.getElementById("duaContent");
@@ -784,7 +831,7 @@ page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
     renderDuaPage();
   }
   if (id === "hisn") {
-    renderHisn();
+    renderHisn(); hisnShowGrid();
   }
   if (id === "favorites") {
     renderFavorites();
@@ -933,12 +980,27 @@ function clearAzkarPos(key){
   try{ localStorage.removeItem("azkarPos_" + key); }catch(e){}
 }
 
+/* المصدر تحت الذكر كما في حصن المسلم (يُضغط لعرضه كاملًا) */
+function zikrSrc(key, z){
+  const box = document.getElementById(key + "ZikrBox");
+  if (!box) return;
+  let el = document.getElementById(key + "ZikrSrc");
+  if (!el) {
+    el = document.createElement("div"); el.id = key + "ZikrSrc"; el.className = "zikr-src";
+    el.addEventListener("click", e => { e.stopPropagation(); el.classList.toggle("open"); });
+    box.insertAdjacentElement("afterend", el);
+  }
+  const list = (z && z.src ? z.src : []).filter(t => !/^وإذا أمسى قال/.test(t));
+  el.classList.remove("open");
+  el.textContent = list.length ? "المصدر: " + list.join(" ") : "";
+  el.hidden = !list.length;
+}
 /* يعرض حالة الذكر الحالي (النص + العداد + التقدم) */
 function renderAzkar(key){
   const st = AZ[key];
   const z = st.list[st.i];
   if (!z) return;
-  document.getElementById(key + "ZikrBox").textContent = z.text;
+  document.getElementById(key + "ZikrBox").textContent = z.text; zikrSrc(key, z);
   document.getElementById(key + "TouchCount").innerText = cntTxt(st.c, z.repeat);
   updateAzkarProgress(key, st.i, st.c, st.list);
 }
@@ -1407,7 +1469,7 @@ function buildSearchIndex(){
   sunnahDua.forEach(g => g.items.forEach(d => add(d.text, d.source, "الدعاء من السنة")));
   jawamiDua.forEach(d => add(d.text, d.source || "", "جوامع الدعاء"));
   quranDua.forEach(d => add(d.text, d.source, "الدعاء من القرآن"));
-  if (typeof hisnMuslim !== "undefined") hisnMuslim.forEach(c => c.items.forEach(d => add(d.text, (d.occ ? d.occ + " · " : "") + d.source, "حصن المسلم")));
+  if (typeof hisnMuslim !== "undefined") hisnMuslim.forEach(c => c.items.forEach(d => add(d.text, c.title + " · " + (d.src || []).join(" "), "حصن المسلم")));
   [[azkarMorning, "أذكار الصباح"], [azkarEvening, "أذكار المساء"],
    [azkarPrayer, "أذكار الصلاة"], [azkarSleep, "أذكار النوم"]].forEach(([list, type]) => {
     list.forEach(z => add(z.text, `التكرار: ${z.repeat}`, type));

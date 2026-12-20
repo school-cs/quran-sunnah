@@ -1491,8 +1491,8 @@ html.lang-en .about-ar{ display:none; }
 #evening .zikrText,
 #sleep .zikrText{
   /* ✅ مقاس ثابت لمربع الذكر في كل الأذكار (لا يتغير بطول النص)، ويُمرَّر النص الطويل داخله */
-  height:clamp(110px, calc(100vh - 500px), 340px) !important;
-  height:clamp(110px, calc(100svh - 500px), 340px) !important;
+  height:clamp(100px, calc(100vh - 524px), 330px) !important;
+  height:clamp(100px, calc(100svh - 524px), 330px) !important;
   min-height:0 !important;
   max-height:none !important;
 }
@@ -2165,3 +2165,24 @@ body.night #duaContent .dua-group-title{ color:#86efac; }
 body.night #hisnContent .dua-group-title{ color:#93c5fd; }
 body.night #hisnContent .dua-occ{ color:#93c5fd; background:rgba(147,197,253,.12); }
 body.night .book-by{ color:#94a3b8; }
+
+/* v76: مصدر الذكر تحت النص (سطر واحد ثابت، يتوسع عند الضغط) */
+.zikr-src{ font-size:12px; line-height:20px; height:20px; color:#64748b; margin:-2px 6px 6px; padding:0 8px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; text-align:center; }
+.zikr-src.open{ height:auto; white-space:normal; line-height:1.7; background:rgba(15,118,110,.06); border-radius:10px; padding:6px 10px; }
+body.night .zikr-src{ color:#94a3b8; }
+/* v76: أبواب حصن المسلم */
+.hisn-search{ margin:4px 0 12px; }
+.hisn-search input{ width:100%; box-sizing:border-box; border:1px solid rgba(74,127,181,.35); border-radius:14px; padding:11px 14px; font:500 15px 'IBM Plex Arabic',sans-serif; background:#f8fbff; color:inherit; }
+body.night .hisn-search input{ background:#0f172a; border-color:rgba(147,197,253,.3); }
+.hisn-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+@media (max-width:360px){ .hisn-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.hisn-tile{ display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start; gap:6px; margin:0 !important; width:auto !important;
+  min-height:96px; padding:12px 6px !important; border-radius:16px; border:1px solid rgba(74,127,181,.18); background:#f4f8fc !important; color:#1e3a5f !important;
+  font:600 12.5px/1.5 'IBM Plex Arabic',sans-serif; text-align:center; box-shadow:0 1px 3px rgba(15,23,42,.05); cursor:pointer; }
+.hisn-tile .tile-ic{ width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:rgba(74,127,181,.12); color:#33608f; }
+.hisn-tile .tile-ic svg{ width:20px; height:20px; }
+.hisn-tile .ht-t{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+body.night .hisn-tile{ background:#13233a !important; color:#dbeafe !important; border-color:rgba(147,197,253,.18); }
+body.night .hisn-tile .tile-ic{ background:rgba(147,197,253,.12); color:#93c5fd; }
+.hisn-back{ margin:0 0 6px; }
