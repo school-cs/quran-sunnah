@@ -1,0 +1,43 @@
+/* صفحات تعريفية ثابتة (لمحركات البحث) */
+:root{ --acc:#0f766e; --bg:#f4f6f8; --card:#fff; --text:#1f2937; --muted:#5b6472; --line:rgba(15,118,110,.16); }
+@media (prefers-color-scheme: dark){ :root{ --acc:#2dd4bf; --bg:#0f172a; --card:#1e293b; --text:#e5e7eb; --muted:#a3adbb; --line:rgba(45,212,191,.18); } }
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{ margin:0; background:var(--bg); color:var(--text); font-family:'Salawat','IBM Plex Arabic',Tahoma,Arial,sans-serif; font-weight:500; line-height:1.9; }
+a{ color:var(--acc); }
+.top{ position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; background:var(--card); border-bottom:1px solid var(--line); }
+.brand{ display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--text); font-weight:700; font-size:15px; min-width:0; }
+.brand span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brand img{ border-radius:8px; flex:none; }
+.open{ flex:none; background:var(--acc); color:#fff; text-decoration:none; padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700; }
+@media (prefers-color-scheme: dark){ .open, .btn{ color:#06201d; } }
+.chips{ display:flex; gap:6px; overflow-x:auto; padding:10px 14px 0; scrollbar-width:none; }
+.chip{ flex:none; padding:5px 12px; border-radius:20px; border:1px solid var(--line); background:var(--card); text-decoration:none; font-size:14px; color:var(--text); }
+.chip.on{ background:var(--acc); color:#fff; border-color:var(--acc); }
+main{ max-width:760px; margin:0 auto; padding:6px 14px 30px; }
+h1{ font-size:24px; margin:14px 0 4px; color:var(--acc); }
+.intro{ margin:0 0 6px; color:var(--muted); }
+.cta{ margin:10px 0 14px; }
+.btn{ display:inline-block; background:var(--acc); color:#fff; text-decoration:none; padding:10px 18px; border-radius:12px; font-weight:700; }
+.toc{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
+.toc a{ font-size:13px; padding:3px 10px; border-radius:16px; background:var(--card); border:1px solid var(--line); text-decoration:none; }
+section{ scroll-margin-top:64px; }
+h2{ font-size:19px; margin:22px 0 8px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+h2 small{ font-size:13px; color:var(--muted); font-weight:500; }
+.list{ list-style:none; margin:0; padding:0; }
+.list li{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 10px; }
+.txt{ margin:0; white-space:pre-line; font-size:18px; }
+.src, .rep, .note{ margin:6px 0 0; font-size:13px; color:var(--muted); }
+.rep{ color:var(--acc); font-weight:700; }
+.surahs{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+.surahs a{ display:flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 10px; text-decoration:none; color:var(--text); }
+.surahs .n{ min-width:26px; text-align:center; font-size:12px; color:var(--acc); }
+.surahs small{ margin-inline-start:auto; font-size:12px; color:var(--muted); }
+footer{ text-align:center; font-size:14px; color:var(--muted); padding:16px 14px 30px; border-top:1px solid var(--line); }
+footer .chips{ justify-content:center; flex-wrap:wrap; padding-top:0; }
+h1{ line-height:1.5; }
+.surahs{ grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); }
+.surahs b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.surahs small{ white-space:nowrap; }
+@media (max-width:380px){ .surahs{ grid-template-columns:1fr 1fr; } .surahs a{ padding:8px 6px; gap:4px; } .surahs b{ font-size:14px; } }

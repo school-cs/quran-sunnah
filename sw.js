@@ -1,5 +1,5 @@
 // ✅ غيّر رقم الإصدار عند كل تحديث لـ index.html ليصل التحديث للمستخدمين
-const CACHE_NAME = 'quran-app-cache-v87';
+const CACHE_NAME = 'quran-app-cache-v88';
 // 📖 صفحات المصحف في ذاكرة مستقلة لا تُحذف عند تحديث التطبيق
 const MUSHAF_CACHE = 'quran-app-mushaf-v1';
 
@@ -85,6 +85,17 @@ self.addEventListener('fetch', event => {
           return res;
         }))
       )
+    );
+    return;
+  }
+
+  // ✅ الصفحات التعريفية (azkar.html وغيرها): من الشبكة دائمًا، ولا تُحفظ مكان التطبيق
+  if (req.mode === 'navigate' && /\.html$/.test(url.pathname) && !/\/index\.html$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res && res.status === 200) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
     );
     return;
   }

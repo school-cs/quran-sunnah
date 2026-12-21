@@ -1130,7 +1130,11 @@ function formatTime12(hm){
   return `${h}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 function getCachedPrayers(){
-  try { return lsJSON("lastPrayerTimes", null, isObj); }
+  try {
+    const loc = getLastLoc();
+    if (loc && localStorage.getItem("lastPrayerDate") !== new Date().toDateString()) return prayerTimesFor(loc);
+    return lsJSON("lastPrayerTimes", null, isObj);
+  }
   catch(e){ return null; }
 }
 function currentSuggestion(){
@@ -1876,73 +1880,103 @@ function showToast(message = "تم النسخ") {
 }
 
 
+/* ===== حساب مواقيت الصلاة داخل الجهاز (طريقة أم القرى) — بدون إنترنت ===== */
+function calcPrayerTimes(lat, lon, date, isRamadan){
+  const d = new Date(date);
+  const tz = -d.getTimezoneOffset() / 60;
+  const R = Math.PI / 180;
+  const sin = x => Math.sin(x * R), cos = x => Math.cos(x * R), tan = x => Math.tan(x * R);
+  const asin = x => Math.asin(x) / R, acos = x => Math.acos(Math.max(-1, Math.min(1, x))) / R, atan2 = (y, x) => Math.atan2(y, x) / R;
+  const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  let y = d.getFullYear(), m = d.getMonth() + 1; const day = d.getDate();
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  const jDate = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + B - 1524.5 - lon / (15 * 24);
+  function sun(jd){
+    const D = jd - 2451545.0;
+    const g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * sin(g) + 0.020 * sin(2 * g), 360);
+    const e = 23.439 - 0.00000036 * D;
+    const RA = atan2(cos(e) * sin(L), cos(L)) / 15;
+    return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - fix(RA, 24) };
+  }
+  const midDay = t => fix(12 - sun(jDate + t).eqt, 24);
+  const angleTime = (angle, t, ccw) => {
+    const decl = sun(jDate + t).decl, noon = midDay(t);
+    const T = acos((-sin(angle) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat))) / 15;
+    return noon + (ccw ? -T : T);
+  };
+  const asrTime = (factor, t) => {
+    const decl = sun(jDate + t).decl;
+    const ang = -(Math.atan(1 / (factor + tan(Math.abs(lat - decl)))) / R);
+    return angleTime(ang, t);
+  };
+  // تقدير أولي ثم دورتان لتدقيق الحساب
+  let t = { fajr:5, sunrise:6, dhuhr:12, asr:13, maghrib:18 };
+  for (let i = 0; i < 2; i++) {
+    const p = k => t[k] / 24;
+    t = {
+      fajr: angleTime(18.5, p("fajr"), true),
+      sunrise: angleTime(0.833, p("sunrise"), true),
+      dhuhr: midDay(p("dhuhr")),
+      asr: asrTime(1, p("asr")),
+      maghrib: angleTime(0.833, p("maghrib"))
+    };
+  }
+  const adj = h => h + tz - lon / 15;
+  const out = {};
+  for (const k in t) out[k] = adj(t[k]);
+  out.isha = out.maghrib + (isRamadan ? 120 : 90) / 60;
+  const hm = h => {
+    if (!isFinite(h)) return "--:--";
+    let mins = Math.round(fix(h, 24) * 60) % 1440;
+    return String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+  };
+  return { Fajr: hm(out.fajr), Sunrise: hm(out.sunrise), Dhuhr: hm(out.dhuhr), Asr: hm(out.asr), Maghrib: hm(out.maghrib), Isha: hm(out.isha) };
+}
+function isRamadanDate(d){ try { const n = hijriNum(d); return !!n && n.m === 9; } catch (e) { return false; } }
+/* مواقيت اليوم من آخر موقع محفوظ، وتُحفظ لبقية أجزاء التطبيق */
+function prayerTimesFor(loc, date){
+  const d = date || new Date();
+  const t = calcPrayerTimes(loc.lat, loc.lon, d, isRamadanDate(d));
+  if (!date) {
+    try {
+      localStorage.setItem("lastPrayerTimes", JSON.stringify(t));
+      localStorage.setItem("lastPrayerDate", d.toDateString());
+    } catch (e) {}
+  }
+  return t;
+}
+
 function getPrayerTimes() {
-
-  if (!navigator.onLine) {
-    loadCachedPrayerTimes("📴 لا يوجد اتصال بالإنترنت – تم عرض آخر مواقيت محفوظة");
-    return;
-  }
-
-  const lastDate = localStorage.getItem("lastPrayerDate");
-  const today = new Date().toDateString();
-
-  if (lastDate === today) {
-    const cached = localStorage.getItem("lastPrayerTimes");
-    if (cached) {
-      showPrayerTimes(JSON.parse(cached));
-      return;
-    }
-  }
-
   const status = document.getElementById("locationStatus");
   const box = document.getElementById("prayerTimesBox");
+  const saved = getLastLoc();
 
-  if (status) {
-    status.style.display = "block";
-    status.textContent = "📍 جارٍ تحديد موقعك…";
-  }
-
-  if (box) box.classList.add("hidden");
+  // المواقيت تُحسب داخل الجوال (طريقة أم القرى) فلا تحتاج إنترنت
+  if (saved) showPrayerTimes(prayerTimesFor(saved));
 
   if (!navigator.geolocation) {
-    if (status) status.textContent = "❌ جهازك لا يدعم تحديد الموقع";
+    if (!saved && status) { status.style.display = "block"; status.textContent = "❌ جهازك لا يدعم تحديد الموقع"; }
     return;
   }
+  if (!saved) {
+    if (box) box.classList.add("hidden");
+    if (status) { status.style.display = "block"; status.textContent = "📍 جارٍ تحديد موقعك…"; }
+  }
 
+  // تحديث الموقع بهدوء؛ تُعاد الحسبة فقط إذا تغيّر الموقع
   navigator.geolocation.getCurrentPosition(
     pos => {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-      try { localStorage.setItem("lastLoc", JSON.stringify({ lat, lon })); renderQibla(); } catch (e) {}
-
-      // ✅ السطر المصحح
-
-      fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=4`)
-        .then(res => res.json())
-        .then(data => {
-          const t = data.data.timings;
-
-          const prayerTimes = {
-            Fajr: t.Fajr,
-            Dhuhr: t.Dhuhr,
-            Asr: t.Asr,
-            Maghrib: t.Maghrib,
-            Isha: t.Isha,
-            Sunrise: t.Sunrise
-          };
-
-          localStorage.setItem("lastPrayerTimes", JSON.stringify(prayerTimes));
-          localStorage.setItem("lastPrayerDate", today);
-
-          showPrayerTimes(prayerTimes);
-        })
-        .catch(() => {
-          loadCachedPrayerTimes("⚠️ فشل الجلب – تم عرض آخر مواقيت محفوظة");
-        });
+      const loc = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      const moved = !saved || Math.abs(saved.lat - loc.lat) > 0.02 || Math.abs(saved.lon - loc.lon) > 0.02;
+      try { localStorage.setItem("lastLoc", JSON.stringify(loc)); renderQibla(); } catch (e) {}
+      if (moved) showPrayerTimes(prayerTimesFor(loc));
     },
     () => {
-      loadCachedPrayerTimes("❌ يجب السماح بتحديد الموقع");
-    }
+      if (!saved) loadCachedPrayerTimes("❌ يجب السماح بتحديد الموقع لحساب المواقيت");
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 30 * 60 * 1000 }
   );
 }
 function loadCachedPrayerTimes(msg = "📴 تم عرض آخر مواقيت محفوظة") {
@@ -4823,7 +4857,7 @@ const ONBOARD = [
   { ic: "quran",   t: "المصحف الشريف", d: "صفحات مصحف المدينة، مع تلاوة الشيخ الحصري وتفسير السعدي." },
   { ic: "azkar",   t: "الأذكار والسبحة", d: "أذكار الصباح والمساء والصلاة والنوم بعدّاد، وسبحة إلكترونية." },
   { ic: "hadith",  t: "الأحاديث النبوية", d: "أحاديث من صحيحي البخاري ومسلم، مع رقم كل حديث." },
-  { ic: "download", t: "يعمل بلا إنترنت", d: "بعد أول فتح يعمل التطبيق دون اتصال، عدا التلاوة ومواقيت الصلاة." }
+  { ic: "download", t: "يعمل بلا إنترنت", d: "بعد أول فتح يعمل التطبيق دون اتصال، عدا التلاوة الصوتية." }
 ];
 function showOnboarding(force){
   try { if (!force && localStorage.getItem("onboarded") === "1") return; } catch (e) { return; }
