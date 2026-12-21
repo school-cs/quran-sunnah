@@ -160,20 +160,12 @@
       <button class="q-tile" id="qtKhatma" onclick="toggleQuranPanel('khatma')"><span class="qt-ic">📅</span><b>الختمة</b><small id="qtKhatmaInfo">ابدأ</small></button>
       <button class="q-tile" id="qtTad" onclick="toggleQuranPanel('tad')"><span class="qt-ic">🌱</span><b>التدبّر</b><small id="qtTadInfo">ابدأ</small></button>
       <button class="q-tile" id="qtHifz" onclick="toggleQuranPanel('hifz')"><span class="qt-ic">📗</span><b>الحفظ</b><small id="qtHifzInfo">ابدأ</small></button>
-      <button class="q-tile" id="qtOffline" onclick="toggleQuranPanel('offline')"><span class="qt-ic">⬇️</span><b>بلا إنترنت</b><small id="qtOfflineInfo">حفظ</small></button>
     </div>
     <span id="mushafContinueInfo" hidden></span>
 
     <div class="q-panel" id="qpKhatma" hidden><div class="khatma-card" id="khatmaCard"></div></div>
     <div class="q-panel" id="qpTad" hidden><div class="khatma-card tadabbur-card" id="tadabburCard"></div></div>
     <div class="q-panel" id="qpHifz" hidden><div class="khatma-card hifz-card" id="hifzCard"></div></div>
-    <div class="q-panel" id="qpOffline" hidden>
-      <div class="mushaf-offline">
-        <p id="mushafOfflineInfo">الصفحات التي تقرؤها تُحفظ تلقائيًا لتفتح بدون إنترنت.</p>
-        <button id="mushafDlBtn" onclick="downloadMushaf()">⬇️ حفظ المصحف والتفسير للقراءة بدون إنترنت (حوالي 126 ميجابايت)</button>
-        <div class="mushaf-progress hidden" id="mushafProgress"><span id="mushafProgressBar"></span></div>
-      </div>
-    </div>
 
     <form class="mushaf-go" onsubmit="event.preventDefault(); goMushafPageInput();">
       <input type="number" id="mushafGoPage" min="1" max="604" inputmode="numeric" placeholder="انتقال إلى صفحة رقم…" aria-label="رقم الصفحة">
@@ -754,6 +746,16 @@
   <option value="xlarge">كبير جدًا</option>
 </select>
 </div>
+<div class="settings offline-row">
+  <label>📥 تحميل المصحف للقراءة بدون إنترنت</label>
+  <div class="mushaf-offline">
+    <p id="mushafOfflineInfo">الصفحات التي تقرؤها تُحفظ تلقائيًا لتفتح بدون إنترنت.</p>
+    <button type="button" id="mushafDlBtn" onclick="downloadMushaf()">تحميل المصحف والتفسير (حوالي 126 ميجابايت)</button>
+    <div class="mushaf-progress hidden" id="mushafProgress"><span id="mushafProgressBar"></span></div>
+    <small class="dl-size hidden" id="mushafProgressTxt"></small>
+  </div>
+  <small class="backup-note">يُفضّل التحميل عبر الواي فاي. يكفي مرة واحدة، ولا يشمل التلاوة الصوتية.</small>
+</div>
 <div class="settings share-row">
   <label>📤 شارك التطبيق</label>
   <button type="button" class="share-app-btn" onclick="shareApp()">مشاركة الرابط</button>
@@ -851,7 +853,7 @@
     <ul>
       <li>Works offline after the first visit, except recitation and prayer times.</li>
       <li>On the Quran page: khatma and daily portion, contemplation khatma, and a memorization &amp; review plan with listening and repetition.</li>
-      <li>To read the whole Mushaf and tafsir offline: on the Quran page tap “Offline”, then “Save the Mushaf and tafsir”.</li>
+      <li>To read the whole Mushaf and tafsir offline: in Settings tap “Download the Mushaf and tafsir”.</li>
       <li>From Settings you can save a backup of your favorites and khatma, and restore it when you change phones.</li>
     </ul>
     <h4 class="about-h">Installing on your device</h4>

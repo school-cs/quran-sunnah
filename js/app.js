@@ -866,6 +866,7 @@ if (id === "asma2") {
   /* ⚙️ الإعدادات */
   if (id === "settings") {
     renderCalendarToday();
+    try { updateMushafOfflineInfo(); } catch (e) {}
     const lm = document.getElementById("langMode"); if (lm && typeof currentLang === "function") lm.value = currentLang();
 
   setMode("none");
@@ -2283,7 +2284,7 @@ function renderMushafHome(){
 
 /* شريط أدوات القرآن: مربع واحد مفتوح في كل مرة، والضغط عليه مرة أخرى يغلقه */
 var quranPanelOpen = null;
-var Q_PANELS = { khatma: ["qpKhatma", "qtKhatma"], tad: ["qpTad", "qtTad"], hifz: ["qpHifz", "qtHifz"], offline: ["qpOffline", "qtOffline"] };
+var Q_PANELS = { khatma: ["qpKhatma", "qtKhatma"], tad: ["qpTad", "qtTad"], hifz: ["qpHifz", "qtHifz"], };
 function toggleQuranPanel(key, keep){
   if (!keep) quranPanelOpen = quranPanelOpen === key ? null : key;
   Object.entries(Q_PANELS).forEach(([k, [pid, tid]]) => {
@@ -2302,7 +2303,6 @@ function updateQuranTiles(){
   set("qtTadInfo", t ? toArabicDigits(Math.floor((t.unit === "page" ? (t.pos - 1) / MUSHAF_PAGES : t.pos / TOTAL_AYAT) * 100)) + "٪" : "ابدأ");
   const h = getHifz();
   set("qtHifzInfo", h ? toArabicDigits(h.pos) + " آية" : "ابدأ");
-  set("qtOfflineInfo", localStorage.getItem("offlineFull") === "1" ? "محفوظ ✓" : "حفظ");
 }
 
 function setMushafTab(t){
@@ -2632,7 +2632,9 @@ async function downloadMushaf(){
   const prog = document.getElementById("mushafProgress");
   const bar = document.getElementById("mushafProgressBar");
   const info = document.getElementById("mushafOfflineInfo");
+  const ptxt = document.getElementById("mushafProgressTxt");
   if (btn) btn.disabled = true;
+  ptxt?.classList.remove("hidden");
   prog?.classList.remove("hidden");
   const c = await caches.open(MUSHAF_CACHE);
   // الصفحات ثم ملفات التفسير ونص القرآن ومواضع الآيات
@@ -2645,7 +2647,10 @@ async function downloadMushaf(){
   const tick = () => {
     const pct = Math.round(done / TOTAL * 100);
     if (bar) bar.style.width = pct + "%";
-    if (info) info.textContent = "جارٍ الحفظ… " + pct + "٪";
+    const en = typeof currentLang === "function" && currentLang() === "en";
+    const mb = Math.round(pct * 1.26);
+    if (info) info.textContent = en ? "Downloading… keep the app open until it finishes." : "جارٍ التحميل… لا تغلق التطبيق حتى يكتمل.";
+    if (ptxt) ptxt.textContent = en ? pct + "% · " + mb + " of 126 MB" : toArabicDigits(pct) + "٪ · " + toArabicDigits(mb) + " من ١٢٦ ميجابايت";
   };
   async function worker(){
     while (next < TOTAL) {
@@ -2663,6 +2668,7 @@ async function downloadMushaf(){
   mushafDownloading = false;
   if (btn) btn.disabled = false;
   prog?.classList.add("hidden");
+  ptxt?.classList.add("hidden");
   if (failed && info) info.textContent = "تعذّر حفظ " + failed + " صفحة. تأكد من الاتصال ثم اضغط الزر مرة أخرى.";
   else { try { localStorage.setItem("offlineFull", "1"); } catch (e) {} updateMushafOfflineInfo(); }
 }
@@ -3123,7 +3129,7 @@ async function openTafsir(s, a){
       <p class="tf-src">المصدر: تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبد الرحمن بن ناصر السعدي.</p>`;
     body.dataset.first = first; body.dataset.last = last;
   } catch (e) {
-    body.innerHTML = '<p class="tf-loading">تعذّر تحميل تفسير هذه السورة. للقراءة بدون إنترنت: افتح قسم القرآن الكريم وأنت متصل، واضغط «حفظ المصحف والتفسير للقراءة بدون إنترنت».</p>';
+    body.innerHTML = '<p class="tf-loading">تعذّر تحميل تفسير هذه السورة. للقراءة بدون إنترنت: افتح الإعدادات وأنت متصل، واضغط «تحميل المصحف والتفسير».</p>';
   }
 }
 async function tafsirStep(dir){

@@ -2228,3 +2228,9 @@ body.night .asma-count-note{ color:#94a3b8; }
 body.night #bottomNav .nav-dot{ box-shadow:0 0 0 2px #0f172a; }
 .home-results .hr-top .mini-btn{ width:auto !important; margin:0 !important; padding:6px 12px !important; min-height:0; font-size:13px; flex:0 0 auto; }
 #search .home-search{ margin:4px 0 10px; }
+/* v87: تحميل المصحف في الإعدادات */
+.q-tiles{ grid-template-columns:repeat(5, 1fr); }
+.offline-row .mushaf-offline{ margin-top:6px; text-align:start; }
+.offline-row .mushaf-offline button{ width:100%; }
+.offline-row .dl-size{ display:block; margin-top:6px; font-size:13px; opacity:.85; text-align:center; }
+.offline-row .dl-size.hidden{ display:none; }

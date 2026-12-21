@@ -175,6 +175,9 @@ const I18N_EN = {
   "السور": "Surahs", "الأجزاء": "Juz", "البحث في القرآن": "Search the Quran",
   "🔍 ابحث عن سورة": "🔍 Find a surah", "🔍 اكتب كلمة من القرآن، مثل: الصبر": "🔍 Type an Arabic word from the Quran, e.g. الصبر",
   "لا توجد سورة بهذا الاسم": "No surah by that name",
+  "📥 تحميل المصحف للقراءة بدون إنترنت": "📥 Download the Mushaf for offline reading",
+  "تحميل المصحف والتفسير (حوالي 126 ميجابايت)": "Download the Mushaf and tafsir (about 126 MB)",
+  "يُفضّل التحميل عبر الواي فاي. يكفي مرة واحدة، ولا يشمل التلاوة الصوتية.": "Wi-Fi is recommended. Needed only once; recitation audio is not included.",
   "الصفحات التي تقرؤها تُحفظ تلقائيًا لتفتح بدون إنترنت.": "Pages you read are saved automatically for offline use.",
   "⬇️ حفظ المصحف والتفسير للقراءة بدون إنترنت (حوالي 126 ميجابايت)": "⬇️ Save the Mushaf and tafsir for offline reading (about 126 MB)",
   "✅ المصحف والتفسير محفوظان كاملين على جهازك ويعملان بدون إنترنت.": "✅ The Mushaf and tafsir are fully saved on your device and work offline.",
@@ -200,7 +203,7 @@ const I18N_EN = {
   "من الآية": "From verse", "إلى الآية": "To verse", "تكرار المقطع": "Repeat passage", "تكرار كل آية": "Repeat each verse", "مرات": "times",
   "▶ ابدأ التكرار": "▶ Start repeating", "إلغاء تكرار المقطع": "Cancel passage repeat", "أُلغي تكرار المقطع": "Passage repeat cancelled",
   // التفسير
-  "جارٍ تحميل التفسير…": "Loading explanation…", "مقدمة المجلد من الكتاب": "Volume introduction from the book", "تفسير السعدي": "Tafsir As-Sa'di", "📘 تفسير السعدي · اختر الآية": "📘 Tafsir As-Sa'di · choose a verse", "آيات هذه الصفحة. ويمكنك أيضًا الضغط مطوّلًا على أي آية في الصفحة لفتح تفسيرها.": "Verses on this page. You can also long-press any verse on the page to open its explanation.", "تعذّر تحميل تفسير هذه السورة. للقراءة بدون إنترنت: افتح قسم القرآن الكريم وأنت متصل، واضغط «حفظ المصحف والتفسير للقراءة بدون إنترنت».": "Couldn't load this surah's explanation. For offline use, open the Quran section while connected and tap “Save the Mushaf and tafsir for offline reading”.",
+  "جارٍ تحميل التفسير…": "Loading explanation…", "مقدمة المجلد من الكتاب": "Volume introduction from the book", "تفسير السعدي": "Tafsir As-Sa'di", "📘 تفسير السعدي · اختر الآية": "📘 Tafsir As-Sa'di · choose a verse", "آيات هذه الصفحة. ويمكنك أيضًا الضغط مطوّلًا على أي آية في الصفحة لفتح تفسيرها.": "Verses on this page. You can also long-press any verse on the page to open its explanation.", "تعذّر تحميل تفسير هذه السورة. للقراءة بدون إنترنت: افتح الإعدادات وأنت متصل، واضغط «تحميل المصحف والتفسير».": "Couldn't load this surah's explanation. For offline use, go to Settings while connected and tap “Download the Mushaf and tafsir”.",
   "▶ السابق": "◀ Previous", "التالي ◀": "Next ▶", "🎧 استمع للآية": "🎧 Listen to the verse",
   "المصدر: تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبد الرحمن بن ناصر السعدي.": "Source: Taysir al-Karim al-Rahman fi Tafsir Kalam al-Mannan, by Sheikh Abdurrahman ibn Nasir As-Sa'di (Arabic).",
   // الختمة
