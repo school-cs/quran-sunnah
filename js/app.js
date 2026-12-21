@@ -4743,10 +4743,7 @@ async function renderShareCanvas(o){
   // التذييل
   ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
   ctx2.font = "700 32px 'IBM Plex Arabic'";
-  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 78);
-  ctx2.font = "500 24px 'IBM Plex Arabic'"; ctx2.globalAlpha = .8;
-  ctx2.direction = "ltr"; ctx2.fillText("school-cs.github.io/quran-sunnah", W / 2, H - 38);
-  ctx2.direction = "rtl"; ctx2.globalAlpha = 1;
+  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 70);
   return c;
 }
 
