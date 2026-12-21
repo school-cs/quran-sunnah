@@ -77,11 +77,6 @@
     <span class="rc-x" onclick="event.stopPropagation(); dismissInstall()" aria-label="إخفاء">✕</span>
   </button>
 
-  <div class="home-search" style="grid-column:1/-1;">
-    <span class="hs-ic" data-ic="search"></span>
-    <input id="homeSearch" type="search" placeholder="ابحث في القرآن والأحاديث والأدعية والأذكار" aria-label="البحث" autocomplete="off" oninput="runSearch(this.value)">
-  </div>
-  <div id="homeResults" class="home-results hidden" style="grid-column:1/-1;"></div>
 
   <div id="smartCard" class="smart-card">
     <div class="smart-kicker" id="smartKicker">الآن</div>
@@ -139,6 +134,10 @@
   <button class="home-tile c-amber" onclick="navigate('favorites')">
     <span class="tile-ic" data-ic="star"></span>
     <span>المفضلة</span>
+  </button>
+  <button class="home-tile c-blue" onclick="navigate('search')">
+    <span class="tile-ic" data-ic="search"></span>
+    <span>البحث</span>
   </button>
   <button class="home-tile c-gray" onclick="navigate('settings')">
     <span class="tile-ic" data-ic="settings"></span>
@@ -358,6 +357,17 @@
   <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
   <h2>⭐ المفضلة</h2>
   <div id="favoritesContent"></div>
+</div>
+
+<!-- 🔍 البحث الشامل -->
+<div id="search" class="view hidden">
+  <button class="back-btn" onclick="navigate('home')">⬅ الرئيسية</button>
+  <h2>🔍 البحث</h2>
+  <div class="home-search">
+    <span class="hs-ic" data-ic="search"></span>
+    <input id="homeSearch" type="search" placeholder="ابحث في القرآن والأحاديث والأدعية والأذكار" aria-label="البحث" autocomplete="off" oninput="runSearch(this.value)">
+  </div>
+  <div id="homeResults" class="home-results hidden"></div>
 </div>
 
 <!-- 📿 مركز الأذكار -->

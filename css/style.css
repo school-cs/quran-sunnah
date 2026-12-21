@@ -2227,3 +2227,4 @@ body.night .asma-count-note{ color:#94a3b8; }
 #bottomNav .nav-dot{ position:absolute; top:6px; inset-inline-start:calc(50% + 8px); width:9px; height:9px; border-radius:50%; background:#d97706; box-shadow:0 0 0 2px #fff; }
 body.night #bottomNav .nav-dot{ box-shadow:0 0 0 2px #0f172a; }
 .home-results .hr-top .mini-btn{ width:auto !important; margin:0 !important; padding:6px 12px !important; min-height:0; font-size:13px; flex:0 0 auto; }
+#search .home-search{ margin:4px 0 10px; }

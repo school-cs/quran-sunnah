@@ -799,7 +799,6 @@ function renderDuaPage() {
 
 function openView(id) {
   if (id === "sunnahDua" || id === "jawamiDua") id = "dua";
-  if (id === "search") { id = "home"; setTimeout(() => document.getElementById("homeSearch")?.focus(), 80); }
 // ✅ مزامنة الرابط مع الصفحة
   if (location.hash.replace("#", "") !== id) {
     location.hash = id;
@@ -843,6 +842,9 @@ page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
  // ✅ تحميل جوامع الدعاء عند فتح الصفحة
   if (id === "dua") {
     renderDuaPage();
+  }
+  if (id === "search") {
+    setTimeout(() => document.getElementById("homeSearch")?.focus(), 80);
   }
   if (id === "hisn") {
     renderHisn(); hisnShowGrid();
@@ -1103,7 +1105,7 @@ const NAV_TABS = {
   azkarHub:"azkar", morning:"azkar", evening:"azkar", prayer:"azkar", sleep:"azkar",
   tasbeeh:"tasbeeh",
   prayersTime:"more", library:"more", hisn:"more", names:"more", asma2:"more", hadith:"more", fadail:"more", adab:"more", tarhib:"more",
-  dua:"more", jawamiDua:"more", sunnahDua:"more", favorites:"more", search:"more", settings:"more"
+  dua:"more", jawamiDua:"more", sunnahDua:"more", favorites:"more", search:"home", settings:"more"
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
@@ -1518,8 +1520,6 @@ function searchGroupOf(type){
   return "hadith";
 }
 function setHomeSearching(on){
-  const home = document.getElementById("home");
-  if (home) home.classList.toggle("searching", !!on);
   document.getElementById("homeResults")?.classList.toggle("hidden", !on);
 }
 function runSearch(q){
@@ -1533,7 +1533,7 @@ async function doHomeSearch(q){
   if (nq.length < 2) { box.innerHTML = ""; setHomeSearching(false); return; }
   setHomeSearching(true);
   if (!searchIndex) searchIndex = buildSearchIndex();
-  const words = nq.split(" ").filter(Boolean);
+  const words = nq.split(" ").filter(Boolean).map(w => w.length > 4 ? w.replace(/^ال/, "") : w);
   const found = searchIndex.filter(it => words.every(w => it.n.includes(w)));
   const groups = {};
   found.forEach(it => { const g = searchGroupOf(it.type); (groups[g] = groups[g] || []).push(it); });
@@ -1552,7 +1552,7 @@ async function doHomeSearch(q){
     let shown = 0;
     const more = document.createElement("button"); more.type = "button"; more.className = "qs-more";
     const step = () => {
-      const next = items.slice(shown, shown + 5); shown += next.length;
+      const next = items.slice(shown, shown + (shown ? 10 : 3)); shown += next.length;
       render(list, next);
       more.hidden = shown >= items.length;
       more.textContent = "عرض المزيد (" + toArabicDigits(items.length - shown) + ")";
@@ -1570,7 +1570,8 @@ async function doHomeSearch(q){
   try {
     if (!quranText) { qSec.innerHTML = '<p class="qs-info">جارٍ البحث في القرآن…</p>'; await loadQuranText(); await loadAyatData(); buildAyatIndex(); }
     if (normalizeAr(document.getElementById("homeSearch")?.value || "") !== nq) return;
-    const qq = normQuran(q.trim());
+    let qq = normQuran(q.trim());
+    if (!/\s/.test(q.trim()) && /^ال/.test(q.trim()) && qq.length > 3) qq = qq.replace(/^ل/, "");
     const hits = [];
     for (let i = 0; i < quranTextNorm.length; i++) if (quranTextNorm[i].includes(qq)) hits.push(i);
     qSec.innerHTML = "";
@@ -4900,7 +4901,8 @@ function markAzkarDone(){
 function updateAzkarNavDot(){
   const btn = document.querySelector('#bottomNav button[data-tab="azkar"]');
   if (!btn) return;
-  const due = ["morning", "evening"].some(k => azkarPeriod(k) && !azkarDoneNow(k));
+  let dis = 0; try { dis = +localStorage.getItem("azkarDotOff") || 0; } catch (e) {}
+  const due = ["morning", "evening"].some(k => { const per = azkarPeriod(k); return per && !azkarDoneNow(k) && dis < per.start; });
   let d = btn.querySelector(".nav-dot");
   if (due && !d) { d = document.createElement("span"); d.className = "nav-dot"; d.setAttribute("aria-label", "لم تُقرأ الأذكار بعد"); btn.appendChild(d); }
   if (!due && d) d.remove();
@@ -4908,6 +4910,8 @@ function updateAzkarNavDot(){
 setInterval(() => { try { updateAzkarNavDot(); } catch (e) {} const h = location.hash.replace("#", ""); if (!h || h === "home" || h === "azkarHub") { try { markAzkarDone(); } catch (e) {} } }, 60000);
 window.addEventListener("hashchange", () => setTimeout(() => { try { updateAzkarNavDot(); } catch (e) {} }, 60));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) try { updateAzkarNavDot(); } catch (e) {} });
+// الضغط على «الأذكار» يُخفي النقطة حتى يدخل وقت الأذكار التالية
+document.querySelector('#bottomNav button[data-tab="azkar"]')?.addEventListener("click", () => { try { localStorage.setItem("azkarDotOff", String(Date.now())); } catch (e) {} updateAzkarNavDot(); });
 try { updateAzkarNavDot(); } catch (e) {}
 window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (h === "home" || h === "azkarHub" || !h) setTimeout(markAzkarDone, 50); });
 try { markAzkarDone(); } catch (e) {}
