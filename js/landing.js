@@ -1,5 +1,7 @@
 /* صفحات تعريفية: زر «ثبّت التطبيق» يتعرّف على نوع الجهاز والمتصفح */
 (function () {
+  // حماية من عرض الصفحة داخل إطار في موقع آخر
+  if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.style.display = "none"; } }
   var ua = navigator.userAgent || "";
   var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var isAndroid = /android/i.test(ua);

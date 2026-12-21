@@ -5,6 +5,12 @@
 
   <!-- ✅ الترميز والعنوان -->
   <meta charset="UTF-8">
+
+  <!-- 🔒 الحماية: سياسة أمان المحتوى (يمنع تحميل أي سكربت أو إطار من مواقع أخرى) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script>/* حماية من عرض التطبيق داخل إطار في موقع آخر */
+if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.style.display = "none"; } }</script>
   <title>القرآن الكريم والسنة النبوية | مصحف المدينة وأذكار وأحاديث صحيحة</title>
 
   <!-- ✅ SEO -->
@@ -821,6 +827,12 @@
       <li>بياناتك محفوظة على جهازك فقط، والموقع يُستخدم لمواقيت الصلاة والقبلة فقط.</li>
     </ul>
 
+    <h4 class="about-h">الحقوق</h4>
+    <ul>
+      <li>جميع حقوق تصميم التطبيق وبرمجته محفوظة، ولا يجوز نسخه أو إعادة نشره باسم آخر.</li>
+      <li>نشر الآيات والأحاديث والأذكار ومشاركتها مباح ومرغّب فيه، مع ذكر مصادرها.</li>
+    </ul>
+
     <h4 class="about-h">التثبيت</h4>
     <ul>
       <li><b>أندرويد:</b> من كروم، القائمة ⋮ ثم «تثبيت التطبيق».</li>
@@ -861,6 +873,12 @@
     <ul>
       <li>All your data (favorites, khatma, memorization plan, statistics, settings) is stored only on your device and is never sent anywhere. No sign-in, no ads, no tracking.</li>
       <li>Your location is used only to calculate prayer times and is stored only on your device.</li>
+    </ul>
+
+    <h4 class="about-h">Rights</h4>
+    <ul>
+      <li>All rights to the app's design and code are reserved. It may not be copied or republished under another name.</li>
+      <li>Sharing the verses, hadiths and adhkar is welcome, with their sources.</li>
     </ul>
     <h4 class="about-h">Usage</h4>
     <ul>

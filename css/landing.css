@@ -60,3 +60,4 @@ h1{ line-height:1.5; }
 .list.asma h3{ margin:0 0 4px; font-size:20px; color:var(--acc); }
 .names{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
 .names a{ display:block; padding:5px 12px; border-radius:16px; background:var(--card); border:1px solid var(--line); text-decoration:none; }
+.rights{ font-size:12px; margin-top:12px; opacity:.85; }

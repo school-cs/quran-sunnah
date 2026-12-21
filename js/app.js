@@ -4258,13 +4258,18 @@ function exportBackup(){
 function importBackup(input){
   const f = input.files && input.files[0];
   if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { alert("الملف غير صالح. اختر ملف النسخة الاحتياطية الذي حفظته من التطبيق."); input.value = ""; return; }
   const r = new FileReader();
   r.onload = () => {
     try {
       const j = JSON.parse(r.result);
       if (!j || j.app !== "quran-app" || typeof j.data !== "object") throw 0;
       if (!confirm("سيتم استرجاع المفضلة والختمة والإعدادات من الملف. هل تريد المتابعة؟")) return;
-      Object.entries(j.data).forEach(([k, v]) => { if (typeof v === "string") localStorage.setItem(k, v); });
+      // حماية الاسترجاع: مفاتيح بأسماء سليمة فقط، وقيم نصية بلا وسوم HTML، وحجم معقول
+      const entries = Object.entries(j.data).filter(([k, v]) =>
+        /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/.test(k) && typeof v === "string" && v.length < 2000000 && !BACKUP_SKIP.test(k));
+      if (!entries.length) throw 0;
+      entries.forEach(([k, v]) => localStorage.setItem(k, v.replace(/[<>]/g, "")));
       alert("تم الاسترجاع بنجاح، وسيُعاد تحميل التطبيق.");
       location.reload();
     } catch (e) { alert("الملف غير صالح. اختر ملف النسخة الاحتياطية الذي حفظته من التطبيق."); }
