@@ -77,6 +77,12 @@
     <span class="rc-x" onclick="event.stopPropagation(); dismissInstall()" aria-label="إخفاء">✕</span>
   </button>
 
+  <div class="home-search" style="grid-column:1/-1;">
+    <span class="hs-ic" data-ic="search"></span>
+    <input id="homeSearch" type="search" placeholder="ابحث في القرآن والأحاديث والأدعية والأذكار" aria-label="البحث" autocomplete="off" oninput="runSearch(this.value)">
+  </div>
+  <div id="homeResults" class="home-results hidden" style="grid-column:1/-1;"></div>
+
   <div id="smartCard" class="smart-card">
     <div class="smart-kicker" id="smartKicker">الآن</div>
     <div class="smart-title" id="smartTitle">—</div>
@@ -134,10 +140,6 @@
     <span class="tile-ic" data-ic="star"></span>
     <span>المفضلة</span>
   </button>
-  <button class="home-tile c-blue" onclick="navigate('search')">
-    <span class="tile-ic" data-ic="search"></span>
-    <span>البحث</span>
-  </button>
   <button class="home-tile c-gray" onclick="navigate('settings')">
     <span class="tile-ic" data-ic="settings"></span>
     <span>الإعدادات</span>
@@ -182,11 +184,7 @@
     <div class="mushaf-tabs" role="tablist">
       <button id="mushafTabSurah" class="active" onclick="setMushafTab('surah')">السور</button>
       <button id="mushafTabJuz" onclick="setMushafTab('juz')">الأجزاء</button>
-      <button id="mushafTabSearch" onclick="setMushafTab('search')">البحث في القرآن</button>
     </div>
-    <input type="search" id="mushafFilter" class="mushaf-filter" placeholder="ابحث عن سورة" oninput="renderMushafList()">
-    <input type="search" id="quranSearch" class="mushaf-filter" placeholder="اكتب كلمة من القرآن، مثل: الصبر" oninput="scheduleQuranSearch()" style="display:none">
-    <p class="qs-info" id="quranSearchInfo" style="display:none"></p>
     <div id="mushafList" class="mushaf-list"></div>
 
   </div>
@@ -362,16 +360,6 @@
   <div id="favoritesContent"></div>
 </div>
 
-<!-- 🔍 البحث -->
-<div id="search" class="view hidden">
-  <button class="back-btn" onclick="openMoreSheet()">⬅ المزيد</button>
-  <h2>🔍 البحث</h2>
-  <input id="searchInput" class="search-input" type="search"
-         placeholder="ابحث في الأدعية والأحاديث والأذكار والأسماء…"
-         oninput="runSearch(this.value)">
-  <div id="searchResults"></div>
-</div>
-
 <!-- 📿 مركز الأذكار -->
 <div id="azkarHub" class="dashboard view hidden">
   <div style="grid-column:1/-1;text-align:center;font-weight:bold;font-size:16px;opacity:.75;">
@@ -420,7 +408,6 @@
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
   <h2>📙 حصن المسلم</h2>
   <p class="book-by">أدعية وأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله</p>
-  <div class="hisn-search"><input type="search" id="hisnSearch" placeholder="ابحث هنا" aria-label="بحث في حصن المسلم" autocomplete="off"></div>
   <div class="hisn-grid" id="hisnGrid"></div>
   <div id="hisnChapter" class="hidden">
     <button class="mini-btn hisn-back" type="button" onclick="hisnShowGrid()">⬅ الأبواب</button>
@@ -457,7 +444,6 @@
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="fadailIndex" aria-label="أقسام الفضائل"></nav>
   <div class="fadail-tools">
-    <input id="fadailSearch" type="search" placeholder="ابحث في الأحاديث…" oninput="filterFadail()" autocomplete="off">
     <div class="fadail-filter" id="fadailFilter">
       <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all')">الكل</button>
       <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both')">متفق عليه</button>
@@ -476,7 +462,6 @@
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <nav class="fadail-index" id="adabIndex" aria-label="أقسام الأخلاق والآداب"></nav>
   <div class="fadail-tools">
-    <input id="adabSearch" type="search" placeholder="ابحث في الأحاديث…" oninput="filterFadail('adab')" autocomplete="off">
     <div class="fadail-filter" id="adabFilter">
       <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all','adab')">الكل</button>
       <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both','adab')">متفق عليه</button>
@@ -494,7 +479,6 @@
   <h2>التحذير والترهيب</h2>
   <p class="asma-source-note">أحاديث من صحيحي البخاري ومسلم</p>
   <div class="fadail-tools">
-    <input id="tarhibSearch" type="search" placeholder="ابحث في الأحاديث…" oninput="filterFadail('tarhib')" autocomplete="off">
     <div class="fadail-filter" id="tarhibFilter">
       <button type="button" class="ff-btn active" data-f="all" onclick="setFadailFilter('all','tarhib')">الكل</button>
       <button type="button" class="ff-btn" data-f="both" onclick="setFadailFilter('both','tarhib')">متفق عليه</button>
@@ -511,6 +495,7 @@
   <button class="back-btn" onclick="backLibrary()">⬅ المكتبة</button>
   <h2>📔 أسماء الله الحسنى</h2>
   <p class="asma-source-note">من تفسير «تيسير الكريم الرحمن» للشيخ عبد الرحمن بن ناصر السعدي رحمه الله</p>
+  <p class="asma-count-note">فيها ٥٤ اسمًا، وهي الأسماء التي شرحها الشيخ في تفسيره.</p>
 
   <div id="asmaContainer"></div>
 </div>

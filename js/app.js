@@ -190,7 +190,7 @@ function showSleepZikr(){
   } else {
     // ✅ انتهاء أذكار الصلاة
     document.getElementById("prayerZikrBox").style.display = "none";
-    document.getElementById("prayerFinishMsg").classList.remove("hidden");
+    document.getElementById("prayerFinishMsg").classList.remove("hidden"); { const zs = document.getElementById("prayerZikrSrc"); if (zs) zs.hidden = true; }
     finishAzkarProgress("prayer");
     document.getElementById("prayerTouch").style.display = "none";
     setMode();
@@ -218,7 +218,7 @@ function handleMorningTap(){
     showMorningZikr();
   } else {
     document.getElementById("morningZikrBox").style.display = "none";
-    document.getElementById("morningFinishMsg").classList.remove("hidden");
+    document.getElementById("morningFinishMsg").classList.remove("hidden"); { const zs = document.getElementById("morningZikrSrc"); if (zs) zs.hidden = true; }
     finishAzkarProgress("morning");
     document.getElementById("morningCounter").style.display = "none";
   setMode();
@@ -244,7 +244,7 @@ function handleEveningTap(){
     showEveningZikr();
   } else {
     document.getElementById("eveningZikrBox").style.display = "none";
-    document.getElementById("eveningFinishMsg").classList.remove("hidden");
+    document.getElementById("eveningFinishMsg").classList.remove("hidden"); { const zs = document.getElementById("eveningZikrSrc"); if (zs) zs.hidden = true; }
     finishAzkarProgress("evening");
     document.getElementById("eveningCounter").style.display = "none";
    setMode();
@@ -273,7 +273,7 @@ sleepTouchCountEl.innerText = cntTxt(sleepCount, z.repeat);
     showSleepZikr();
   } else {
     document.getElementById("sleepZikrBox").style.display = "none";
-    document.getElementById("sleepFinishMsg").classList.remove("hidden");
+    document.getElementById("sleepFinishMsg").classList.remove("hidden"); { const zs = document.getElementById("sleepZikrSrc"); if (zs) zs.hidden = true; }
     finishAzkarProgress("sleep");
     document.getElementById("sleepCounter").style.display = "none";
  setMode();
@@ -799,6 +799,7 @@ function renderDuaPage() {
 
 function openView(id) {
   if (id === "sunnahDua" || id === "jawamiDua") id = "dua";
+  if (id === "search") { id = "home"; setTimeout(() => document.getElementById("homeSearch")?.focus(), 80); }
 // ✅ مزامنة الرابط مع الصفحة
   if (location.hash.replace("#", "") !== id) {
     location.hash = id;
@@ -851,11 +852,6 @@ page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
   }
   if (id === "quran") {
     renderMushafHome();
-  }
-  if (id === "search") {
-    const si = document.getElementById("searchInput");
-    runSearch(si.value);
-    setTimeout(() => si.focus(), 50);
   }
 if (id === "names") {
   renderAsmaCards();
@@ -1077,6 +1073,7 @@ function finishAzkarProgress(key){
   logActivity("a", key);
   try { const d = lsJSON("azkarDoneAt", {}, isObj) || {}; d[key] = Date.now(); localStorage.setItem("azkarDoneAt", JSON.stringify(d)); } catch (e) {}
   try { markAzkarDone(); } catch (e) {}
+  try { updateAzkarNavDot(); } catch (e) {}
   const label = document.getElementById(key + "ProgressLabel");
   const pct = document.getElementById(key + "ProgressPct");
   const bar = document.getElementById(key + "ProgressBar");
@@ -1498,51 +1495,107 @@ function buildSearchIndex(){
    [azkarPrayer, "أذكار الصلاة"], [azkarSleep, "أذكار النوم"]].forEach(([list, type]) => {
     list.forEach(z => add(z.text, `التكرار: ${z.repeat}`, type));
   });
-  document.querySelectorAll(".hadith-card").forEach(card => {
-    const t = card.querySelector(".hadith-text");
-    const s = card.querySelector(".hadith-source");
-    const pg = card.closest(".view");
-    const h = pg ? pg.querySelector("h2") : null;
-    const type = h ? h.textContent.replace(/^[^\p{L}]+/u, "").trim() : "حديث";
-    if (t) add(t.textContent.replace(/\s+/g, " ").trim(), s ? s.textContent.trim() : "", type);
+  // الأحاديث من البيانات مباشرة (حتى لو لم تُفتح صفحاتها بعد)
+  [["fadail", "فضائل الأعمال"], ["adab", "الأخلاق والآداب"], ["tarhib", "التحذير والترهيب"]].forEach(([k, name]) => {
+    HPAGES[k].data().forEach(c => c.items.forEach(it => add(it.text, it.ref, ["حديث", name, k === "tarhib" ? "" : c.title].filter(Boolean).join(" · "))));
   });
   asmaAllah.forEach(a => add(`${a.name}\n${a.description}`, "شرح السعدي", "أسماء الله الحسنى"));
   asma2Data.forEach(a => add(`${a.name}\n${a.meaning}`, "محمد مصطفى", "أسماء الله الحسنى"));
   return idx;
 }
 let searchTimer = null;
+/* 🔍 بحث واحد شامل في الرئيسية: القرآن، الأحاديث، الأدعية، الأذكار وحصن المسلم، أسماء الله الحسنى */
+const SEARCH_GROUPS = [
+  ["quran", "القرآن الكريم"], ["hadith", "الأحاديث النبوية"], ["dua", "الأدعية"],
+  ["azkar", "الأذكار وحصن المسلم"], ["asma", "أسماء الله الحسنى"]
+];
+function searchGroupOf(type){
+  const t = String(type || "");
+  if (/^حديث/.test(t)) return "hadith";
+  if (/أسماء/.test(t)) return "asma";
+  if (/أذكار|حصن/.test(t)) return "azkar";
+  if (/دعاء|الدعاء/.test(t)) return "dua";
+  return "hadith";
+}
+function setHomeSearching(on){
+  const home = document.getElementById("home");
+  if (home) home.classList.toggle("searching", !!on);
+  document.getElementById("homeResults")?.classList.toggle("hidden", !on);
+}
 function runSearch(q){
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    const box = document.getElementById("searchResults");
-    const nq = normalizeAr(q);
-    if (nq.length < 2){
-      const words = ["الصبر", "الجنة", "الوالدين", "الاستغفار", "الصلاة", "الصدقة", "الوضوء", "الرحمة"];
-      box.innerHTML = `<div class="empty-state search-empty"><span>اكتب كلمة للبحث في الأدعية والأحاديث والأذكار وأسماء الله الحسنى، أو جرّب:</span><div class="sug-chips">${words.map(w => `<button type="button" class="ff-btn" data-q="${w.replace(/^ال/, "")}">${w}</button>`).join("")}</div></div>`;
-      box.querySelectorAll(".sug-chips button").forEach(b => b.onclick = () => { const i = document.getElementById("searchInput"); if (i) i.value = b.dataset.q; runSearch(b.dataset.q); });
-      return;
-    }
-    if (!searchIndex) searchIndex = buildSearchIndex();
-    const words = nq.split(" ").filter(Boolean);
-    const found = searchIndex.filter(it => words.every(w => it.n.includes(w)));
-    if (!found.length){
-      const safe = q.replace(/[<>&"']/g, "");
-      const sug = searchSuggestions(nq);
-      box.innerHTML = `<div class="empty-state search-empty"><b>لا توجد نتائج لـ «${safe}»</b>` +
-        (sug.length ? `<span>هل تقصد:</span><div class="sug-chips">${sug.map(x => `<button type="button" class="ff-btn" data-q="${x.replace(/"/g, "")}">${x}</button>`).join("")}</div>` : `<span>جرّب كلمة أقصر أو بدون «ال».</span>`) +
-        `<button type="button" class="mini-btn sq-btn">${icon("quran")} ابحث في القرآن عن «${safe}»</button></div>`;
-      box.querySelectorAll(".sug-chips button").forEach(b => b.onclick = () => { const i = document.getElementById("searchInput"); if (i) i.value = b.dataset.q; runSearch(b.dataset.q); });
-      box.querySelector(".sq-btn").onclick = () => searchQuranFor(q.trim());
-      return;
-    }
-    const head = document.createElement("div");
-    head.className = "search-count";
-    head.textContent = `${found.length} نتيجة`;
-    const list = document.createElement("div");
-    renderItemList(list, found.slice(0, 60));
-    box.innerHTML = "";
-    box.append(head, list);
-  }, 200);
+  searchTimer = setTimeout(() => doHomeSearch(q), 220);
+}
+async function doHomeSearch(q){
+  const box = document.getElementById("homeResults");
+  if (!box) return;
+  const nq = normalizeAr(q || "");
+  if (nq.length < 2) { box.innerHTML = ""; setHomeSearching(false); return; }
+  setHomeSearching(true);
+  if (!searchIndex) searchIndex = buildSearchIndex();
+  const words = nq.split(" ").filter(Boolean);
+  const found = searchIndex.filter(it => words.every(w => it.n.includes(w)));
+  const groups = {};
+  found.forEach(it => { const g = searchGroupOf(it.type); (groups[g] = groups[g] || []).push(it); });
+  box.innerHTML = "";
+  const top = document.createElement("div"); top.className = "hr-top";
+  const clr = document.createElement("button"); clr.type = "button"; clr.className = "mini-btn"; clr.textContent = "✕ إغلاق البحث";
+  clr.onclick = () => { const i = document.getElementById("homeSearch"); if (i) i.value = ""; doHomeSearch(""); };
+  const cnt = document.createElement("span"); cnt.className = "search-count"; top.append(cnt, clr); box.appendChild(top);
+  // القرآن: يُبحث في النص المخفي وتُعرض النتيجة صورة من صفحة المصحف
+  const qSec = document.createElement("div"); box.appendChild(qSec);
+  let total = found.length;
+  const addGroup = (key, title, items, render) => {
+    if (!items.length) return;
+    const h = document.createElement("h3"); h.className = "hr-h"; h.textContent = `${title} (${toArabicDigits(items.length)})`;
+    const list = document.createElement("div"); list.className = "hr-list";
+    let shown = 0;
+    const more = document.createElement("button"); more.type = "button"; more.className = "qs-more";
+    const step = () => {
+      const next = items.slice(shown, shown + 5); shown += next.length;
+      render(list, next);
+      more.hidden = shown >= items.length;
+      more.textContent = "عرض المزيد (" + toArabicDigits(items.length - shown) + ")";
+    };
+    more.onclick = step;
+    step();
+    return [h, list, more];
+  };
+  SEARCH_GROUPS.slice(1).forEach(([k, title]) => {
+    const els = addGroup(k, title, groups[k] || [], (list, next) => { const tmp = document.createElement("div"); renderItemList(tmp, next); while (tmp.firstChild) list.appendChild(tmp.firstChild); });
+    if (els) els.forEach(e => box.appendChild(e));
+  });
+  cnt.textContent = total ? `${toArabicDigits(total)} نتيجة` : "";
+  // القرآن (تحميل النص عند أول بحث)
+  try {
+    if (!quranText) { qSec.innerHTML = '<p class="qs-info">جارٍ البحث في القرآن…</p>'; await loadQuranText(); await loadAyatData(); buildAyatIndex(); }
+    if (normalizeAr(document.getElementById("homeSearch")?.value || "") !== nq) return;
+    const qq = normQuran(q.trim());
+    const hits = [];
+    for (let i = 0; i < quranTextNorm.length; i++) if (quranTextNorm[i].includes(qq)) hits.push(i);
+    qSec.innerHTML = "";
+    const els = addGroup("quran", "القرآن الكريم", hits, (list, next) => {
+      next.forEach(i => {
+        const [s, a] = quranText[i];
+        const p = recite.index ? recite.index[s * 1000 + a] : null;
+        const d = document.createElement("div"); d.className = "qs-item qs-img";
+        d.innerHTML = `${mushafCrops([[s, a]], { noCaption: true })}<span class="qs-ref">سورة ${quranSurahs[s - 1].n} · الآية ${toArabicDigits(a)}${p ? " · صفحة " + toArabicDigits(p) : ""}</span>`;
+        if (p) { d.style.cursor = "pointer"; d.onclick = () => openMushaf(p); }
+        list.appendChild(d);
+      });
+    });
+    if (els) els.forEach(e => qSec.appendChild(e));
+    total += hits.length;
+  } catch (e) { qSec.innerHTML = ""; }
+  cnt.textContent = total ? `${toArabicDigits(total)} نتيجة` : "";
+  if (!total) {
+    const safe = String(q).replace(/[<>&"']/g, "");
+    const sug = searchSuggestions(nq);
+    const em = document.createElement("div"); em.className = "empty-state search-empty";
+    em.innerHTML = `<b>لا توجد نتائج لـ «${safe}»</b>` + (sug.length ? `<span>هل تقصد:</span><div class="sug-chips">${sug.map(x => `<button type="button" class="ff-btn" data-q="${x.replace(/"/g, "")}">${x}</button>`).join("")}</div>` : `<span>جرّب كلمة أقصر أو بدون «ال».</span>`);
+    em.querySelectorAll(".sug-chips button").forEach(b => b.onclick = () => { const i = document.getElementById("homeSearch"); if (i) i.value = b.dataset.q; doHomeSearch(b.dataset.q); });
+    box.appendChild(em);
+  }
 }
 
 /* =========================================================
@@ -2363,6 +2416,12 @@ function showMushafReader(p){
   const r = document.getElementById("mushafReader");
   if (!r) return;
   if (!tafsirState.open) document.getElementById("sheet")?.classList.add("hidden");   // يغلق نافذة الورد عند فتح المصحف
+  // يفتح المصحف على آخر حجم اختاره القارئ (عادي أو مكبّر)
+  if (r.classList.contains("hidden")) {
+    let z = false; try { z = localStorage.getItem("mushafZoom") === "1"; } catch (e) {}
+    r.classList.toggle("zoomed", z);
+    document.getElementById("mrZoomBtn")?.classList.toggle("on", z);
+  }
   r.classList.remove("hidden");
   document.body.classList.add("mushaf-open");
   showMushafPage(p);
@@ -2495,6 +2554,7 @@ function toggleMushafZoom(){
   if (!r.classList.contains("zoomed")) r.classList.remove("bars-hidden");
   setTimeout(() => { fitMushafPage(); if (recite.active && recite.phase === "ayah") highlightAyah(recite.s, recite.a); }, 30);
   document.getElementById("mrZoomBtn")?.classList.toggle("on", r.classList.contains("zoomed"));
+  try { localStorage.setItem("mushafZoom", r.classList.contains("zoomed") ? "1" : "0"); } catch (e) {}
 }
 
 (function setupMushafGestures(){
@@ -2981,7 +3041,6 @@ function openMoreSheet(){
     ["dua", "dua", "الدعاء"],
     ["library", "library", "المكتبة"],
     ["favorites", "star", "المفضلة"],
-    ["search", "search", "البحث"],
     ["settings", "settings", "الإعدادات"]
   ];
   const wrap = document.createElement("div");
@@ -4837,7 +4896,19 @@ function markAzkarDone(){
     });
   });
 }
-setInterval(() => { const h = location.hash.replace("#", ""); if (!h || h === "home" || h === "azkarHub") { try { markAzkarDone(); } catch (e) {} } }, 60000);
+/* 🔴 نقطة على «الأذكار» في الشريط السفلي إذا دخل وقت أذكار الصباح أو المساء ولم تُقرأ بعد */
+function updateAzkarNavDot(){
+  const btn = document.querySelector('#bottomNav button[data-tab="azkar"]');
+  if (!btn) return;
+  const due = ["morning", "evening"].some(k => azkarPeriod(k) && !azkarDoneNow(k));
+  let d = btn.querySelector(".nav-dot");
+  if (due && !d) { d = document.createElement("span"); d.className = "nav-dot"; d.setAttribute("aria-label", "لم تُقرأ الأذكار بعد"); btn.appendChild(d); }
+  if (!due && d) d.remove();
+}
+setInterval(() => { try { updateAzkarNavDot(); } catch (e) {} const h = location.hash.replace("#", ""); if (!h || h === "home" || h === "azkarHub") { try { markAzkarDone(); } catch (e) {} } }, 60000);
+window.addEventListener("hashchange", () => setTimeout(() => { try { updateAzkarNavDot(); } catch (e) {} }, 60));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) try { updateAzkarNavDot(); } catch (e) {} });
+try { updateAzkarNavDot(); } catch (e) {}
 window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (h === "home" || h === "azkarHub" || !h) setTimeout(markAzkarDone, 50); });
 try { markAzkarDone(); } catch (e) {}
 
@@ -4956,10 +5027,9 @@ function searchSuggestions(nq){
   return out.slice(0, 6);
 }
 function searchQuranFor(q){
-  navigate("quran");
-  setTimeout(() => {
-    try { setMushafTab("search"); const i = document.getElementById("quranSearch"); if (i) { i.value = q; scheduleQuranSearch(); } } catch (e) {}
-  }, 300);
+  const i = document.getElementById("homeSearch");
+  if (!i) return;
+  navigate("home"); i.value = q; runSearch(q); setTimeout(() => i.focus(), 80);
 }
 
 
@@ -5176,7 +5246,7 @@ function openHifzSurahs(){
   const tools = document.createElement("div"); tools.className = "hzs-tools";
   const f = document.createElement("input"); f.type = "search"; f.placeholder = "ابحث عن سورة"; f.className = "mushaf-filter";
   const juzAmma = document.createElement("button"); juzAmma.className = "mini-btn"; juzAmma.textContent = "تحديد جزء عمّ";
-  tools.append(f, juzAmma);
+  tools.append(juzAmma);
   const list = document.createElement("div"); list.className = "hzs-list";
   const boxes = [];
   quranSurahs.forEach((x, i) => {

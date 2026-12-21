@@ -2207,3 +2207,23 @@ body.night .hisn-tile .tile-ic{ background:rgba(147,197,253,.12); color:#93c5fd;
 .sp-sw.on{ border-color:#0f766e; box-shadow:0 0 0 2px rgba(15,118,110,.25); }
 .sp-go{ margin-top:6px !important; }
 body.night .sp-lbl{ color:#cbd5e1; }
+
+/* v85: البحث الشامل في الرئيسية */
+.home-search{ position:relative; margin:2px 0 4px; }
+.home-search .hs-ic{ position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%); width:20px; height:20px; color:#64748b; pointer-events:none; display:grid; place-items:center; }
+.home-search .hs-ic svg{ width:20px; height:20px; }
+.home-search input{ width:100%; box-sizing:border-box; border:1px solid rgba(15,118,110,.25); border-radius:16px; padding:13px 46px 13px 14px; font:500 15px 'IBM Plex Arabic',sans-serif; background:#fff; color:inherit; box-shadow:0 1px 4px rgba(15,23,42,.06); }
+.home-search input:focus{ outline:none; border-color:#0f766e; box-shadow:0 0 0 3px rgba(15,118,110,.15); }
+body.night .home-search input{ background:#0f172a; border-color:rgba(94,234,212,.25); }
+#home.searching > *:not(.home-search):not(#homeResults){ display:none !important; }
+.home-results .hr-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 2px 4px; }
+.home-results .hr-h{ font-size:16px; color:#0f766e; margin:18px 2px 8px; padding-bottom:6px; border-bottom:2px solid rgba(15,118,110,.15); }
+body.night .home-results .hr-h{ color:#5eead4; }
+.home-results .qs-more{ width:100%; margin:6px 0 4px; }
+.asma-count-note{ text-align:center; font-size:13px; color:#64748b; margin:-4px 8px 12px; }
+body.night .asma-count-note{ color:#94a3b8; }
+/* نقطة تنبيه الأذكار في الشريط السفلي */
+#bottomNav button{ position:relative; }
+#bottomNav .nav-dot{ position:absolute; top:6px; inset-inline-start:calc(50% + 8px); width:9px; height:9px; border-radius:50%; background:#d97706; box-shadow:0 0 0 2px #fff; }
+body.night #bottomNav .nav-dot{ box-shadow:0 0 0 2px #0f172a; }
+.home-results .hr-top .mini-btn{ width:auto !important; margin:0 !important; padding:6px 12px !important; min-height:0; font-size:13px; flex:0 0 auto; }
