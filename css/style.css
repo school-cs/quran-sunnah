@@ -2234,3 +2234,16 @@ body.night #bottomNav .nav-dot{ box-shadow:0 0 0 2px #0f172a; }
 .offline-row .mushaf-offline button{ width:100%; }
 .offline-row .dl-size{ display:block; margin-top:6px; font-size:13px; opacity:.85; text-align:center; }
 .offline-row .dl-size.hidden{ display:none; }
+/* v89: شريط التحديث، تثبيت التطبيق */
+.update-bar{ position:fixed; inset-inline:10px; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:60; display:flex; align-items:center; gap:8px;
+  padding:10px 12px; border-radius:14px; background:#0f766e; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.18); font-size:14px; max-width:560px; margin-inline:auto; }
+.update-bar span{ flex:1; min-width:0; }
+.update-bar .ub-go{ width:auto; margin:0; padding:7px 14px; border-radius:10px; background:#fff; color:#0f766e; border:0; font-weight:700; }
+.update-bar .ub-x{ width:auto; margin:0; padding:4px 8px; background:transparent; color:#fff; border:0; font-size:16px; }
+.install-done{ display:block; margin-top:8px; font-size:14px; }
+.inapp-msg{ margin:0 0 8px; line-height:1.8; }
+.inapp-note{ margin:8px 0 0; font-size:13px; opacity:.8; }
+.inapp-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.inapp-btns .inapp-go, .inapp-btns .inapp-copy{ flex:1; min-width:120px; width:auto; margin:0; text-align:center; padding:10px 12px; border-radius:12px; font-weight:700; text-decoration:none; }
+.inapp-btns .inapp-go{ background:#0f766e; color:#fff; }
+.inapp-btns .inapp-copy{ background:transparent; color:var(--accent, #0f766e); border:1px solid currentColor; }

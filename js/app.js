@@ -867,6 +867,7 @@ if (id === "asma2") {
   if (id === "settings") {
     renderCalendarToday();
     try { updateMushafOfflineInfo(); } catch (e) {}
+    try { renderInstallCard(); } catch (e) {}
     const lm = document.getElementById("langMode"); if (lm && typeof currentLang === "function") lm.value = currentLang();
 
   setMode("none");
@@ -1844,7 +1845,19 @@ function shareAsmaImage(name, text, source, extra) {
    🤲 نسخ / مشاركة الدعاء
    ========================= */
 
+/* رابط مباشر للقسم الحالي يُضاف للمشاركة، ليفتح المستلم نفس القسم في التطبيق */
+function appShareLink(){
+  const base = location.origin + location.pathname.replace(/index\.html$/, "");
+  const h = location.hash && location.hash !== "#home" ? location.hash : "";
+  return base + h;
+}
+function withAppLink(text){
+  const t = String(text || "");
+  if (/https?:\/\//.test(t) || !/^https?:/.test(location.protocol)) return t;
+  return t + "\n\n📲 " + appShareLink();
+}
 function handleDuaCopy(text, title){
+  text = withAppLink(text);
 
   // ✅ محاولة المشاركة أولًا
   if (navigator.share) {
@@ -2238,8 +2251,32 @@ document.querySelectorAll(".hadith-card").forEach(card => {
   card.appendChild(tools);
 });
 
-if ("serviceWorker" in navigator) {
-  if (location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  // عند وصول نسخة جديدة يظهر شريط «يتوفر تحديث جديد»
+  const hadSW = !!navigator.serviceWorker.controller;
+  let swReloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadSW || swReloading) return;
+    showUpdateBar();
+  });
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    let lastCheck = Date.now();
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || Date.now() - lastCheck < 30 * 60000) return;
+      lastCheck = Date.now(); reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+  window.applyAppUpdate = () => { swReloading = true; location.reload(); };
+}
+function showUpdateBar(){
+  if (document.getElementById("updateBar")) return;
+  const b = document.createElement("div");
+  b.id = "updateBar"; b.className = "update-bar"; b.setAttribute("role", "status");
+  b.innerHTML = '<span>✨ يتوفر تحديث جديد للتطبيق</span><button type="button" class="ub-go">تحديث الآن</button><button type="button" class="ub-x" aria-label="لاحقًا">✕</button>';
+  b.querySelector(".ub-go").onclick = () => (window.applyAppUpdate || (() => location.reload()))();
+  b.querySelector(".ub-x").onclick = () => b.remove();
+  document.body.appendChild(b);
+  try { if (typeof applyLang === "function") applyLang(); } catch (e) {}
 }
 
 /* =========================================================
@@ -4594,7 +4631,7 @@ async function shareCardImage(o){
       if (!blob) return;
       const file = new File([blob], "quran-app.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: o.head || "" }).catch(() => {});
+        navigator.share({ files: [file], title: o.head || "", text: "📲 " + appShareLink() }).catch(() => {});
       } else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = "quran-app.png";
@@ -4706,7 +4743,10 @@ async function renderShareCanvas(o){
   // التذييل
   ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
   ctx2.font = "700 32px 'IBM Plex Arabic'";
-  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 70);
+  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 78);
+  ctx2.font = "500 24px 'IBM Plex Arabic'"; ctx2.globalAlpha = .8;
+  ctx2.direction = "ltr"; ctx2.fillText("school-cs.github.io/quran-sunnah", W / 2, H - 38);
+  ctx2.direction = "rtl"; ctx2.globalAlpha = 1;
   return c;
 }
 
@@ -4820,20 +4860,64 @@ function isStandalone(){
 function isIOS(){
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
+function isAndroid(){ return /android/i.test(navigator.userAgent); }
+/* المتصفح المصغّر داخل التطبيقات (واتساب، إنستقرام، سناب، تويتر…) لا يسمح بالتثبيت */
+function inAppBrowser(){
+  const ua = navigator.userAgent || "";
+  return /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|Bytedance|MicroMessenger|WhatsApp|Telegram|GSA\/|; wv\)/i.test(ua);
+}
 function installAvailable(){
   if (isStandalone()) return false;
-  return !!_installEvt || isIOS();
+  return !!_installEvt || isIOS() || isAndroid() || inAppBrowser();
+}
+/* الإخفاء: أول مرة تعود البطاقة بعد 30 يومًا، والثانية نهائيًا */
+function installCardDismissed(){
+  try {
+    if (localStorage.getItem("appInstalled") === "1") return true;
+    const n = +localStorage.getItem("installDismissN") || (localStorage.getItem("installDismissed") === "1" ? 1 : 0);
+    if (!n) return false;
+    if (n >= 2) return true;
+    let t = +localStorage.getItem("installDismissT") || 0;
+    if (!t) { t = Date.now(); localStorage.setItem("installDismissT", String(t)); localStorage.setItem("installDismissN", "1"); }
+    return Date.now() - t < 30 * 86400000;
+  } catch (e) { return false; }
 }
 function renderInstallCard(){
   const c = document.getElementById("installCard");
-  if (!c) return;
-  let hidden = false;
-  try { hidden = localStorage.getItem("installDismissed") === "1" || localStorage.getItem("appInstalled") === "1"; } catch (e) {}
-  c.classList.toggle("hidden", hidden || !installAvailable());
+  if (c) c.classList.toggle("hidden", installCardDismissed() || !installAvailable());
+  const row = document.getElementById("installRowBtn"), done = document.getElementById("installRowDone");
+  if (row && done) { const st = isStandalone(); row.hidden = st; done.hidden = !st; }
 }
 function dismissInstall(){
-  try { localStorage.setItem("installDismissed", "1"); } catch (e) {}
+  try {
+    const n = (+localStorage.getItem("installDismissN") || (localStorage.getItem("installDismissed") === "1" ? 1 : 0)) + 1;
+    localStorage.setItem("installDismissN", String(n));
+    localStorage.setItem("installDismissT", String(Date.now()));
+  } catch (e) {}
   renderInstallCard();
+}
+function installSteps(){
+  const url = location.origin + location.pathname;
+  const wrap = document.createElement("div");
+  wrap.className = "ios-steps";
+  if (inAppBrowser()) {
+    wrap.innerHTML = '<p class="inapp-msg">فتحت الرابط من داخل تطبيق آخر، وهذا المتصفح لا يسمح بالتثبيت. افتح الرابط في '
+      + (isIOS() ? '<b>Safari</b>' : '<b>Chrome</b>') + ' ثم ثبّت التطبيق.</p>'
+      + (isIOS()
+        ? '<ol><li>اضغط <b>«…»</b> أو زر المشاركة أعلى الشاشة أو أسفلها.</li><li>اختر <b>«فتح في Safari»</b> أو «فتح في المتصفح».</li></ol>'
+        : '<ol><li>اضغط الزر بالأسفل لفتح الرابط في Chrome.</li><li>أو اضغط <b>⋮</b> ثم «فتح في المتصفح».</li></ol>')
+      + '<div class="inapp-btns">'
+      + (isAndroid() ? '<a class="inapp-go" href="intent://' + url.replace(/^https?:\/\//, "") + '#Intent;scheme=https;package=com.android.chrome;end">فتح في Chrome</a>' : '')
+      + '<button type="button" class="inapp-copy">نسخ الرابط</button></div>';
+    wrap.querySelector(".inapp-copy").onclick = () => copyToClipboard(url);
+  } else if (isIOS()) {
+    wrap.innerHTML = '<ol><li>اضغط زر <b>المشاركة</b> (مربع فيه سهم للأعلى)، أو <b>«…»</b> ثم «مشاركة».</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol><p class="inapp-note">يعمل في Safari، وفي Chrome على الإصدارات الحديثة.</p>';
+  } else if (isAndroid()) {
+    wrap.innerHTML = '<ol><li>افتح قائمة المتصفح <b>⋮</b>.</li><li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li></ol>';
+  } else {
+    wrap.innerHTML = '<ol><li>في Chrome أو Edge اضغط أيقونة <b>التثبيت</b> في نهاية شريط العنوان.</li><li>أو افتح القائمة ثم <b>«تثبيت التطبيق»</b>.</li></ol>';
+  }
+  openSheet("تثبيت التطبيق", wrap);
 }
 async function installApp(){
   if (_installEvt) {
@@ -4842,12 +4926,7 @@ async function installApp(){
     _installEvt = null; renderInstallCard();
     return;
   }
-  const wrap = document.createElement("div");
-  wrap.className = "ios-steps";
-  wrap.innerHTML = isIOS()
-    ? '<ol><li>افتح التطبيق في متصفح <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (مربع فيه سهم للأعلى)، أو <b>«…»</b> ثم «مشاركة».</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>'
-    : '<ol><li>افتح قائمة المتصفح <b>⋮</b>.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت التطبيق»</b>.</li></ol>';
-  openSheet("تثبيت التطبيق", wrap);
+  installSteps();
 }
 
 /* =========================================================

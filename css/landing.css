@@ -41,3 +41,22 @@ h1{ line-height:1.5; }
 .surahs b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .surahs small{ white-space:nowrap; }
 @media (max-width:380px){ .surahs{ grid-template-columns:1fr 1fr; } .surahs a{ padding:8px 6px; gap:4px; } .surahs b{ font-size:14px; } }
+.install-box{ display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:12px 14px; border-radius:14px; background:var(--card); border:1px dashed var(--acc); }
+.install-box[hidden]{ display:none; }
+.ib-txt{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.ib-txt small{ font-size:13px; color:var(--muted); }
+.ib-go{ flex:none; font:inherit; font-weight:700; padding:8px 16px; border-radius:10px; border:0; background:var(--acc); color:#fff; cursor:pointer; }
+.ls-overlay{ position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+.ls-sheet{ position:relative; width:100%; max-width:520px; background:var(--card); color:var(--text); border-radius:18px 18px 0 0; padding:18px 18px calc(22px + env(safe-area-inset-bottom)); }
+.ls-sheet h3{ margin:0 0 8px; color:var(--acc); }
+.ls-sheet ol{ margin:6px 0; padding-inline-start:22px; line-height:2.1; }
+.ls-note{ font-size:13px; color:var(--muted); margin:6px 0 0; }
+.ls-x{ position:absolute; top:10px; inset-inline-end:12px; border:0; background:transparent; font-size:18px; color:var(--muted); cursor:pointer; }
+.ls-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.ls-go, .ls-copy{ flex:1; min-width:120px; text-align:center; padding:10px 12px; border-radius:12px; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+.ls-go{ background:var(--acc); color:#fff; }
+.ls-copy{ background:transparent; color:var(--acc); border:1px solid var(--acc); }
+@media (prefers-color-scheme: dark){ .ib-go, .ls-go{ color:#06201d; } }
+.list.asma h3{ margin:0 0 4px; font-size:20px; color:var(--acc); }
+.names{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.names a{ display:block; padding:5px 12px; border-radius:16px; background:var(--card); border:1px solid var(--line); text-decoration:none; }
