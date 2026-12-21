@@ -713,7 +713,7 @@ function hisnIcon(t){ for (const [re, ic] of HISN_IC) if (re.test(t)) return ic;
 function hisnItemsList(items, title){
   const ul = document.createElement("ul"); ul.className = "dua-list dl-hisn";
   items.forEach(d => {
-    const li = duaItem({ occ: d.occ, text: d.text, source: (d.src || []).join(" "), note: d.count > 1 ? "التكرار: " + d.count : "" }, "حصن المسلم" + (title ? " · " + title : ""), "من حصن المسلم");
+    const li = duaItem({ occ: d.occ, text: d.text, source: (d.src || []).join(" "), note: d.count > 1 ? "التكرار: " + d.count : "" }, "حصن المسلم" + (title ? " · " + title : ""), "حصن المسلم" + (title ? " · " + title : ""));
     ul.appendChild(li);
   });
   return ul;
@@ -791,7 +791,7 @@ function renderDuaPage() {
   container.appendChild(secHead("جوامع الدعاء", "duaSecJawami", "أدعية مأثورة من كتب السنة الأخرى", "sec-jawami"));
   const jl = document.createElement("ul");
   jl.className = "dua-list dl-jawami";
-  jawamiDua.forEach(d => jl.appendChild(item(d, "جوامع الدعاء", "من جوامع الدعاء")));
+  jawamiDua.forEach(d => jl.appendChild(item(d, "جوامع الدعاء", "دعاء")));
   container.appendChild(jl);
   container.dataset.done = "1";
   if (typeof iconizeAll === "function") try { iconizeAll(container); } catch (e) {}
@@ -1624,7 +1624,7 @@ function loadAsma2(){
     body.append(m, o, ay);
     c.appendChild(makeAsmaCard({ i, name: it.name, body, src: "أسماء الله الحسنى لمحمد مصطفى",
       copy: () => copyAsmaText(it.name, full, it.author),
-      img: () => shareAsmaImage(it.name, it.meaning, "أسماء الله الحسنى لمحمد مصطفى", { occ: it.occurrence, ev: it.evidence }),
+      img: () => shareAsmaImage(it.name, it.meaning, ASMA2_BOOK, { occ: it.occurrence, ev: it.evidence }),
       fav: { text: `${it.name}\n${it.meaning}`, source: "محمد مصطفى", type: "أسماء الله الحسنى" }, view: "asma2" }));
   });
   c.dataset.ready = "1";
@@ -4582,6 +4582,10 @@ function roundRect(ctx, x, y, w, h, r){
 }
 /* خلفيات صور المشاركة: فاتحة وغامقة، يختارها المستخدم وتُحفظ */
 const SHARE_PALS = [
+  { id: "pearl", n: "لؤلؤي",  a: "#fbfaf7", b: "#ebe6dc", t: "#6b5a3a", f: "#7d6e55", p: "rgba(160,140,100,.08)" },
+  { id: "white", n: "أبيض",   a: "#ffffff", b: "#f3f4f6", t: "#0f766e", f: "#475569", p: "rgba(15,118,110,.05)" },
+  { id: "ivory", n: "عاجي",   a: "#fdf8ec", b: "#f3e9cf", t: "#80601c", f: "#7a6a45", p: "rgba(128,96,28,.07)" },
+  { id: "silver",n: "فضي",    a: "#f4f5f7", b: "#dfe3e8", t: "#334155", f: "#4b5563", p: "rgba(51,65,85,.07)" },
   { id: "mint",  n: "نعناعي", a: "#e8f5ef", b: "#cfe9dd", t: "#0f5b45", f: "#2f6b58", p: "rgba(15,91,69,.07)" },
   { id: "sand",  n: "رملي",   a: "#faf3e6", b: "#ecdcc0", t: "#7a5a1e", f: "#7a6440", p: "rgba(122,90,30,.07)" },
   { id: "sky",   n: "سماوي",  a: "#eaf2fb", b: "#d3e3f4", t: "#1f4e79", f: "#3a5f82", p: "rgba(31,78,121,.07)" },
@@ -4602,8 +4606,23 @@ function sharePalChoice(){
   const light = SHARE_PALS.filter(x => !x.dark);
   return light[i % light.length];
 }
+/* عناوين وتوثيق صور المشاركة */
+const HISN_BOOK = "من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني";
+const ASMA2_BOOK = "من كتاب «أسماء الله الحسنى» للشيخ محمد مصطفى";
+function shareCardMeta(o){
+  const h = String(o.head || "");
+  if (/^(من )?حصن المسلم/.test(h)) {
+    const t = h.split(" · ")[1];
+    return { ...o, kind: "dua", head: t || "حصن المسلم", source: HISN_BOOK };
+  }
+  if (/جوامع الدعاء/.test(h)) return { ...o, kind: "dua", head: "دعاء" };
+  if (/^حديث/.test(h)) return { ...o, kind: "hadith", head: "حديث نبوي" };
+  if (o.kind === "asma" && /محمد مصطفى/.test(o.source || "")) return { ...o, source: ASMA2_BOOK };
+  return o;
+}
 async function shareCardImage(o){
   if (!String(o.text || "").trim()) return;
+  o = shareCardMeta(o);
   const wrap = document.createElement("div");
   wrap.className = "share-pick";
   wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div><div class="sp-lbl">اختر الخلفية</div><div class="sp-row" data-k="auto"></div><div class="sp-row" data-k="light"></div><div class="sp-row" data-k="dark"></div><button type="button" class="sp-go">مشاركة الصورة</button>';
@@ -4670,7 +4689,7 @@ async function renderShareCanvas(o){
   if (o.occ) { ctx.font = "600 30px 'IBM Plex Arabic'"; exOcc = wrapText(ctx, o.occ, inner - tp * 2); }
   if (o.ev && o.ev.length) { ctx.font = `400 ${exFs}px 'Amiri Quran', 'IBM Plex Arabic'`; o.ev.forEach(l => exEv.push(...wrapText(ctx, l, inner - tp * 2))); }
   const exBlock = (exOcc.length ? 30 + exOcc.length * 46 : 0) + (exEv.length ? 30 + exEv.length * exLh : 0);
-  const lead = o.kind === "asma" ? 150 : o.kind === "hadith" ? 70 : o.kind === "dua" ? 64 : 0;   // رأس داخل البطاقة حسب النوع
+  const lead = o.kind === "asma" ? 150 : 0;   // رأس داخل البطاقة حسب النوع
   const cardH = tp + lead + fs + (lines.length - 1) * lh + Math.round(fs * 0.45) + exBlock + srcBlock + tp;
   const H = Math.max(1080, 190 + cardH + 170);   // مربعة على الأقل لتناسب واتساب والحالات
   c.width = W; c.height = H;
@@ -4703,15 +4722,6 @@ async function renderShareCanvas(o){
     ctx2.font = "700 76px 'IBM Plex Arabic'";
     ctx2.fillText(o.name || "", W / 2, leadY + 72);
     ctx2.fillStyle = "rgba(212,160,23,.7)"; ctx2.fillRect(W / 2 - 90, leadY + 112, 180, 3);
-  } else if (o.kind === "hadith") { // تمهيد الحديث
-    ctx2.textAlign = "center"; ctx2.fillStyle = "#b45309";
-    ctx2.font = "700 30px 'IBM Plex Arabic'";
-    ctx2.fillText("من السنة النبوية", W / 2, leadY + 28);
-    ctx2.fillStyle = "rgba(212,160,23,.55)"; ctx2.fillRect(W / 2 - 250, leadY + 16, 120, 2); ctx2.fillRect(W / 2 + 130, leadY + 16, 120, 2);
-  } else if (o.kind === "dua") {    // زخرفة الدعاء
-    ctx2.fillStyle = "#d4a017";
-    drawStar8(ctx2, W / 2, leadY + 18, 18); ctx2.fill();
-    ctx2.fillRect(W / 2 - 150, leadY + 17, 110, 2); ctx2.fillRect(W / 2 + 40, leadY + 17, 110, 2);
   }
   const centered = o.kind === "dua" ? lines.length <= 6 : o.kind === "asma" ? false : lines.length <= 4;
   ctx2.textAlign = centered ? "center" : "right"; ctx2.fillStyle = "#0f172a";
