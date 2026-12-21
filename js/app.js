@@ -700,7 +700,10 @@ function duaItem(d, type, head, quran) {
   li.appendChild(p);
   if (d.note) { const nt = document.createElement("div"); nt.className = "dua-note"; nt.textContent = d.note; li.appendChild(nt); }
   if (d.source) { const src = document.createElement("small"); src.className = "dua-source"; src.textContent = d.source; li.appendChild(src); }
-  const full = (d.occ ? d.occ + ":\n" : "") + d.text + (d.source ? "\n\n" + d.source : "");
+  const hisnT = /^حصن المسلم/.test(type) ? (type.split(" · ")[1] || "") : null;
+  const full = hisnT !== null
+    ? (hisnT ? hisnT + "\n\n" : "") + (d.occ ? d.occ + ":\n" : "") + d.text + (d.source ? "\n\n" + d.source : "") + "\n" + HISN_BOOK   // نص الذكر ثم مصدره من هامش الكتاب ثم الكتاب
+    : (d.occ ? d.occ + ":\n" : "") + d.text + (d.source ? "\n\n" + d.source : "");
   li.append(makeStar({ text: d.text, source: d.source || "", type }), makeImgBtn({ kind: "dua", head, text: d.text, source: d.source || "", quran: !!quran }));
   li.onclick = () => handleDuaCopy(full, /^حصن المسلم/.test(type) ? "حصن المسلم" : "دعاء");
   return li;
@@ -1426,7 +1429,11 @@ function renderItemList(container, items, opts = {}){
       if (fk === "asma") { const parts = String(it.text).split("\n"); return { kind: "asma", name: parts[0], text: parts.slice(1).join(" "), source: it.source || "" }; }
       return { kind: fk, head: it.type || "", text: it.text, source: it.source || "", quran: /القرآن/.test(it.type || "") };
     }));
-    li.onclick = () => handleDuaCopy(it.source ? `${it.text}\n\n${it.source}` : it.text, fk === "asma" ? "أسماء الله الحسنى" : fk === "dua" ? "دعاء" : (it.type || "حديث نبوي"));
+    const hisnFav = /^حصن المسلم/.test(it.type || "");
+    li.onclick = () => handleDuaCopy(hisnFav
+        ? ((it.type.split(" · ")[1] || "") ? it.type.split(" · ")[1] + "\n\n" : "") + it.text + (it.source ? "\n\n" + it.source : "") + "\n" + HISN_BOOK
+        : (it.source ? `${it.text}\n\n${it.source}` : it.text),
+      fk === "asma" ? "أسماء الله الحسنى" : fk === "dua" ? (hisnFav ? "حصن المسلم" : "دعاء") : (it.type || "حديث نبوي"));
     ul.appendChild(li);
   });
   container.appendChild(ul);
@@ -4618,6 +4625,9 @@ function shareCardMeta(o){
   if (/جوامع الدعاء/.test(h)) return { ...o, kind: "dua", head: "دعاء" };
   if (/^حديث/.test(h)) return { ...o, kind: "hadith", head: "حديث نبوي" };
   if (o.kind === "asma" && /محمد مصطفى/.test(o.source || "")) return { ...o, source: ASMA2_BOOK };
+  // أدعية القرآن: «سورة البقرة: ٢٠١»
+  const m = o.quran && String(o.source || "").match(/^(سورة\s+[^،]+)،\s*(?:الآية|الآيات)\s+(.+)$/);
+  if (m) return { ...o, source: m[1] + ": " + m[2] };
   return o;
 }
 async function shareCardImage(o){
@@ -4625,11 +4635,34 @@ async function shareCardImage(o){
   o = shareCardMeta(o);
   const wrap = document.createElement("div");
   wrap.className = "share-pick";
-  wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div><div class="sp-lbl">اختر الخلفية</div><div class="sp-row" data-k="auto"></div><div class="sp-row" data-k="light"></div><div class="sp-row" data-k="dark"></div><button type="button" class="sp-go">مشاركة الصورة</button>';
+  wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div>'
+    + '<div class="sp-tools"><div class="sp-seg" role="group" aria-label="مقاس الصورة"><button type="button" data-sz="auto">تلقائي</button><button type="button" data-sz="square">مربع</button><button type="button" data-sz="story">طولي (ستوري)</button></div>'
+    + '<div class="sp-fs" role="group" aria-label="حجم الخط"><button type="button" data-fs="-1" aria-label="تصغير الخط">أصغر</button><button type="button" data-fs="1" aria-label="تكبير الخط">أكبر</button></div></div>'
+    + '<div class="sp-note" hidden>صُغّر الخط تلقائيًا ليتسع النص في هذا المقاس</div><div class="sp-lbl">اختر الخلفية</div><div class="sp-row" data-k="auto"></div><div class="sp-row" data-k="light"></div><div class="sp-row" data-k="dark"></div><button type="button" class="sp-go">مشاركة الصورة</button>';
   const img = wrap.querySelector("img");
   let cur = sharePalChoice(), sel = (() => { try { return localStorage.getItem("sharePalId") || "auto"; } catch (e) { return "auto"; } })();
   let canvas = null;
-  const draw = async () => { canvas = await renderShareCanvas({ ...o, pal: cur }); img.src = canvas.toDataURL("image/jpeg", .85); };
+  let size = (() => { try { return localStorage.getItem("shareSize") || "auto"; } catch (e) { return "auto"; } })();
+  let fsScale = (() => { try { return +localStorage.getItem("shareFs") || 1; } catch (e) { return 1; } })();
+  const note = wrap.querySelector(".sp-note");
+  const syncTools = () => {
+    wrap.querySelectorAll("[data-sz]").forEach(b => b.classList.toggle("on", b.dataset.sz === size));
+    wrap.querySelector('[data-fs="-1"]').disabled = fsScale <= 0.8;
+    wrap.querySelector('[data-fs="1"]').disabled = fsScale >= 1.4;
+  };
+  const draw = async () => {
+    canvas = await renderShareCanvas({ ...o, pal: cur, size, fsScale });
+    img.src = canvas.toDataURL("image/jpeg", .85);
+    note.hidden = !canvas._shrunk;
+    note.textContent = size === "square" ? "النص طويل على المربع فصُغّر الخط، والمقاس الطولي أوضح له" : "صُغّر الخط تلقائيًا ليتسع النص في هذا المقاس";
+    syncTools();
+  };
+  wrap.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { size = b.dataset.sz; try { localStorage.setItem("shareSize", size); } catch (e) {} draw(); });
+  wrap.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => {
+    fsScale = Math.round(Math.min(1.4, Math.max(0.8, fsScale + 0.1 * +b.dataset.fs)) * 10) / 10;
+    try { localStorage.setItem("shareFs", String(fsScale)); } catch (e) {}
+    draw();
+  });
   const mk = (id, label, bg, fg) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "sp-sw" + (sel === id ? " on" : "");
     b.style.background = bg; if (fg) b.style.color = fg; b.textContent = label;
@@ -4672,26 +4705,39 @@ async function renderShareCanvas(o){
   const fam = o.quran ? "'Amiri Quran', 'IBM Plex Arabic'" : "'Salawat', 'IBM Plex Arabic'";
   try { await Promise.all([document.fonts.load("40px 'Salawat'", "\uFDFA"), document.fonts.load("500 40px 'IBM Plex Arabic'"), document.fonts.load("700 40px 'IBM Plex Arabic'"), (o.quran || o.ev) ? document.fonts.load("44px 'Amiri Quran'") : 0]); } catch (e) {}
   const W = 1080, pad = 70, inner = W - pad * 2, tp = 60;
-  const fs = text.length > 700 ? 32 : text.length > 350 ? 36 : 42;
-  const lh = Math.round(fs * (o.quran ? 2.1 : 1.85));
+  // المقاس: تلقائي (مربع على الأقل ويطول مع النص)، مربع ثابت، أو طولي للحالات (ستوري)
+  const size = o.size || "auto";
+  const topA = size === "story" ? 330 : 190, footA = size === "story" ? 300 : 170;
+  const fixedH = size === "square" ? 1080 : size === "story" ? 1920 : 0;
+  const baseFs = text.length > 700 ? 32 : text.length > 350 ? 36 : 42;
+  const wantFs = Math.round(baseFs * (o.fsScale || 1));
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d");
   ctx.direction = "rtl";
-  ctx.font = `500 ${fs}px ${fam}`;
-  const lines = wrapText(ctx, text, inner - tp * 2);
   ctx.font = "600 28px 'IBM Plex Arabic'";
   const srcTxt = o.source ? toArabicDigits(o.source) : "";
   const srcLines = srcTxt ? wrapText(ctx, srcTxt, inner - tp * 2) : [];
-  const srcBlock = srcLines.length ? Math.round(fs * 0.8) + 10 + 50 + (srcLines.length - 1) * 44 + 14 : 0;
   // نص إضافي (الورود والشاهد من القرآن لأسماء الله الحسنى)
   const exFs = 34, exLh = 66;
   let exOcc = [], exEv = [];
   if (o.occ) { ctx.font = "600 30px 'IBM Plex Arabic'"; exOcc = wrapText(ctx, o.occ, inner - tp * 2); }
   if (o.ev && o.ev.length) { ctx.font = `400 ${exFs}px 'Amiri Quran', 'IBM Plex Arabic'`; o.ev.forEach(l => exEv.push(...wrapText(ctx, l, inner - tp * 2))); }
   const exBlock = (exOcc.length ? 30 + exOcc.length * 46 : 0) + (exEv.length ? 30 + exEv.length * exLh : 0);
-  const lead = o.kind === "asma" ? 150 : 0;   // رأس داخل البطاقة حسب النوع
-  const cardH = tp + lead + fs + (lines.length - 1) * lh + Math.round(fs * 0.45) + exBlock + srcBlock + tp;
-  const H = Math.max(1080, 190 + cardH + 170);   // مربعة على الأقل لتناسب واتساب والحالات
+  const lead = o.kind === "asma" ? 150 : 0;   // اسم الله بخط كبير داخل البطاقة
+  const layout = f => {
+    ctx.font = `500 ${f}px ${fam}`;
+    const ls = wrapText(ctx, text, inner - tp * 2), l2 = Math.round(f * (o.quran ? 2.1 : 1.85));
+    const sb = srcLines.length ? Math.round(f * 0.8) + 10 + 50 + (srcLines.length - 1) * 44 + 14 : 0;
+    return { fs: f, lh: l2, lines: ls, srcBlock: sb, cardH: tp + lead + f + (ls.length - 1) * l2 + Math.round(f * 0.45) + exBlock + sb + tp };
+  };
+  let L = layout(wantFs);
+  if (fixedH) {   // تصغير الخط تلقائيًا حتى يتسع النص في المقاس الثابت
+    const room = fixedH - topA - footA;
+    while (L.cardH > room && L.fs > 22) L = layout(L.fs - 2);
+  }
+  const { fs, lh, lines, srcBlock, cardH } = L;
+  c._shrunk = fs < wantFs;
+  const H = fixedH ? Math.max(fixedH, topA + cardH + footA) : Math.max(1080, topA + cardH + footA);
   c.width = W; c.height = H;
   const ctx2 = c.getContext("2d"); ctx2.direction = "rtl";
   // الخلفية: ألوان هادئة متجددة مع كل مشاركة
@@ -4706,7 +4752,7 @@ async function renderShareCanvas(o){
   ctx2.strokeStyle = pal.p || "rgba(255,255,255,.05)"; ctx2.lineWidth = 1.5;
   for (let y = 0; y < H + 90; y += 90) for (let x = (y / 90 % 2) * 45; x < W + 90; x += 90) { drawStar8(ctx2, x, y, 24); ctx2.stroke(); }
   // البطاقة في منتصف المساحة بين العنوان والتذييل
-  const cy = 190 + Math.round((H - 190 - 170 - cardH) / 2);
+  const cy = topA + Math.round((H - topA - footA - cardH) / 2);
   // العنوان
   ctx2.textAlign = "center"; ctx2.fillStyle = pal.t;
   ctx2.font = "700 46px 'IBM Plex Arabic'";
@@ -4753,7 +4799,7 @@ async function renderShareCanvas(o){
   // التذييل
   ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
   ctx2.font = "700 32px 'IBM Plex Arabic'";
-  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - 70);
+  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - footA + 100);
   return c;
 }
 

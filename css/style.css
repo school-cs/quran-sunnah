@@ -2247,3 +2247,14 @@ body.night #bottomNav .nav-dot{ box-shadow:0 0 0 2px #0f172a; }
 .inapp-btns .inapp-go, .inapp-btns .inapp-copy{ flex:1; min-width:120px; width:auto; margin:0; text-align:center; padding:10px 12px; border-radius:12px; font-weight:700; text-decoration:none; }
 .inapp-btns .inapp-go{ background:#0f766e; color:#fff; }
 .inapp-btns .inapp-copy{ background:transparent; color:var(--accent, #0f766e); border:1px solid currentColor; }
+/* v92: مقاس الصورة وحجم الخط */
+.sp-prev img{ width:auto; max-width:min(100%, 320px); max-height:46vh; object-fit:contain; }
+.sp-tools{ display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
+.sp-seg, .sp-fs{ display:flex; gap:4px; padding:3px; border-radius:12px; background:rgba(15,118,110,.08); }
+.sp-seg button, .sp-fs button{ width:auto !important; margin:0 !important; min-height:0; padding:7px 11px !important; border:0; border-radius:9px; background:transparent; color:#0f766e; font:700 13px 'IBM Plex Arabic',sans-serif; cursor:pointer; box-shadow:none; }
+.sp-seg button.on{ background:#0f766e; color:#fff; }
+.sp-fs button:disabled{ opacity:.35; cursor:default; }
+.sp-note{ font:600 12px 'IBM Plex Arabic',sans-serif; color:#b45309; text-align:center; }
+body.night .sp-seg, body.night .sp-fs{ background:rgba(255,255,255,.08); }
+body.night .sp-seg button, body.night .sp-fs button{ color:#5eead4; }
+body.night .sp-seg button.on{ background:#14b8a6; color:#06201d; }
