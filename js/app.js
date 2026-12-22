@@ -513,7 +513,8 @@ function shareTasbihZikr(){
   const opt = sel && sel.options[sel.selectedIndex];
   if (!opt || opt.dataset.custom) return;
   const m = TASBIH_SRC[sel.value]; if (!m) return;
-  shareCardImage({ kind: "dua", head: m[0], text: sel.value, source: m[1] });
+  // بطاقة السبحة: الذكر وحده في الوسط، ثم المصدر بخط صغير (بلا عنوان)
+  shareCardImage({ kind: "dua", head: "", text: sel.value, source: m[1] });
 }
 
 
@@ -4808,7 +4809,7 @@ async function renderShareCanvas(o){
   const size = o.size || "auto";
   const topA = size === "story" ? 330 : 190, footA = size === "story" ? 300 : 170;
   const fixedH = size === "square" ? 1080 : size === "story" ? 1920 : 0;
-  const baseFs = text.length > 700 ? 32 : text.length > 350 ? 36 : text.length > 140 ? 42 : text.length > 60 ? 48 : 54;   // الأذكار القصيرة بخط أكبر
+  const baseFs = text.length > 700 ? 32 : text.length > 350 ? 36 : text.length > 140 ? 42 : text.length > 60 ? 48 : text.length > 30 ? 56 : 64;   // الأذكار القصيرة بخط أكبر
   const wantFs = Math.round(baseFs * (o.fsScale || 1));
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d");
