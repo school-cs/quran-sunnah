@@ -2166,7 +2166,7 @@ function buildFadail(key){
     list.appendChild(sec);
   });
 }
-/* «الحديث كاملًا»: للأحاديث المأخوذة جزءًا، يُعرض نصها الكامل من المصدر نفسه */
+/* «الحديث كاملًا» ⇄ «الحديث مختصرًا»: يبدّل بين المقطع والنص الكامل من المصدر نفسه */
 function fullHadithToggle(it){
   const wrap = document.createElement("div");
   wrap.className = "hadith-full-wrap";
@@ -2178,14 +2178,19 @@ function fullHadithToggle(it){
     e.stopPropagation();
     if (!box) {
       box = document.createElement("div");
-      box.className = "hadith-full";
+      box.className = "hadith-full"; box.hidden = true;
       const t = document.createElement("div"); t.className = "hf-text"; t.textContent = it.full;
       const s = document.createElement("div"); s.className = "hf-src"; s.textContent = it.fullSrc || "";
       box.append(t, s); wrap.appendChild(box);
-    } else box.hidden = !box.hidden;
-    const open = !box.hidden;
-    b.textContent = open ? "إخفاء الحديث كاملًا" : "📜 الحديث كاملًا";
+    }
+    const open = box.hidden;
+    box.hidden = !open;
+    // عند عرض الكامل يُخفى المقطع ومصدره حتى لا يتكرر النص
+    const card = wrap.parentElement;
+    if (card) card.querySelectorAll(":scope > .hadith-text, :scope > .hadith-source, :scope > .agreed-badge, :scope > .hadith-note").forEach(el => { el.hidden = open; });
+    b.textContent = open ? "📄 الحديث مختصرًا" : "📜 الحديث كاملًا";
     b.setAttribute("aria-expanded", String(open));
+    if (!open && card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
   wrap.prepend(b);
   return wrap;

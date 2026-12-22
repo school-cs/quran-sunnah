@@ -2269,3 +2269,4 @@ body.night .full-btn{ color:#5eead4; border-color:rgba(94,234,212,.35); }
 body.night .hadith-full{ background:rgba(94,234,212,.06); border-inline-start-color:#5eead4; }
 body.night .hf-src{ color:#5eead4; }
 .hadith-full-wrap .full-btn{ display:inline-flex; align-items:center; min-height:0 !important; height:auto !important; white-space:nowrap; line-height:1.4; flex:none; }
+.hadith-card > [hidden], .hadith-full-wrap ~ [hidden], #sheetBody [hidden].hadith-text, #sheetBody [hidden].hadith-source{ display:none !important; }
