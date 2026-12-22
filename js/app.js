@@ -466,6 +466,7 @@ function tasbeehRing(){
 }
 function changeZikr(){
   updateCustomDeleteBtn();
+  updateZikrShareBtn();
   const s = document.getElementById('zikr');
 
   if (!s.value) {
@@ -482,6 +483,36 @@ function changeZikr(){
 touchCountEl.innerText = count;
   document.getElementById('zikrText').innerText = currentZikr;
   tasbeehRing();
+}
+/* مشاركة أذكار السبحة الجاهزة صورة (الذكر الخاص لا يُشارك) */
+const TASBIH_SRC = {
+  "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.": ["ذكر", "صحيح البخاري (3293) وصحيح مسلم (2691)"],
+  "لا إله إلا الله وحده لا شريك له، الله أكبر كبيرًا، والحمد لله كثيرًا، سبحان الله رب العالمين، لا حول ولا قوة إلا بالله العزيز الحكيم.": ["ذكر", "صحيح مسلم (2696)"],
+  "سبحان الله العظيم وبحمده.": ["ذكر", "رواه الترمذي (3464)"],
+  "سبحان الله وبحمده.": ["ذكر", "صحيح البخاري (6405) وصحيح مسلم (2691)"],
+  "سبحان الله العظيم، سبحان الله وبحمده.": ["ذكر", "صحيح البخاري (6406)"],
+  "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.": ["ذكر", "صحيح مسلم (2726)"],
+  "سبحان الله والحمد لله ولا إله إلا الله والله أكبر.": ["ذكر", "صحيح مسلم (2137)"],
+  "الحمد لله حمدًا كثيرًا طيبًا مباركًا فيه.": ["ذكر", "صحيح مسلم (600)"],
+  "لا حول ولا قوة إلا بالله.": ["ذكر", "صحيح البخاري (6384) وصحيح مسلم (2704)"],
+  "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه.": ["استغفار", "رواه الترمذي (3577)"],
+  "اللهم اغفر لي ولوالدي ولجميع المسلمين والمسلمات والمؤمنين والمؤمنات الأحياء منهم والأموات.": ["دعاء", ""],
+  "اللهم ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار.": ["دعاء", "صحيح البخاري (6389)"],
+  "اللهم صل على محمد وعلى آل محمد كما صليت على آل إبراهيم وبارك على محمد وعلى آل محمد كما باركت على آل إبراهيم في العالمين إنك حميد مجيد.": ["الصلاة على النبي ﷺ", "صحيح مسلم (405)"],
+  "اللهم صل وسلم على نبينا محمد.": ["الصلاة على النبي ﷺ", ""]
+};
+function updateZikrShareBtn(){
+  const sel = document.getElementById("zikr"), b = document.getElementById("zikrShareBtn");
+  if (!sel || !b) return;
+  const opt = sel.options[sel.selectedIndex];
+  b.hidden = !(opt && sel.value && !opt.dataset.custom && TASBIH_SRC[sel.value]);
+}
+function shareTasbihZikr(){
+  const sel = document.getElementById("zikr");
+  const opt = sel && sel.options[sel.selectedIndex];
+  if (!opt || opt.dataset.custom) return;
+  const m = TASBIH_SRC[sel.value]; if (!m) return;
+  shareCardImage({ kind: "dua", head: m[0], text: sel.value, source: m[1] });
 }
 
 
@@ -554,6 +585,7 @@ localStorage.removeItem('lastStatsDay');
 
   document.getElementById('zikr').value = '';
   document.getElementById('zikrText').innerText = '';
+  updateZikrShareBtn();
  countEl.innerText = '0';
 touchCountEl.innerText = '0';
   showStats();
@@ -654,6 +686,7 @@ window.onload = () => {
 
   /* ✅ الأذكار الخاصة */
   loadCustomZikr();
+  try { updateZikrShareBtn(); } catch (e) {}
 
   /* ✅ تهيئة القيم الأساسية */
   document.getElementById('maxLabel').innerText = max;
@@ -1114,7 +1147,7 @@ const NAV_TABS = {
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
-    (String(route).startsWith("fadail-") || String(route).startsWith("h-") ? "more" :
+    (String(route).startsWith("fadail-") || String(route).startsWith("h-") || String(route).startsWith("hisn-") ? "more" :
      String(route).startsWith("mushaf-") ? "quran" : "");
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("active", b.dataset.tab === tab));
@@ -1707,6 +1740,13 @@ function handleRoute() {
     const [, pg, cat, n] = route.split("-");
     openView(pg);
     setTimeout(() => openHadithLink(pg, cat, +n), 350);
+    return;
+  }
+  // 🔗 رابط مباشر لباب من حصن المسلم: #hisn-<رقم الباب>
+  if (/^hisn-\d+$/.test(route)) {
+    const i = +route.slice(5);
+    openView("hisn");
+    setTimeout(() => { try { hisnOpenChapter(i); } catch (e) {} }, 60);
     return;
   }
   if (route.startsWith("fadail-")) {
@@ -4767,7 +4807,7 @@ async function renderShareCanvas(o){
   const size = o.size || "auto";
   const topA = size === "story" ? 330 : 190, footA = size === "story" ? 300 : 170;
   const fixedH = size === "square" ? 1080 : size === "story" ? 1920 : 0;
-  const baseFs = text.length > 700 ? 32 : text.length > 350 ? 36 : 42;
+  const baseFs = text.length > 700 ? 32 : text.length > 350 ? 36 : text.length > 140 ? 42 : text.length > 60 ? 48 : 54;   // الأذكار القصيرة بخط أكبر
   const wantFs = Math.round(baseFs * (o.fsScale || 1));
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d");

@@ -2270,3 +2270,6 @@ body.night .hadith-full{ background:rgba(94,234,212,.06); border-inline-start-co
 body.night .hf-src{ color:#5eead4; }
 .hadith-full-wrap .full-btn{ display:inline-flex; align-items:center; min-height:0 !important; height:auto !important; white-space:nowrap; line-height:1.4; flex:none; }
 .hadith-card > [hidden], .hadith-full-wrap ~ [hidden], #sheetBody [hidden].hadith-text, #sheetBody [hidden].hadith-source{ display:none !important; }
+/* v97: مشاركة ذكر السبحة */
+.zikr-share{ display:block; width:auto !important; margin:6px auto 0 !important; padding:6px 14px !important; }
+.zikr-share[hidden]{ display:none !important; }

@@ -61,3 +61,9 @@ h1{ line-height:1.5; }
 .names{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
 .names a{ display:block; padding:5px 12px; border-radius:16px; background:var(--card); border:1px solid var(--line); text-decoration:none; }
 .rights{ font-size:12px; margin-top:12px; opacity:.85; }
+.ft-h{ font-size:15px; margin:16px 0 6px; border:0; padding:0; color:var(--text); }
+.topics{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 10px; font-size:14px; }
+.topics a{ text-decoration:none; }
+.topics .on{ font-weight:700; color:var(--acc); }
+.ayah-box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+.ayah{ margin:0; font-family:'Amiri Quran','IBM Plex Arabic',serif; font-size:24px; line-height:2.3; text-align:justify; }
