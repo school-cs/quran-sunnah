@@ -2290,3 +2290,23 @@ body.night .zikr-fadl{ background:linear-gradient(180deg, #18202f 0%, #141b28 10
 body.night .zf-label{ background:rgba(94,234,212,.10); color:#5eead4; }
 body.night .zf-text{ color:#ece4d0; }
 body.night .zf-src{ color:#5eead4; border-top-color:rgba(212,160,23,.28); }
+/* v101: فضل الذكر بالتمرير (حديث واحد في كل مرة) */
+.zikr-fadl{ padding:12px 0 10px; }
+.zf-head{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 16px 4px; position:relative; }
+.zf-head .zf-label{ margin:0; }
+.zf-count{ position:absolute; inset-inline-end:0; font-size:12px; font-weight:600; color:#a08440; }
+.zf-track{ display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; overscroll-behavior-x:contain; outline:none; }
+.zf-track::-webkit-scrollbar{ display:none; }
+.zf-slide{ flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always; box-sizing:border-box; padding:4px 18px 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.zf-slide .zf-src{ margin-top:8px; }
+.zf-dots{ display:none; justify-content:center; gap:7px; margin-top:8px; }
+.zikr-fadl.multi .zf-dots{ display:flex; }
+.zf-dot{ width:7px !important; height:7px; min-height:0 !important; padding:0 !important; margin:0 !important; border:0; border-radius:50%; background:rgba(160,132,64,.35); cursor:pointer; transition:width .2s, background .2s; box-shadow:none; }
+.zf-dot.on{ width:20px !important; border-radius:6px; background:#d4a017; }
+body.night .zf-count{ color:#c9a95c; }
+body.night .zf-dot{ background:rgba(212,160,23,.3); }
+body.night .zf-dot.on{ background:#d4a017; }
+.sp-fadl{ width:auto !important; margin:0 !important; min-height:0; padding:7px 12px !important; border-radius:10px; border:1px dashed rgba(212,160,23,.7); background:transparent; color:#8a6a12; font:700 13px 'IBM Plex Arabic',sans-serif; cursor:pointer; box-shadow:none; }
+.sp-fadl.on{ border-style:solid; background:rgba(212,160,23,.14); color:#6b520c; }
+body.night .sp-fadl{ color:#e2c06a; }
+body.night .sp-fadl.on{ color:#f3d98b; background:rgba(212,160,23,.18); }

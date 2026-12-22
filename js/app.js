@@ -494,6 +494,7 @@ const TASBIH_SRC = {
   "سبحان الله العظيم، سبحان الله وبحمده.": ["ذكر", "صحيح البخاري (6406)"],
   "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.": ["ذكر", "صحيح مسلم (2726)"],
   "سبحان الله والحمد لله ولا إله إلا الله والله أكبر.": ["ذكر", "صحيح مسلم (2137)"],
+
   "الحمد لله حمدًا كثيرًا طيبًا مباركًا فيه.": ["ذكر", "صحيح مسلم (600)"],
   "لا حول ولا قوة إلا بالله.": ["ذكر", "صحيح البخاري (6384) وصحيح مسلم (2704)"],
   "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه.": ["استغفار", "رواه الترمذي (3577)"],
@@ -522,8 +523,10 @@ const TASBIH_FADL = {
   "صحيح مسلم (2726) — جزء من حديث"
  ],
  "سبحان الله والحمد لله ولا إله إلا الله والله أكبر.": [
-  "«لَأَنْ أَقُولَ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، أَحَبُّ إِلَيَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمْسُ».",
-  "صحيح مسلم (2695)"
+  ["«لَأَنْ أَقُولَ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، أَحَبُّ إِلَيَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمْسُ».", "صحيح مسلم (2695)"],
+  ["«أَحَبُّ الْكَلَامِ إِلَى اللَّهِ أَرْبَعٌ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، لَا يَضُرُّكَ بِأَيِّهِنَّ بَدَأْتَ».", "صحيح مسلم (2137) — جزء من حديث"],
+  ["«يُصْبِحُ عَلَى كُلِّ سُلَامَى مِنْ أَحَدِكُمْ صَدَقَةٌ: فَكُلُّ تَسْبِيحَةٍ صَدَقَةٌ، وَكُلُّ تَحْمِيدَةٍ صَدَقَةٌ، وَكُلُّ تَهْلِيلَةٍ صَدَقَةٌ، وَكُلُّ تَكْبِيرَةٍ صَدَقَةٌ».", "صحيح مسلم (720) — جزء من حديث"],
+  ["«إِنَّ بِكُلِّ تَسْبِيحَةٍ صَدَقَةً، وَكُلِّ تَكْبِيرَةٍ صَدَقَةً، وَكُلِّ تَحْمِيدَةٍ صَدَقَةً، وَكُلِّ تَهْلِيلَةٍ صَدَقَةً».", "صحيح مسلم (1006) — جزء من حديث"]
  ],
  "الحمد لله حمدًا كثيرًا طيبًا مباركًا فيه.": [
   "«لَقَدْ رَأَيْتُ اثْنَيْ عَشَرَ مَلَكًا يَبْتَدِرُونَهَا، أَيُّهُمْ يَرْفَعُهَا».",
@@ -550,15 +553,51 @@ const TASBIH_FADL = {
   "صحيح مسلم (408)"
  ]
 };
+/* قائمة أحاديث الفضل لذكر ما: [[النص، المصدر], ...] */
+function zikrFadlList(v){
+  const f = TASBIH_FADL[v];
+  if (!f) return [];
+  return Array.isArray(f[0]) ? f : [f];
+}
+let zikrFadlIdx = 0;
 function updateZikrFadl(){
   const sel = document.getElementById("zikr"), box = document.getElementById("zikrFadl");
   if (!sel || !box) return;
   const opt = sel.options[sel.selectedIndex];
-  const f = opt && sel.value && !opt.dataset.custom ? TASBIH_FADL[sel.value] : null;
-  box.hidden = !f;
-  if (!f) return;
-  box.querySelector(".zf-text").textContent = f[0];
-  box.querySelector(".zf-src").textContent = f[1];
+  const list = opt && sel.value && !opt.dataset.custom ? zikrFadlList(sel.value) : [];
+  box.hidden = !list.length;
+  zikrFadlIdx = 0;
+  if (!list.length) return;
+  const track = box.querySelector(".zf-track"), dots = box.querySelector(".zf-dots"), cnt = box.querySelector(".zf-count");
+  track.innerHTML = ""; dots.innerHTML = "";
+  list.forEach(([t, src], i) => {
+    const sl = document.createElement("div");
+    sl.className = "zf-slide"; sl.setAttribute("role", "group");
+    sl.setAttribute("aria-label", "الحديث " + toArabicDigits(i + 1) + " من " + toArabicDigits(list.length));
+    const p = document.createElement("p"); p.className = "zf-text"; p.textContent = t;
+    const s = document.createElement("div"); s.className = "zf-src"; s.textContent = src;
+    sl.append(p, s); track.appendChild(sl);
+    if (list.length > 1) {
+      const d = document.createElement("button");
+      d.type = "button"; d.className = "zf-dot"; d.setAttribute("role", "tab");
+      d.setAttribute("aria-label", "الحديث " + toArabicDigits(i + 1));
+      d.onclick = () => sl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      dots.appendChild(d);
+    }
+  });
+  box.classList.toggle("multi", list.length > 1);
+  const mark = i => {
+    zikrFadlIdx = i;
+    dots.querySelectorAll(".zf-dot").forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-selected", String(k === i)); });
+    cnt.textContent = list.length > 1 ? toArabicDigits(i + 1) + " من " + toArabicDigits(list.length) : "";
+  };
+  mark(0);
+  track.scrollLeft = 0;
+  track.onscroll = () => {
+    const w = track.clientWidth || 1;
+    const i = Math.min(list.length - 1, Math.round(Math.abs(track.scrollLeft) / w));
+    if (i !== zikrFadlIdx) mark(i);
+  };
 }
 function updateZikrShareBtn(){
   const sel = document.getElementById("zikr"), b = document.getElementById("zikrShareBtn");
@@ -572,7 +611,8 @@ function shareTasbihZikr(){
   if (!opt || opt.dataset.custom) return;
   const m = TASBIH_SRC[sel.value]; if (!m) return;
   // بطاقة السبحة: الذكر وحده في الوسط، ثم المصدر بخط صغير (بلا عنوان)
-  shareCardImage({ kind: "dua", head: "", text: sel.value, source: m[1] });
+  const fl = zikrFadlList(sel.value);
+  shareCardImage({ kind: "dua", head: "", text: sel.value, source: m[1], fadlOpt: fl.length ? fl[Math.min(zikrFadlIdx, fl.length - 1)] : null });
 }
 
 
@@ -4795,6 +4835,7 @@ async function shareCardImage(o){
   wrap.className = "share-pick";
   wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div>'
     + '<div class="sp-tools"><div class="sp-seg" role="group" aria-label="مقاس الصورة"><button type="button" data-sz="auto">تلقائي</button><button type="button" data-sz="square">مربع</button><button type="button" data-sz="story">طولي (ستوري)</button></div>'
+    + (o.fadlOpt ? '<button type="button" class="sp-fadl" aria-pressed="false">＋ الفضل</button>' : '')
     + '<div class="sp-fs" role="group" aria-label="حجم الخط"><button type="button" data-fs="-1" aria-label="تصغير الخط">أصغر</button><button type="button" data-fs="1" aria-label="تكبير الخط">أكبر</button></div></div>'
     + '<div class="sp-note" hidden>صُغّر الخط تلقائيًا ليتسع النص في هذا المقاس</div><div class="sp-lbl">اختر الخلفية</div><div class="sp-row" data-k="auto"></div><div class="sp-row" data-k="light"></div><div class="sp-row" data-k="dark"></div><button type="button" class="sp-go">مشاركة الصورة</button>';
   const img = wrap.querySelector("img");
@@ -4803,13 +4844,24 @@ async function shareCardImage(o){
   let size = (() => { try { return localStorage.getItem("shareSize") || "auto"; } catch (e) { return "auto"; } })();
   let fsScale = (() => { try { return +localStorage.getItem("shareFs") || 1; } catch (e) { return 1; } })();
   const note = wrap.querySelector(".sp-note");
+  let withFadl = false;
+  const fb = wrap.querySelector(".sp-fadl");
+  if (fb) fb.onclick = () => {
+    withFadl = !withFadl;
+    fb.classList.toggle("on", withFadl); fb.setAttribute("aria-pressed", String(withFadl));
+    fb.textContent = withFadl ? "✓ الفضل" : "＋ الفضل";
+    draw();
+  };
   const syncTools = () => {
     wrap.querySelectorAll("[data-sz]").forEach(b => b.classList.toggle("on", b.dataset.sz === size));
     wrap.querySelector('[data-fs="-1"]').disabled = fsScale <= 0.8;
     wrap.querySelector('[data-fs="1"]').disabled = fsScale >= 1.4;
   };
   const draw = async () => {
-    canvas = await renderShareCanvas({ ...o, pal: cur, size, fsScale });
+    // مع الفضل: إن كان مصدر الفضل يشمل مصدر الذكر نفسه فلا يتكرر المصدر مرتين
+    const nums = t => (String(t || "").match(/\d+/g) || []).join(",");
+    const dup = withFadl && o.fadlOpt && o.source && nums(o.fadlOpt[1]).startsWith(nums(o.source));
+    canvas = await renderShareCanvas({ ...o, source: dup ? "" : o.source, pal: cur, size, fsScale, fadl: withFadl ? o.fadlOpt : null });
     img.src = canvas.toDataURL("image/jpeg", .85);
     note.hidden = !canvas._shrunk;
     note.textContent = size === "square" ? "النص طويل على المربع فصُغّر الخط، والمقاس الطولي أوضح له" : "صُغّر الخط تلقائيًا ليتسع النص في هذا المقاس";
@@ -4882,18 +4934,30 @@ async function renderShareCanvas(o){
   if (o.ev && o.ev.length) { ctx.font = `400 ${exFs}px 'Amiri Quran', 'IBM Plex Arabic'`; o.ev.forEach(l => exEv.push(...wrapText(ctx, l, inner - tp * 2))); }
   const exBlock = (exOcc.length ? 30 + exOcc.length * 46 : 0) + (exEv.length ? 30 + exEv.length * exLh : 0);
   const lead = o.kind === "asma" ? 150 : 0;   // اسم الله بخط كبير داخل البطاقة
+  // فضل الذكر (اختياري في بطاقة السبحة): عنوان صغير، ثم نص الفضل، ثم مصدره
+  const fadl = o.fadl && o.fadl[0] ? o.fadl : null;
   const layout = f => {
     ctx.font = `500 ${f}px ${fam}`;
     const ls = wrapText(ctx, text, inner - tp * 2), l2 = Math.round(f * (o.quran ? 2.1 : 1.85));
     const sb = srcLines.length ? Math.round(f * 0.8) + 10 + 50 + (srcLines.length - 1) * 44 + 14 : 0;
-    return { fs: f, lh: l2, lines: ls, srcBlock: sb, cardH: tp + lead + f + (ls.length - 1) * l2 + Math.round(f * 0.45) + exBlock + sb + tp };
+    let fd = null, fb = 0;
+    if (fadl) {
+      const ff = Math.max(24, Math.round(f * 0.56)), fl = Math.round(ff * 1.95);
+      ctx.font = `500 ${ff}px 'IBM Plex Arabic'`;
+      const fls = wrapText(ctx, fadl[0], inner - tp * 2 - 20);
+      ctx.font = "600 24px 'IBM Plex Arabic'";
+      const fsl = fadl[1] ? wrapText(ctx, toArabicDigits(fadl[1]), inner - tp * 2) : [];
+      fd = { ff, fl, lines: fls, src: fsl };
+      fb = 46 + 46 + 18 + ff + (fls.length - 1) * fl + (fsl.length ? 26 + fsl.length * 38 : 0) + 8;
+    }
+    return { fs: f, lh: l2, lines: ls, srcBlock: sb, fd, cardH: tp + lead + f + (ls.length - 1) * l2 + Math.round(f * 0.45) + exBlock + sb + fb + tp };
   };
   let L = layout(wantFs);
   if (fixedH) {   // تصغير الخط تلقائيًا حتى يتسع النص في المقاس الثابت
     const room = fixedH - topA - footA;
     while (L.cardH > room && L.fs > 22) L = layout(L.fs - 2);
   }
-  const { fs, lh, lines, srcBlock, cardH } = L;
+  const { fs, lh, lines, srcBlock, cardH, fd } = L;
   c._shrunk = fs < wantFs;
   const H = fixedH ? Math.max(fixedH, topA + cardH + footA) : Math.max(1080, topA + cardH + footA);
   c.width = W; c.height = H;
@@ -4953,6 +5017,25 @@ async function renderShareCanvas(o){
     ctx2.font = "600 28px 'IBM Plex Arabic'"; ctx2.fillStyle = "#0f766e"; ctx2.textAlign = "center";
     let sy = divY + 50;
     srcLines.forEach(l => { ctx2.fillText(l, W / 2, sy); sy += 44; });
+    y = sy - 44 + 14;
+  }
+  if (fd) {
+    // فاصل رقيق بعرض البطاقة، ثم شارة «فضله»
+    let fy = y + 46;
+    ctx2.fillStyle = "rgba(212,160,23,.28)"; ctx2.fillRect(pad + tp, fy, inner - tp * 2, 2);
+    fy += 46;
+    ctx2.font = "700 24px 'IBM Plex Arabic'"; ctx2.textAlign = "center";
+    const lw = ctx2.measureText("فضله").width + 44;
+    roundRect(ctx2, W / 2 - lw / 2, fy - 30, lw, 42, 21); ctx2.fillStyle = "rgba(15,118,110,.09)"; ctx2.fill();
+    ctx2.fillStyle = "#0f766e"; ctx2.fillText("فضله", W / 2, fy);
+    fy += 18 + fd.ff;
+    ctx2.font = `500 ${fd.ff}px 'IBM Plex Arabic'`; ctx2.fillStyle = "#3b2f17";
+    fd.lines.forEach((l, k) => { ctx2.fillText(l, W / 2, fy); if (k < fd.lines.length - 1) fy += fd.fl; });
+    if (fd.src.length) {
+      fy += 26;
+      ctx2.font = "600 24px 'IBM Plex Arabic'"; ctx2.fillStyle = "#0f766e";
+      fd.src.forEach(l => { fy += 38; ctx2.fillText(l, W / 2, fy); });
+    }
   }
   // التذييل
   ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
