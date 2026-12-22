@@ -4858,10 +4858,16 @@ async function shareCardImage(o){
     wrap.querySelector('[data-fs="1"]').disabled = fsScale >= 1.4;
   };
   const draw = async () => {
-    // مع الفضل: إن كان مصدر الفضل يشمل مصدر الذكر نفسه فلا يتكرر المصدر مرتين
-    const nums = t => (String(t || "").match(/\d+/g) || []).join(",");
-    const dup = withFadl && o.fadlOpt && o.source && nums(o.fadlOpt[1]).startsWith(nums(o.source));
-    canvas = await renderShareCanvas({ ...o, source: dup ? "" : o.source, pal: cur, size, fsScale, fadl: withFadl ? o.fadlOpt : null });
+    // مع الفضل: التوثيق كله تحت الفضل مرة واحدة.
+    // إن كان حديث الفضل من مصادر الذكر نفسه يكفي مصدر الفضل، وإلا يُذكر مصدر الذكر ثم مصدر الفضل
+    let fadl = null;
+    if (withFadl && o.fadlOpt) {
+      const nums = t => String(t || "").match(/\d+/g) || [];
+      const fs = nums(o.fadlOpt[1]);
+      const same = !o.source || nums(o.source).some(n => fs.includes(n));
+      fadl = [o.fadlOpt[0], same ? o.fadlOpt[1] : "الذكر: " + o.source + "\nالفضل: " + o.fadlOpt[1]];
+    }
+    canvas = await renderShareCanvas({ ...o, source: fadl ? "" : o.source, pal: cur, size, fsScale, fadl });
     img.src = canvas.toDataURL("image/jpeg", .85);
     note.hidden = !canvas._shrunk;
     note.textContent = size === "square" ? "النص طويل على المربع فصُغّر الخط، والمقاس الطولي أوضح له" : "صُغّر الخط تلقائيًا ليتسع النص في هذا المقاس";
@@ -4946,7 +4952,7 @@ async function renderShareCanvas(o){
       ctx.font = `500 ${ff}px 'IBM Plex Arabic'`;
       const fls = wrapText(ctx, fadl[0], inner - tp * 2 - 20);
       ctx.font = "600 24px 'IBM Plex Arabic'";
-      const fsl = fadl[1] ? wrapText(ctx, toArabicDigits(fadl[1]), inner - tp * 2) : [];
+      const fsl = fadl[1] ? toArabicDigits(fadl[1]).split("\n").flatMap(l => wrapText(ctx, l, inner - tp * 2)) : [];
       fd = { ff, fl, lines: fls, src: fsl };
       fb = 46 + 46 + 18 + ff + (fls.length - 1) * fl + (fsl.length ? 26 + fsl.length * 38 : 0) + 8;
     }
