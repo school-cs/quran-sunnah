@@ -2258,3 +2258,14 @@ body.night #bottomNav .nav-dot{ box-shadow:0 0 0 2px #0f172a; }
 body.night .sp-seg, body.night .sp-fs{ background:rgba(255,255,255,.08); }
 body.night .sp-seg button, body.night .sp-fs button{ color:#5eead4; }
 body.night .sp-seg button.on{ background:#14b8a6; color:#06201d; }
+/* v95: الحديث كاملًا */
+.hadith-full-wrap{ margin-top:8px; }
+.full-btn{ width:auto !important; margin:0 !important; padding:6px 12px !important; border-radius:10px; border:1px solid rgba(15,118,110,.35); background:transparent; color:#0f766e; font:600 13px 'IBM Plex Arabic',sans-serif; cursor:pointer; box-shadow:none; }
+.hadith-full{ margin-top:8px; padding:10px 12px; border-radius:12px; background:rgba(15,118,110,.06); border-inline-start:3px solid #0f766e; }
+.hadith-full[hidden]{ display:none; }
+.hf-text{ font-size:.95em; line-height:2; white-space:pre-line; }
+.hf-src{ margin-top:6px; font-size:13px; color:#0f766e; font-weight:600; }
+body.night .full-btn{ color:#5eead4; border-color:rgba(94,234,212,.35); }
+body.night .hadith-full{ background:rgba(94,234,212,.06); border-inline-start-color:#5eead4; }
+body.night .hf-src{ color:#5eead4; }
+.hadith-full-wrap .full-btn{ display:inline-flex; align-items:center; min-height:0 !important; height:auto !important; white-space:nowrap; line-height:1.4; flex:none; }

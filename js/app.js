@@ -2160,10 +2160,35 @@ function buildFadail(key){
         card.appendChild(bd);
       }
       card.appendChild(r);
+      if (it.full) card.appendChild(fullHadithToggle(it));
       sec.appendChild(card);
     });
     list.appendChild(sec);
   });
+}
+/* «الحديث كاملًا»: للأحاديث المأخوذة جزءًا، يُعرض نصها الكامل من المصدر نفسه */
+function fullHadithToggle(it){
+  const wrap = document.createElement("div");
+  wrap.className = "hadith-full-wrap";
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "full-btn"; b.textContent = "📜 الحديث كاملًا";
+  b.setAttribute("aria-expanded", "false");
+  let box = null;
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "hadith-full";
+      const t = document.createElement("div"); t.className = "hf-text"; t.textContent = it.full;
+      const s = document.createElement("div"); s.className = "hf-src"; s.textContent = it.fullSrc || "";
+      box.append(t, s); wrap.appendChild(box);
+    } else box.hidden = !box.hidden;
+    const open = !box.hidden;
+    b.textContent = open ? "إخفاء الحديث كاملًا" : "📜 الحديث كاملًا";
+    b.setAttribute("aria-expanded", String(open));
+  };
+  wrap.prepend(b);
+  return wrap;
 }
 /* نوع المصدر: متفق عليه / البخاري / مسلم */
 function fadailSrcType(ref){
@@ -3202,6 +3227,7 @@ async function openTafsir(s, a){
       <div class="sheet-actions">
         <button onclick="tafsirStep(-1)" ${ (s === 1 && first === 1) ? "disabled" : "" }>▶ السابق</button>
         <button onclick="playFromTafsir()">🎧 استمع للآية</button>
+        <button onclick="shareTafsir()">📋 نسخ / مشاركة</button>
         <button onclick="tafsirStep(1)" ${ (s === 114 && last === cnt) ? "disabled" : "" }>التالي ◀</button>
       </div>
       <p class="tf-src">المصدر: تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبد الرحمن بن ناصر السعدي.</p>`;
@@ -3209,6 +3235,28 @@ async function openTafsir(s, a){
   } catch (e) {
     body.innerHTML = '<p class="tf-loading">تعذّر تحميل تفسير هذه السورة. للقراءة بدون إنترنت: افتح الإعدادات وأنت متصل، واضغط «تحميل المصحف والتفسير».</p>';
   }
+}
+/* مشاركة الآية مع تفسيرها: نص الآيات من Tanzil دون تعديل، ثم تفسير السعدي */
+function tafsirPlain(t){
+  return String(t || "")
+    .replace(/\{(\d+(?:\s*[-ـ–]\s*\d+)?)\}/g, "($1)")
+    .replace(/\{([^{}]+)\}/g, "﴿$1﴾")
+    .replace(/\n{2,}/g, "\n").trim();
+}
+async function shareTafsir(){
+  const s = tafsirState.s, body = document.getElementById("sheetBody");
+  const d = tafsirCache[s]; if (!d || !body) return;
+  const first = +body.dataset.first, last = +body.dataset.last;
+  let ayat = "";
+  try {
+    if (!self.QURAN_TEXT) await loadScriptOnce("js/quran-text.js");
+    const parts = self.QURAN_TEXT.filter(x => x[0] === s && x[1] >= first && x[1] <= last)
+      .map(x => x[2] + " (" + toArabicDigits(x[1]) + ")");
+    if (parts.length) ayat = "﴿ " + parts.join(" ") + " ﴾\n[سورة " + quranSurahs[s - 1].n + ": " + toArabicDigits(first) + (last > first ? "–" + toArabicDigits(last) : "") + "]\n\n";
+  } catch (e) {}
+  const k = d.i[first - 1];
+  const text = ayat + "تفسير السعدي:\n" + tafsirPlain(d.t[k]) + "\n\nالمصدر: تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبد الرحمن بن ناصر السعدي.";
+  handleDuaCopy(text, "تفسير السعدي · سورة " + quranSurahs[s - 1].n);
 }
 async function tafsirStep(dir){
   const body = document.getElementById("sheetBody");
@@ -4319,8 +4367,7 @@ function renderDailyHadith(){
   box.innerHTML = "";
   const head = document.createElement("div");
   head.className = "daily-head";
-  head.innerHTML = '<span>📜 حديث نبوي</span><small></small>';
-  head.querySelector("small").textContent = it.cat;
+  head.innerHTML = '<span>📜 حديث نبوي</span>';
   const t = document.createElement("div");
   t.className = "hadith-text daily-text";
   t.textContent = it.text;
@@ -4352,6 +4399,7 @@ function openDailyHadith(it){
   const r = document.createElement("div");
   r.className = "hadith-source"; r.textContent = it.ref;
   wrap.append(t, r);
+  if (it.full) wrap.appendChild(fullHadithToggle(it));
   openSheet("📜 حديث نبوي", wrap);
 }
 
