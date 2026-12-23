@@ -1500,7 +1500,7 @@ function renderWeekly(){
    ⭐ المفضلة
    ========================================================= */
 function getFavorites(){
-  try { return lsJSON("favorites", [], v => isArr(v) && v.every(x => isObj(x) && typeof x.text === "string")); }
+  try { return lsJSON("favorites", [], v => isArr(v) && v.every(x => isObj(x) && typeof x.text === "string")).filter(x => x.source !== "محمد مصطفى"); }
   catch(e){ return []; }
 }
 function isFav(text){
@@ -1811,6 +1811,7 @@ function navigate(id) {
 
 function handleRoute() {
   const route = location.hash.replace("#", "");
+  if (route === "asma2") { location.replace("#names"); return; } // القسم حُذف مؤقتًا
   setActiveNav(route);
 
   // 📖 قارئ المصحف
