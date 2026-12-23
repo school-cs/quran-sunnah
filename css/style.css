@@ -2310,3 +2310,16 @@ body.night .zf-dot.on{ background:#d4a017; }
 .sp-fadl.on{ border-style:solid; background:rgba(212,160,23,.14); color:#6b520c; }
 body.night .sp-fadl{ color:#e2c06a; }
 body.night .sp-fadl.on{ color:#f3d98b; background:rgba(212,160,23,.18); }
+
+/* v117: عدد آيات يحدده المستخدم (التدبّر والحفظ) */
+.ayat-n{ margin-top:14px; padding:12px; border:1px dashed rgba(15,118,110,.35); border-radius:14px; display:flex; flex-direction:column; gap:8px; }
+.ayat-n b{ font-size:14px; }
+.ayat-n-row{ display:flex; gap:8px; align-items:stretch; }
+.ayat-n-row input{ flex:1; min-width:0; min-height:42px; border-radius:12px; border:1px solid rgba(15,118,110,.3); background:var(--card); color:var(--text); font-family:inherit; font-size:16px; text-align:center; }
+.ayat-n-row button{ min-height:42px; padding:0 18px; border-radius:12px; border:0; background:var(--accent); color:#fff; font-family:inherit; font-size:15px; cursor:pointer; }
+.ayat-n small{ font-size:13px; opacity:.75; }
+.hz-setup input[type=number]{ width:100%; margin-top:6px; }
+.hz-setup input[hidden]{ display:none; }
+.ayat-n-row input{ flex:1 1 auto; width:auto; }
+.ayat-n-row button{ flex:0 0 auto; width:auto !important; }
+.rp-grid.tad-from{ grid-template-columns:1fr; margin:0 0 10px; }
