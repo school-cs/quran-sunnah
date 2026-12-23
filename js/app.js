@@ -2945,7 +2945,10 @@ function loadAyatData(){
       // ميل الأسطر المقيس من الصور: ملف مستقل يتحدّث مع كل إصدار، وإن تعذّر يعمل التلوين بالطريقة السابقة
       const sl = document.createElement("script");
       sl.src = "js/mushaf-lines.js";
-      sl.onload = sl.onerror = () => { for (const k in _lineModels) delete _lineModels[k]; res(); };
+      sl.onload = sl.onerror = () => {
+        try { if (self.MUSHAF_FIX) for (const p in self.MUSHAF_FIX) if (MUSHAF_AYAT[p]) MUSHAF_AYAT[p][2] = self.MUSHAF_FIX[p]; } catch (e) {}
+        for (const k in _lineModels) delete _lineModels[k]; res();
+      };
       document.head.appendChild(sl);
     };
     sc.onerror = () => { ayatLoading = null; rej(); };
@@ -4052,7 +4055,8 @@ async function renderTadabburCard(){
       <button class="primary" onclick="openTadToday()">🌱 افتح ورد التدبّر</button>
       <button onclick="openTadEdit()">تعديل</button>
       <button onclick="openPlanCal('tad')">📆 السجل</button>
-    </div>`;
+    </div>
+    ${tadNoteCount() ? `<button class="td-book" onclick="openTadBook()">📓 دفتر التدبّر <small>(${toArabicDigits(tadNoteCount())})</small></button>` : ""}`;
   tadFullHtml = `
     <div class="kh-top"><b>🌱 ختمة التدبّر · ${tadUnitLabel(t.unit, t)}</b><small>${t.days ? t.days + " يوم" + (t.streak > 1 ? " · 📆 " + t.streak + " متتالية" : "") : ""}</small></div>
     <div class="kh-bar"><span style="width:${pct}%"></span></div>
@@ -4065,6 +4069,7 @@ async function renderTadabburCard(){
       <button onclick="tadListen()">🎧 استمع</button>
     </div>
     <textarea id="tadNote" class="td-note" rows="2" placeholder="✍️ ما تدبّرته من هذا الورد (يُحفظ على جهازك)" oninput="saveTadNote(this.value)">${escHtml(note)}</textarea>
+    <button class="td-book" onclick="openTadBook()">📓 دفتر التدبّر: كل ما كتبته</button>
     <div class="kh-actions">
       <button class="primary" onclick="tadDone()">✅ تدبّرت هذا الورد</button>
     </div>`;
@@ -4081,6 +4086,87 @@ function saveTadNote(v){
   const all = lsJSON("tadNotes", {}, isObj);
   if (v.trim()) all[tadKey(t)] = v; else delete all[tadKey(t)];
   localStorage.setItem("tadNotes", JSON.stringify(all));
+  const meta = lsJSON("tadNotesDate", {}, isObj);
+  if (v.trim()) meta[tadKey(t)] = todayKey(); else delete meta[tadKey(t)];
+  localStorage.setItem("tadNotesDate", JSON.stringify(meta));
+}
+/* 📓 دفتر التدبّر: كل ما كتبه المستخدم في ختمة التدبّر، مرتبًا بترتيب المصحف، مع البحث والفتح والمشاركة */
+function tadNoteCount(){ return Object.values(lsJSON("tadNotes", {}, isObj)).filter(v => typeof v === "string" && v.trim()).length; }
+function tadNoteWhere(key){
+  // p<الصفحة> أو a<رقم أول آية في الترتيب العام>
+  const n = parseInt(key.slice(1), 10);
+  if (key[0] === "p" && n >= 1 && n <= MUSHAF_PAGES) {
+    const sp = surahOfPage(n);
+    return { order: n * 10000, label: "صفحة " + toArabicDigits(n) + " · سورة " + sp.n, page: n };
+  }
+  if (key[0] === "a" && typeof HZA !== "undefined" && HZA[n]) {
+    const [s, a] = HZA[n];
+    const pg = recite.index ? recite.index[s * 1000 + a] : 0;
+    return { order: (pg || 0) * 10000 + n % 10000, label: "سورة " + quranSurahs[s - 1].n + " · الآية " + toArabicDigits(a), s, a, surah: quranSurahs[s - 1].n };
+  }
+  return null;
+}
+async function openTadBook(){
+  try { await loadAyatData(); buildAyatIndex(); hifzPrep(); } catch (e) {}
+  openSheet("📓 دفتر التدبّر", `<div class="tad-book">
+    <input type="search" id="tbSearch" class="tb-search" placeholder="🔍 ابحث في ما كتبته أو باسم السورة" oninput="renderTadBook()" autocomplete="off">
+    <div id="tbList"></div></div>`);
+  renderTadBook();
+}
+function renderTadBook(){
+  const box = document.getElementById("tbList"); if (!box) return;
+  const notes = lsJSON("tadNotes", {}, isObj), dates = lsJSON("tadNotesDate", {}, isObj);
+  const q = (document.getElementById("tbSearch")?.value || "").trim();
+  const norm = t => String(t).replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+  let items = Object.entries(notes).filter(([k, v]) => typeof v === "string" && v.trim())
+    .map(([k, v]) => ({ k, v, w: tadNoteWhere(k), d: dates[k] || "" })).filter(x => x.w);
+  const total = items.length;
+  if (q) { const nq = norm(q); items = items.filter(x => norm(x.v + " " + x.w.label).includes(nq)); }
+  items.sort((a, b) => a.w.order - b.w.order);
+  if (!total) { box.innerHTML = `<p class="tb-empty">لم تكتب شيئًا بعد. اكتب ما تتدبّره في خانة «ما تدبّرته» داخل ورد التدبّر، وسيظهر هنا.</p>`; return; }
+  box.innerHTML = `<p class="tb-count">${q ? toArabicDigits(items.length) + " من " + toArabicDigits(total) : toArabicDigits(total) + (total === 1 ? " ملاحظة" : total === 2 ? " ملاحظتان" : total <= 10 ? " ملاحظات" : " ملاحظة")}</p>`
+    + (items.length ? items.map(x => `<div class="tb-item">
+      <div class="tb-h"><b>${x.w.label}</b>${x.d ? `<small>${toArabicDigits(x.d.split("-").reverse().join("/"))}</small>` : ""}</div>
+      <div class="tb-note" dir="auto">${escHtml(x.v).replace(/\n/g, "<br>")}</div>
+      <div class="tb-act">
+        <button onclick="tadBookOpen('${x.k}')">📖 المصحف</button>
+        <button onclick="tadBookShare('${x.k}')">📤 مشاركة</button>
+        <button onclick="tadBookEdit('${x.k}')">✏️ تعديل</button>
+        <button onclick="tadBookDelete('${x.k}')">🗑️ حذف</button>
+      </div></div>`).join("") : `<p class="tb-empty">لا توجد نتائج مطابقة</p>`);
+}
+function tadBookOpen(k){
+  const w = tadNoteWhere(k); if (!w) return;
+  closeSheet();
+  if (w.page) openMushaf(w.page); else openMushafAtAyah(w.s, w.a);
+}
+function tadBookShare(k){
+  const v = lsJSON("tadNotes", {}, isObj)[k], w = tadNoteWhere(k); if (!v || !w) return;
+  handleDuaCopy("✍️ من دفتر التدبّر\n" + w.label + "\n\n" + v.trim(), "دفتر التدبّر");
+}
+function tadBookEdit(k){
+  const v = lsJSON("tadNotes", {}, isObj)[k] || "", w = tadNoteWhere(k); if (!w) return;
+  openSheet("✏️ تعديل الملاحظة", `<p class="tf-range">${w.label}</p>
+    <textarea id="tbEdit" class="td-note" rows="6">${escHtml(v)}</textarea>
+    <div class="sheet-actions"><button class="primary" onclick="tadBookSave('${k}')">حفظ</button><button onclick="openTadBook()">رجوع</button></div>`);
+}
+function tadBookSave(k){
+  const v = document.getElementById("tbEdit")?.value || "";
+  const all = lsJSON("tadNotes", {}, isObj), meta = lsJSON("tadNotesDate", {}, isObj);
+  if (v.trim()) { all[k] = v; meta[k] = meta[k] || todayKey(); } else { delete all[k]; delete meta[k]; }
+  localStorage.setItem("tadNotes", JSON.stringify(all)); localStorage.setItem("tadNotesDate", JSON.stringify(meta));
+  try { renderTadabburCard(); } catch (e) {}
+  openTadBook();
+  if (typeof showToast === "function") showToast("تم الحفظ");
+}
+function tadBookDelete(k){
+  appConfirm("هل تريد حذف هذه الملاحظة؟", "نعم، احذفها", () => {
+    const all = lsJSON("tadNotes", {}, isObj), meta = lsJSON("tadNotesDate", {}, isObj);
+    delete all[k]; delete meta[k];
+    localStorage.setItem("tadNotes", JSON.stringify(all)); localStorage.setItem("tadNotesDate", JSON.stringify(meta));
+    try { renderTadabburCard(); } catch (e) {}
+    openTadBook();
+  });
 }
 function openTadSetup(){
   openSheet("🌱 ختمة التدبّر", `
