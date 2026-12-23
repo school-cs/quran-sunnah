@@ -3825,18 +3825,32 @@ async function openPageTafsir(){
    ========================================================= */
 function getTad(){ return lsJSON("tadabbur", null, v => isObj(v) && typeof v.unit === "string" && typeof v.pos === "number" && typeof v.start === "string"); }
 function saveTad(t){ if (t) localStorage.setItem("tadabbur", JSON.stringify(t)); else localStorage.removeItem("tadabbur"); }
-function tadUnitLabel(u){ return u === "page" ? "صفحة كل يوم" : u === "ayah2" ? "آيتان كل يوم" : "آية كل يوم"; }
+function tadUnitLabel(u){ return u === "page2" ? "وجهان كل يوم" : u === "page" ? "وجه كل يوم" : u === "half" ? "نصف وجه كل يوم" : u === "ayah2" ? "آيتان كل يوم" : "آية كل يوم"; }
+function tadPageUnit(u){ return u === "page" || u === "page2"; }   // الموضع رقم صفحة؛ وإلا فرقم آية
+const TAD_UNITS = [["ayah","آية واحدة كل يوم","تُختم في نحو 17 سنة"],["half","نصف وجه كل يوم","تُختم في نحو 3 سنوات و4 أشهر"],["page","وجه كل يوم","تُختم في نحو سنة و8 أشهر"],["page2","وجهان كل يوم","تُختم في نحو 10 أشهر"]];
 const TOTAL_AYAT = 6236;
 
 /* الورد الحالي: [{s,a,i}] للآيات، أو رقم صفحة */
 function tadPortion(t){
-  if (t.unit === "page") return { page: t.pos };
-  const n = t.unit === "ayah2" ? 2 : 1;
+  if (t.unit === "page") return { page: t.pos, pages: [t.pos] };
+  if (t.unit === "page2") return { page: t.pos, pages: t.pos < MUSHAF_PAGES ? [t.pos, t.pos + 1] : [t.pos] };
   const out = [];
+  if (t.unit === "half") {   // آيات نصف الوجه: من الصفحة نفسها والنصف نفسه
+    buildAyatIndex(); hifzPrep();
+    const [s0, a0] = HZA[t.pos]; const pg = ayahPage(s0, a0), hf = ayahHalf(s0, a0);
+    for (let i = t.pos; i < TOTAL_AYAT; i++) {
+      const [s, a] = HZA[i];
+      if (i > t.pos && (ayahPage(s, a) !== pg || ayahHalf(s, a) !== hf)) break;
+      out.push(i);
+    }
+    return { idx: out };
+  }
+  const n = t.unit === "ayah2" ? 2 : 1;
   for (let k = 0; k < n && t.pos + k < TOTAL_AYAT; k++) out.push(t.pos + k);
   return { idx: out };
 }
-function tadKey(t){ return t.unit === "page" ? "p" + t.pos : "a" + t.pos; }
+function tadStep(t){ return t.unit === "page" ? 1 : t.unit === "page2" ? 2 : t.unit === "ayah2" ? 2 : t.unit === "half" ? tadPortion(t).idx.length : 1; }
+function tadKey(t){ return tadPageUnit(t.unit) ? "p" + t.pos : "a" + t.pos; }
 
 async function renderTadabburCard(){
   setTimeout(updateQuranTiles, 0);
@@ -3848,7 +3862,7 @@ async function renderTadabburCard(){
       <button onclick="openTadSetup()">ابدأ ختمة تدبّر</button></div>`;
     return;
   }
-  const finished = t.unit === "page" ? t.pos > MUSHAF_PAGES : t.pos >= TOTAL_AYAT;
+  const finished = tadPageUnit(t.unit) ? t.pos > MUSHAF_PAGES : t.pos >= TOTAL_AYAT;
   if (finished) {
     box.innerHTML = `<div class="kh-done"><b>🎉 أتممت ختمة التدبّر، تقبّل الله منك</b>
       <span>«كتابٌ أنزلناه إليك مباركٌ ليدّبّروا آياته وليتذكّر أولو الألباب»</span>
@@ -3856,26 +3870,26 @@ async function renderTadabburCard(){
     return;
   }
   const doneToday = t.last === todayKey();
-  const total = t.unit === "page" ? MUSHAF_PAGES : TOTAL_AYAT;
-  const doneCount = t.unit === "page" ? t.pos - 1 : t.pos;
+  const total = tadPageUnit(t.unit) ? MUSHAF_PAGES : TOTAL_AYAT;
+  const doneCount = tadPageUnit(t.unit) ? t.pos - 1 : t.pos;
   const pct = Math.floor(doneCount / total * 1000) / 10;
-  const P = tadPortion(t);
   if (typeof MUSHAF_AYAT === "undefined") {
     box.innerHTML = `<div class="kh-top"><b>🌱 ختمة التدبّر</b></div><p class="tf-loading">جارٍ تحميل المصحف…</p>`;
     try { await loadAyatData(); } catch (e) { box.innerHTML = `<div class="kh-top"><b>🌱 ختمة التدبّر</b></div><p class="tf-loading">تعذّر تحميل بيانات المصحف. تأكد من الاتصال.</p>`; return; }
   }
   buildAyatIndex(); hifzPrep();
+  const P = tadPortion(t);
   let body;
   if (P.page) {
-    body = mushafCrops([MUSHAF_AYAT[P.page][2][0]], { whole: true, noCaption: true })
-         + `<small class="hz-pg">صفحة ${toArabicDigits(P.page)} · سورة ${surahOfPage(P.page).n}</small>`;
+    body = P.pages.map(pg => mushafCrops([MUSHAF_AYAT[pg][2][0]], { whole: true, noCaption: true })
+         + `<small class="hz-pg">صفحة ${toArabicDigits(pg)} · سورة ${surahOfPage(pg).n}</small>`).join("");
   } else {
     const list = P.idx.map(i => HZA[i]);
     body = mushafCrops(list, { noCaption: true })
          + `<small class="hz-pg">${list.map(([s, a]) => "سورة " + quranSurahs[s - 1].n + " · الآية " + toArabicDigits(a)).join(" — ")} · اضغط لفتح الصفحة</small>`;
   }
   const note = lsJSON("tadNotes", {}, isObj)[tadKey(t)] || "";
-  const where = P.page ? "صفحة " + toArabicDigits(P.page) + " · سورة " + surahOfPage(P.page).n
+  const where = P.page ? (P.pages.length > 1 ? "صفحة " + toArabicDigits(P.pages[0]) + "–" + toArabicDigits(P.pages[1]) : "صفحة " + toArabicDigits(P.page)) + " · سورة " + surahOfPage(P.page).n
     : (() => { const f = HZA[P.idx[0]], l = HZA[P.idx[P.idx.length - 1]];
         return f[0] === l[0] ? "سورة " + quranSurahs[f[0] - 1].n + " " + toArabicDigits(f[1]) + (l[1] !== f[1] ? "–" + toArabicDigits(l[1]) : "")
           : "سورة " + quranSurahs[f[0] - 1].n + " " + toArabicDigits(f[1]) + " وسورة " + quranSurahs[l[0] - 1].n + " " + toArabicDigits(l[1]); })();
@@ -3921,16 +3935,14 @@ function openTadSetup(){
   openSheet("🌱 ختمة التدبّر", `
     <p class="tf-range">اختر مقدار الورد اليومي. لا يتقدّم الورد إلا عندما تضغط «تدبّرت هذا الورد»، فلا يتراكم عليك شيء.</p>
     <div class="opt-grid one">
-      <button class="opt" onclick="startTad('ayah')">آية واحدة كل يوم<small>تُختم في نحو 17 سنة</small></button>
-      <button class="opt" onclick="startTad('ayah2')">آيتان كل يوم<small>تُختم في نحو 8 سنوات ونصف</small></button>
-      <button class="opt" onclick="startTad('page')">صفحة (وجه) كل يوم<small>تُختم في نحو سنة و8 أشهر</small></button>
+      ${TAD_UNITS.map(([u, l, d]) => `<button class="opt" onclick="startTad('${u}')">${l}<small>${d}</small></button>`).join("")}
     </div>
     <div class="rp-grid"><label>البدء من صفحة <input type="number" id="tadFrom" min="1" max="604" value="1" inputmode="numeric"></label></div>`);
 }
 async function startTad(unit){
   const fromPage = clampPage(document.getElementById("tadFrom")?.value || 1);
   let pos = fromPage;
-  if (unit !== "page") {
+  if (!tadPageUnit(unit)) {
     try { await loadAyatData(); } catch (e) { pos = 0; }
     pos = 0;
     if (typeof MUSHAF_AYAT !== "undefined") {
@@ -3939,7 +3951,7 @@ async function startTad(unit){
       pos = HZA.findIndex(x => x[0] === s && x[1] === a);
     }
   }
-  saveTad({ unit, pos: Math.max(unit === "page" ? 1 : 0, pos), start: todayKey(), last: "", days: 0, streak: 0 });
+  saveTad({ unit, pos: Math.max(tadPageUnit(unit) ? 1 : 0, pos), start: todayKey(), last: "", days: 0, streak: 0 });
   closeSheet(); renderTadabburCard();
   if (typeof showToast === "function") showToast("🌱 بدأت ختمة التدبّر، بارك الله فيك");
 }
@@ -3952,7 +3964,8 @@ function tadDone(){
     t.days = (t.days || 0) + 1;
     t.last = today;
   }
-  t.pos += t.unit === "page" ? 1 : (t.unit === "ayah2" ? 2 : 1);
+  try { if (t.unit === "half") { buildAyatIndex(); hifzPrep(); } } catch (e) {}
+  t.pos += tadStep(t);
   saveTad(t); renderTadabburCard();
   if (typeof showToast === "function") showToast("✅ تقبّل الله منك");
 }
@@ -3960,9 +3973,7 @@ function openTadEdit(){
   const t = getTad(); if (!t) return;
   openSheet("تعديل ختمة التدبّر", `
     <div class="opt-grid one">
-      <button class="opt ${t.unit === "ayah" ? "on" : ""}" onclick="changeTadUnit('ayah')">آية واحدة كل يوم</button>
-      <button class="opt ${t.unit === "ayah2" ? "on" : ""}" onclick="changeTadUnit('ayah2')">آيتان كل يوم</button>
-      <button class="opt ${t.unit === "page" ? "on" : ""}" onclick="changeTadUnit('page')">صفحة (وجه) كل يوم</button>
+      ${(t.unit === "ayah2" ? [["ayah2", "آيتان كل يوم"]] : []).concat(TAD_UNITS).map(([u, l]) => `<button class="opt ${t.unit === u ? "on" : ""}" onclick="changeTadUnit('${u}')">${l}</button>`).join("")}
     </div>
     <div class="sheet-actions">
       <button onclick="tadBack()">▶ الرجوع للورد السابق</button>
@@ -3972,10 +3983,10 @@ function openTadEdit(){
 async function changeTadUnit(unit){
   const t = getTad(); if (!t || t.unit === unit) { closeSheet(); return; }
   try { await loadAyatData(); buildAyatIndex(); hifzPrep(); } catch (e) { return; }
-  if (unit === "page") {
+  if (tadPageUnit(unit) && !tadPageUnit(t.unit)) {
     const [s, a] = HZA[Math.min(t.pos, TOTAL_AYAT - 1)];
     t.pos = recite.index[s * 1000 + a];
-  } else if (t.unit === "page") {
+  } else if (!tadPageUnit(unit) && tadPageUnit(t.unit)) {
     const [s, a] = MUSHAF_AYAT[clampPage(t.pos)][2][0];
     t.pos = HZA.findIndex(x => x[0] === s && x[1] === a);
   }
@@ -3983,25 +3994,35 @@ async function changeTadUnit(unit){
 }
 function tadBack(){
   const t = getTad(); if (!t) return;
-  t.pos = Math.max(t.unit === "page" ? 1 : 0, t.pos - (t.unit === "page" ? 1 : t.unit === "ayah2" ? 2 : 1));
+  if (t.unit === "half") {   // بداية نصف الوجه السابق
+    try { buildAyatIndex(); hifzPrep(); } catch (e) { return; }
+    let i = Math.max(0, t.pos - 1);
+    const key = j => { const [s, a] = HZA[j]; return ayahPage(s, a) * 2 + ayahHalf(s, a); };
+    const k0 = key(i);
+    while (i > 0 && key(i - 1) === k0) i--;
+    t.pos = i;
+  } else {
+    t.pos = Math.max(tadPageUnit(t.unit) ? 1 : 0, t.pos - (t.unit === "page" ? 1 : t.unit === "page2" ? 2 : t.unit === "ayah2" ? 2 : 1));
+  }
   saveTad(t); closeSheet(); renderTadabburCard();
 }
 async function tadFirst(){
-  const t = getTad(); const P = tadPortion(t);
-  if (P.page) { await loadAyatData(); const [s, a] = MUSHAF_AYAT[P.page][2][0]; return [s, a, P.page]; }
+  const t = getTad();
   await loadAyatData(); buildAyatIndex(); hifzPrep();
+  const P = tadPortion(t);
+  if (P.page) { const [s, a] = MUSHAF_AYAT[P.page][2][0]; return [s, a, P.page]; }
   const [s, a] = HZA[P.idx[0]];
   return [s, a, recite.index[s * 1000 + a]];
 }
 async function tadTafsir(){
   const t = getTad(); if (!t) return;
-  if (t.unit === "page") { const [, , p] = await tadFirst(); openMushaf(p); setTimeout(openPageTafsir, 700); return; }
+  if (tadPageUnit(t.unit)) { const [, , p] = await tadFirst(); openMushaf(p); setTimeout(openPageTafsir, 700); return; }
   const [s, a] = await tadFirst(); openTafsir(s, a);
 }
 async function tadOpenMushaf(){
   const t = getTad(); if (!t) return;
   const [s, a, p] = await tadFirst();
-  if (t.unit === "page") openMushaf(p); else openMushafAtAyah(s, a);
+  if (tadPageUnit(t.unit)) openMushaf(p); else openMushafAtAyah(s, a);
 }
 async function tadListen(){
   unlockReciteAudio();
@@ -4012,8 +4033,10 @@ async function tadListen(){
     try { await loadAyatData(); } catch (e) { return; }
     buildAyatIndex(); recite.active = true;
     if (t.unit === "page") { playAyah(s, a, true); reciteTimer.mode = "page"; document.getElementById("raTimer")?.classList.add("on"); return; }
-    const n = t.unit === "ayah2" ? 2 : 1;
-    hifzPrep(); const last = HZA[Math.min(TOTAL_AYAT - 1, t.pos + n - 1)];
+    if (t.unit === "page2") { playAyah(s, a, true); return; }
+    hifzPrep();
+    const n = t.unit === "half" ? tadPortion(t).idx.length : t.unit === "ayah2" ? 2 : 1;
+    const last = HZA[Math.min(TOTAL_AYAT - 1, t.pos + n - 1)];
     if (last[0] === s) Object.assign(reciteRange, { on:true, s, from:a, to:last[1], times:1, each:1, loop:1, eachDone:1 });
     playAyah(s, a, true);
   }, 600);
@@ -4029,6 +4052,24 @@ function getHifz(){ return lsJSON("hifzPlan", null, v => isObj(v) && typeof v.un
 function saveHifz(h){ if (h) localStorage.setItem("hifzPlan", JSON.stringify(h)); else localStorage.removeItem("hifzPlan"); }
 var hifzSurahStart = null, HZA = null;   // var: تُستخدم قبل موضعها في الملف
 /* ترتيب الآيات من بيانات صفحات مصحف المدينة نفسها (بلا أي نص آخر) */
+/* نصف الوجه حسب موضع بداية الآية في صفحتها (منتصف أسطر الصفحة فعلًا، لا عدد الآيات) */
+var _pgMid = {};
+function pageMidY(p){
+  if (_pgMid[p] !== undefined) return _pgMid[p];
+  let lo = Infinity, hi = -Infinity;
+  for (const r of MUSHAF_AYAT[p][2]) { const f = r[2]; for (let i = 0; i < f.length; i += 4) { lo = Math.min(lo, f[i+2], f[i+3]); hi = Math.max(hi, f[i+2], f[i+3]); } }
+  return (_pgMid[p] = (lo + hi) / 2);
+}
+function ayahHalf(s, a){   // 0 = النصف الأعلى، 1 = النصف الأسفل (من صفحة بداية الآية)
+  buildAyatIndex();
+  const p = recite.index[s * 1000 + a];
+  if (p <= 2) return 0;   // صفحتا الفاتحة وأول البقرة قصيرتان مزخرفتان: كل واحدة منهما بقدر نصف وجه
+  const e = findAyahOnPage(p, s, a); if (!e) return 0;
+  const f = e[2];
+  return Math.min(f[2], f[3]) < pageMidY(p) ? 0 : 1;
+}
+function ayahPage(s, a){ buildAyatIndex(); return recite.index[s * 1000 + a]; }
+
 function hifzPrep(){
   if (hifzSurahStart) return;
   HZA = []; const seen = new Set();
@@ -4057,9 +4098,11 @@ function hifzNew(h, seq){
     const pg = hifzPageOf(seq, h.pos);
     let end = h.pos;
     while (end < seq.length && hifzPageOf(seq, end) === pg) end++;
-    if (h.unit === "half") {
-      const atStart = h.pos === 0 || hifzPageOf(seq, h.pos - 1) !== pg;
-      if (atStart) end = h.pos + Math.ceil((end - h.pos) / 2);
+    if (h.unit === "half") {   // الآيات المتتالية من النصف نفسه (الأعلى أو الأسفل) في الوجه
+      const [s0, a0] = HZA[seq[h.pos]]; const hf = ayahHalf(s0, a0);
+      let e2 = h.pos + 1;
+      while (e2 < end && ayahHalf(...HZA[seq[e2]]) === hf) e2++;
+      end = e2;
     }
     return [h.pos, end];
   }
@@ -4143,7 +4186,7 @@ function hifzMushafCrops(seq, from, to){
   return mushafCrops(list);
 }
 function hifzUnitLabel(n){ return n === "page" ? "وجه يوميًا" : n === "half" ? "نصف وجه يوميًا" : toArabicDigits(n) + " آيات يوميًا"; }
-const HIFZ_UNITS = [[3,"٣ آيات"],[5,"٥ آيات"],[7,"٧ آيات"],[10,"١٠ آيات"],[15,"١٥ آية"],["half","نصف وجه"],["page","وجه كامل (صفحة)"]];
+const HIFZ_UNITS = [["half","نصف وجه"],["page","وجه كامل (صفحة)"],[3,"٣ آيات"],[5,"٥ آيات"],[7,"٧ آيات"],[10,"١٠ آيات"],[15,"١٥ آية"]];
 function hifzUnitOptions(sel){ return HIFZ_UNITS.map(([v, t]) => `<option value="${v}" ${String(v) === String(sel) ? "selected" : ""}>${t}</option>`).join(""); }
 function readHifzUnit(id){ const v = document.getElementById(id).value; return isNaN(+v) ? v : +v; }
 
@@ -4234,7 +4277,7 @@ function openHifzSetup(){
         </select></label>
       <label>البداية من سورة <select id="hzFrom">${hifzSurahOptions(114)}</select></label>
       <label>الحفظ الجديد كل يوم
-        <select id="hzUnit">${hifzUnitOptions(5)}</select></label>
+        <select id="hzUnit">${hifzUnitOptions("half")}</select></label>
       <label>المراجعة البعيدة كل يوم
         <select id="hzFar"><option value="1">صفحة واحدة</option><option value="2" selected>صفحتان</option><option value="4">٤ صفحات</option><option value="10">نصف جزء</option></select></label>
       <label>سور أحفظها مسبقًا من البداية <select id="hzPre">${Array.from({ length: 41 }, (_, i) => `<option value="${i}">${i ? toArabicDigits(i) + " سورة" : "لا شيء"}</option>`).join("")}</select></label>
