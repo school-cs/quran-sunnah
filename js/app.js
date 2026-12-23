@@ -1574,7 +1574,7 @@ function renderItemList(container, items, opts = {}){
 let favTab = "all";
 function favHadithLabel(text){
   const nz = x => normalizeAr(x).replace(/\s+/g, " ").trim().slice(0, 80); const n = nz(text);
-  const pages = [["fadail", "فضائل الأعمال"], ["adab", "الأخلاق والآداب"], ["tarhib", "التحذير والترهيب"]];
+  const pages = [["fadail", "فضائل الأعمال"], ["adab", "الأخلاق والآداب"], ["tarhib", "المنهيات"]];
   for (const [k, name] of pages) {
     const D = HPAGES[k].data();
     for (const c of D) for (const it of c.items) if (nz(it.text) === n) return ["حديث", name, k === "tarhib" ? "" : c.title].filter(Boolean).join(" · ");
@@ -1644,7 +1644,7 @@ function buildSearchIndex(){
     list.forEach(z => add(z.text, `التكرار: ${z.repeat}`, type));
   });
   // الأحاديث من البيانات مباشرة (حتى لو لم تُفتح صفحاتها بعد)
-  [["fadail", "فضائل الأعمال"], ["adab", "الأخلاق والآداب"], ["tarhib", "التحذير والترهيب"]].forEach(([k, name]) => {
+  [["fadail", "فضائل الأعمال"], ["adab", "الأخلاق والآداب"], ["tarhib", "المنهيات"]].forEach(([k, name]) => {
     HPAGES[k].data().forEach(c => c.items.forEach(it => add(it.text, it.ref, ["حديث", name, k === "tarhib" ? "" : c.title].filter(Boolean).join(" · "))));
   });
   asmaAllah.forEach(a => add(`${a.name}\n${a.description}`, "شرح السعدي", "أسماء الله الحسنى"));
@@ -2418,7 +2418,7 @@ document.querySelectorAll(".hadith-card").forEach(card => {
     source: srcEl ? srcEl.textContent.trim() : ""
   })));
   const secEl = card.closest(".fadail-section");
-  const pageName = { "fsec-": "فضائل الأعمال", "asec-": "الأخلاق والآداب", "tsec-": "التحذير والترهيب" }[(secEl && secEl.id || "").slice(0, 5)] || "";
+  const pageName = { "fsec-": "فضائل الأعمال", "asec-": "الأخلاق والآداب", "tsec-": "المنهيات" }[(secEl && secEl.id || "").slice(0, 5)] || "";
   const secTitle = secEl && secEl.querySelector(".fs-title") && secEl.id.slice(0, 5) !== "tsec-" ? secEl.querySelector(".fs-title").textContent : "";
   tools.appendChild(makeStar({
     text: textEl.textContent.replace(/\s+/g, " ").trim(),
