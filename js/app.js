@@ -3692,6 +3692,13 @@ function daysBetween(a, b){ return Math.round((new Date(b + "T12:00") - new Date
 function getKhatma(){ return lsJSON("khatma", null, v => isObj(v) && v.days > 0 && typeof v.reached === "number" && typeof v.start === "string"); }
 function saveKhatma(k){ if (k) localStorage.setItem("khatma", JSON.stringify(k)); else localStorage.removeItem("khatma"); }
 
+/* سجل أيام إنجاز الورد لكل خطة (لتقويم الشهر). الخطط القديمة: يبدأ السجل من آخر يوم معروف */
+function planLog(o, key, field){
+  field = field || "log";
+  if (!Array.isArray(o[field])) o[field] = field === "log" && o.last ? [o.last] : [];
+  if (!o[field].includes(key)) o[field].push(key);
+  o[field] = o[field].slice(-400);
+}
 function khatmaStatus(k){
   const day = Math.min(k.days, daysBetween(k.start, todayKey()) + 1);   // اليوم الحالي من الخطة
   const targetEnd = Math.min(MUSHAF_PAGES, Math.ceil(MUSHAF_PAGES * day / k.days));
@@ -3730,6 +3737,7 @@ function renderKhatmaCard(){
     <div class="kh-actions">
       <button class="primary" onclick="openMushaf(${Math.min(MUSHAF_PAGES, k.reached + 1)})">📖 اقرأ وردك</button>
       <button onclick="openKhatmaEdit()">تعديل</button>
+      <button onclick="openPlanCal('khatma')">📆 السجل</button>
     </div>`;
 }
 
@@ -3760,6 +3768,7 @@ function openKhatmaEdit(){
 function setKhatmaReached(){
   const k = getKhatma(); if (!k) return;
   k.reached = Math.max(0, Math.min(MUSHAF_PAGES, parseInt(document.getElementById("khReached").value, 10) || 0));
+  if (k.reached >= khatmaStatus(k).targetEnd) planLog(k, todayKey());
   saveKhatma(k); closeSheet(); renderKhatmaCard();
 }
 function confirmKhatmaReset(){
@@ -3769,8 +3778,10 @@ function confirmKhatmaReset(){
 function khatmaOnPage(p){
   const k = getKhatma(); if (!k || k.reached >= MUSHAF_PAGES) return;
   if (p > k.reached && p <= k.reached + 2) {
-    k.reached = p; saveKhatma(k);
+    k.reached = p;
     const st = khatmaStatus(k);
+    if (k.reached >= st.targetEnd) planLog(k, todayKey());
+    saveKhatma(k);
     if (p === st.targetEnd && typeof showToast === "function") showToast("✅ أتممت ورد اليوم، تقبّل الله منك");
     if (p === MUSHAF_PAGES && typeof showToast === "function") showToast("🎉 أتممت الختمة، تقبّل الله منك");
   }
@@ -4040,6 +4051,7 @@ async function renderTadabburCard(){
     <div class="kh-actions">
       <button class="primary" onclick="openTadToday()">🌱 افتح ورد التدبّر</button>
       <button onclick="openTadEdit()">تعديل</button>
+      <button onclick="openPlanCal('tad')">📆 السجل</button>
     </div>`;
   tadFullHtml = `
     <div class="kh-top"><b>🌱 ختمة التدبّر · ${tadUnitLabel(t.unit, t)}</b><small>${t.days ? t.days + " يوم" + (t.streak > 1 ? " · 📆 " + t.streak + " متتالية" : "") : ""}</small></div>
@@ -4104,6 +4116,7 @@ function tadDone(){
     const y = new Date(); y.setDate(y.getDate() - 1);
     t.streak = t.last === todayKey(y) ? (t.streak || 0) + 1 : 1;
     t.days = (t.days || 0) + 1;
+    planLog(t, today);
     t.last = today;
   }
   try { if (!tadPageUnit(t.unit)) { buildAyatIndex(); hifzPrep(); } } catch (e) {}
@@ -4411,6 +4424,7 @@ async function renderHifzCard(){
     <div class="kh-actions">
       <button class="primary" onclick="openHifzToday()">📗 افتح ورد الحفظ</button>
       <button onclick="openHifzEdit()">تعديل</button>
+      <button onclick="openPlanCal('hifz')">📆 السجل</button>
     </div>`;
   hifzFullHtml = `
     <div class="kh-top"><b>📗 خطة الحفظ · ${hifzUnitLabel(h.unit)}</b><small>${h.days ? toArabicDigits(h.days) + " يوم" + (h.streak > 1 ? " · 📆 " + toArabicDigits(h.streak) + " متتالية" : "") : ""}</small></div>
@@ -4418,7 +4432,6 @@ async function renderHifzCard(){
     <div class="kh-row kh-range">حفظت ${toArabicDigits(memorized)} آية (${pct}٪ من القرآن)</div>
     ${doneToday ? `<div class="td-done">✅ أتممت ورد اليوم، بارك الله فيك. هذا ورد الغد إن أحببت أن تتقدّم:</div>` : ""}
     <div class="hz-h">الحفظ الجديد · ${hifzRangeLabel(seq, nw[0], nw[1])}</div>
-    <button class="hz-test-btn" onclick="hifzTestToggle(this)">🙈 اختبار الحفظ: أخفِ الآيات</button>
     <div class="hz-new">${ayat}</div>
     <div class="td-tools">
       <button onclick="hifzListen('new')">🎧 استمع وكرّر</button>
@@ -4427,8 +4440,8 @@ async function renderHifzCard(){
     </div>
     ${revBlock("المراجعة القريبة (آخر ما حفظت)", rec, "rec")}
     ${revBlock("المراجعة البعيدة (من محفوظك القديم)", far, "far")}
-    <div class="kh-actions">
-      <button class="primary" onclick="hifzDone()">✅ حفظت ورد اليوم وراجعت</button>
+    <div class="kh-actions hz-flow" id="hzFlow">
+      <button class="primary" onclick="hifzTestStart()">🙈 حفظت، اختبرني</button>
     </div>`;
   if (hifzSheetOpen()) openHifzToday();
 }
@@ -4487,6 +4500,7 @@ function hifzDone(){
     const y = new Date(); y.setDate(y.getDate() - 1);
     h.streak = h.last === todayKey(y) ? (h.streak || 0) + 1 : 1;
     h.days = (h.days || 0) + 1;
+    planLog(h, today);
     h.last = today;
   }
   h.hist = (h.hist || []).concat([nw]).slice(-30);
@@ -5272,6 +5286,72 @@ async function renderShareCanvas(o){
 /* =========================================================
    🙈 اختبار الحفظ: تغطية الآيات ثم كشفها بلمسة
    ========================================================= */
+/* اختبار الحفظ قبل التسجيل: تُغطّى آيات الحفظ الجديد، يقرأ من حفظه، ثم يُظهرها ويقيّم نفسه */
+function hifzTestStart(){
+  const box = document.querySelector("#sheetBody .hz-new"), flow = document.getElementById("hzFlow");
+  if (!box || !flow) return;
+  box.classList.add("hz-test");
+  box.querySelectorAll(".mcrop").forEach(m => m.classList.remove("revealed"));
+  flow.innerHTML = `<p class="hz-q">اقرأ الآيات من حفظك، ثم اضغط «إظهار» وقارن. ويمكنك إظهار آية واحدة بالضغط عليها.</p>
+    <button class="primary" onclick="hifzTestReveal()">👁️ إظهار الآيات</button>`;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function hifzTestReveal(){
+  const box = document.querySelector("#sheetBody .hz-new"), flow = document.getElementById("hzFlow");
+  if (box) box.querySelectorAll(".mcrop").forEach(m => m.classList.add("revealed"));
+  if (!flow) return;
+  flow.innerHTML = `<p class="hz-q">كيف كان حفظك؟</p>
+    <button class="primary" onclick="hifzDone()">✅ أتقنته</button>
+    <button onclick="hifzNeedReview()">🔁 أحتاج مراجعة</button>`;
+}
+function hifzNeedReview(){
+  const h = getHifz(); if (!h) return;
+  planLog(h, todayKey(), "rlog");
+  saveHifz(h);
+  const box = document.querySelector("#sheetBody .hz-new");
+  if (box) box.classList.remove("hz-test");
+  const flow = document.getElementById("hzFlow");
+  if (flow) flow.innerHTML = `<p class="hz-q">يبقى المقطع نفسه ورد الغد، فراجعه بتمهّل. بارك الله فيك.</p>
+    <button onclick="hifzTestStart()">🙈 اختبرني مرة أخرى</button>`;
+  if (typeof showToast === "function") showToast("🔁 يبقى المقطع للمراجعة، يسّر الله لك");
+}
+/* تقويم الشهر لكل خطة: ✓ يوم أُنجز فيه الورد، ودائرة يوم مراجعة الحفظ. لا لون للأيام الفارغة */
+var planCalState = { kind: "", y: 0, m: 0 };
+function openPlanCal(kind, y, m){
+  const now = new Date();
+  if (y === undefined) { y = now.getFullYear(); m = now.getMonth(); }
+  if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+  planCalState = { kind, y, m };
+  const o = kind === "khatma" ? getKhatma() : kind === "tad" ? getTad() : getHifz();
+  if (!o) return;
+  const log = new Set(Array.isArray(o.log) ? o.log : (o.last ? [o.last] : []));
+  const rlog = new Set(Array.isArray(o.rlog) ? o.rlog : []);
+  const first = new Date(y, m, 1), nDays = new Date(y, m + 1, 0).getDate();
+  const lead = (first.getDay() + 1) % 7;   // الأسبوع يبدأ بالسبت
+  const today = todayKey();
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += `<span class="pc-d pc-empty"></span>`;
+  let cnt = 0;
+  for (let d = 1; d <= nDays; d++) {
+    const key = todayKey(new Date(y, m, d));
+    const done = log.has(key), rev = !done && rlog.has(key);
+    if (done) cnt++;
+    cells += `<span class="pc-d${done ? " pc-done" : ""}${rev ? " pc-rev" : ""}${key === today ? " pc-today" : ""}"><b>${toArabicDigits(d)}</b>${done ? "<i>✓</i>" : rev ? "<i>↻</i>" : ""}</span>`;
+  }
+  const months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const title = kind === "khatma" ? "📆 سجل الختمة" : kind === "tad" ? "📆 سجل التدبّر" : "📆 سجل الحفظ";
+  const isNow = y === now.getFullYear() && m === now.getMonth();
+  openSheet(title, `<div class="plan-cal">
+    <div class="pc-nav">
+      <button aria-label="الشهر السابق" onclick="openPlanCal('${kind}', ${y}, ${m - 1})">›</button>
+      <b>${months[m]} ${toArabicDigits(y)}</b>
+      <button aria-label="الشهر التالي" ${isNow ? "disabled" : ""} onclick="openPlanCal('${kind}', ${y}, ${m + 1})">‹</button>
+    </div>
+    <div class="pc-grid">${(typeof currentLang === "function" && currentLang() === "en" ? ["Sa","Su","Mo","Tu","We","Th","Fr"] : ["س","ح","ن","ث","ر","خ","ج"]).map(w => `<span class="pc-w">${w}</span>`).join("")}${cells}</div>
+    <p class="pc-sum">${cnt ? "أنجزت الورد في " + toArabicDigits(cnt) + (cnt === 1 ? " يوم" : cnt === 2 ? " يومين" : cnt <= 10 ? " أيام" : " يومًا") + " هذا الشهر" : "لا أيام مسجّلة في هذا الشهر بعد"}</p>
+    <p class="pc-key"><span><i class="k-done">✓</i> أنجزت الورد</span>${kind === "hifz" ? `<span><i class="k-rev">↻</i> يوم مراجعة</span>` : ""}</p>
+  </div>`);
+}
 function hifzTestToggle(btn){
   const box = btn.parentElement.querySelector(".hz-new");
   if (!box) return;

@@ -2334,3 +2334,27 @@ body.night .sp-fadl.on{ color:#f3d98b; background:rgba(212,160,23,.18); }
 .app-dlg-btns .app-dlg-yes{ background:var(--accent); color:#fff; border-color:transparent; }
 .app-dlg-btns .app-dlg-yes.danger{ background:#b91c1c; }
 @keyframes dlgIn{ from{ opacity:0; } to{ opacity:1; } }
+
+/* اختبار الحفظ قبل التسجيل */
+.hz-flow{ flex-wrap:wrap; }
+.hz-flow .hz-q{ flex-basis:100%; margin:4px 0 2px; font-size:14px; line-height:1.8; opacity:.85; text-align:center; }
+/* تقويم الخطط */
+.plan-cal{ max-width:420px; margin:0 auto; }
+.pc-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.pc-nav button{ width:40px; height:40px; border-radius:12px; font-size:20px; padding:0; }
+.pc-nav button:disabled{ opacity:.35; }
+.pc-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.pc-w{ text-align:center; font-size:12px; opacity:.6; padding-bottom:2px; }
+.pc-d{ position:relative; aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:10px; background:rgba(15,118,110,.05); font-size:13px; min-width:0; }
+.pc-d b{ font-weight:500; line-height:1.2; }
+.pc-d i{ font-style:normal; font-size:12px; line-height:1; color:#0f766e; font-weight:700; }
+.pc-empty{ background:none; }
+.pc-done{ background:rgba(15,118,110,.16); }
+.pc-rev i{ color:#b45309; }
+.pc-today{ box-shadow:inset 0 0 0 2px #0f766e; }
+.pc-sum{ text-align:center; margin:12px 0 4px; font-weight:600; }
+.pc-key{ display:flex; justify-content:center; gap:16px; font-size:13px; opacity:.75; margin:0; }
+.pc-key i{ font-style:normal; font-weight:700; color:#0f766e; } .pc-key .k-rev{ color:#b45309; }
+body.night .pc-d{ background:rgba(94,234,212,.06); } body.night .pc-done{ background:rgba(94,234,212,.18); }
+body.night .pc-d i, body.night .pc-key i{ color:#5eead4; } body.night .pc-rev i, body.night .pc-key .k-rev{ color:#fbbf24; }
+body.night .pc-today{ box-shadow:inset 0 0 0 2px #5eead4; }
