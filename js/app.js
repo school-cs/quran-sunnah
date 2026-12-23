@@ -3039,7 +3039,9 @@ function mushafLineModels(p){
   const slopes = fits.filter(f => f && f.m !== null).map(f => f.m).sort((x, y) => x - y);
   const pageM = slopes.length ? slopes[Math.floor(slopes.length / 2)] : 0;   // ميل الصفحة (الوسيط)
   // ميل واحد للصفحة كلها (الصفحة المصوّرة تميل كتلةً واحدة)
-  const m = Math.max(-0.05, Math.min(0.05, pageM));
+  // الميل المقيس من صورة الصفحة أدق من بيانات المواضع (إن وُجد)
+  const IL = typeof MUSHAF_LINES !== "undefined" ? MUSHAF_LINES[p] : null;
+  const m = IL ? IL[0] : Math.max(-0.05, Math.min(0.05, pageM));
   // بعد إزالة الميل تتجمّع أجزاء السطر الواحد متقاربة، ثم نجمعها أسطرًا (بلا خلط سطرين)
   const vals = pts.map(q => ({ v: q.y - m * (q.x - 500), w: q.w })).sort((x, y) => x.v - y.v);
   let cl = [], cur = [];
@@ -3060,7 +3062,9 @@ function mushafLineModels(p){
       if (Math.min(up, dn) < dy * 0.75) { join(i, up <= dn ? i - 1 : i + 1); changed = true; break; }
     }
   }
-  const out = cl.map(g => ({ c: wmed(g), m }));   // وسيط موزون: لا يتأثر بأشكال الحروف الصاعدة والنازلة
+  // محور كل سطر: من الصورة إن وُجد سطر مقيس قريب، وإلا الوسيط الموزون من البيانات
+  const snap = c => { if (!IL) return c; let b = c, bd = dy * 0.45; IL[1].forEach(v => { const e = Math.abs(v - c); if (e < bd) { bd = e; b = v; } }); return b; };
+  const out = cl.map(g => ({ c: snap(wmed(g)), m }));   // وسيط موزون: لا يتأثر بأشكال الحروف الصاعدة والنازلة
   return (_lineModels[p] = out);
 }
 /* أسطر الآية كما في البيانات: الأجزاء مرتبة من اليسار لليمين داخل السطر، وبداية سطر جديد حين يعود x للخلف */
