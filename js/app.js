@@ -2941,7 +2941,13 @@ function loadAyatData(){
   ayatLoading = new Promise((res, rej) => {
     const sc = document.createElement("script");
     sc.src = "js/mushaf-ayat.js";
-    sc.onload = () => res();
+    sc.onload = () => {
+      // ميل الأسطر المقيس من الصور: ملف مستقل يتحدّث مع كل إصدار، وإن تعذّر يعمل التلوين بالطريقة السابقة
+      const sl = document.createElement("script");
+      sl.src = "js/mushaf-lines.js";
+      sl.onload = sl.onerror = () => { for (const k in _lineModels) delete _lineModels[k]; res(); };
+      document.head.appendChild(sl);
+    };
     sc.onerror = () => { ayatLoading = null; rej(); };
     document.head.appendChild(sc);
   });
