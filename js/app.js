@@ -2548,10 +2548,15 @@ function updateQuranTiles(){
   const k = getKhatma();
   if (!k) set("qtKhatmaInfo", "ابدأ");
   else { const st = khatmaStatus(k); set("qtKhatmaInfo", st.done ? "تمّت ✓" : toArabicDigits(Math.round(+st.pct)) + "٪"); }
+  // التدبّر والحفظ: حالة اليوم أولًا (أُنجز / ينتظر)، ثم التقدّم
   const t = getTad();
-  set("qtTadInfo", t ? toArabicDigits(Math.floor((tadPageUnit(t.unit) ? (t.pos - 1) / MUSHAF_PAGES : t.pos / TOTAL_AYAT) * 100)) + "٪" : "ابدأ");
+  if (!t) set("qtTadInfo", "ابدأ");
+  else if (t.last === todayKey()) set("qtTadInfo", "✓ اليوم");
+  else { const pc = Math.floor((tadPageUnit(t.unit) ? (t.pos - 1) / MUSHAF_PAGES : t.pos / TOTAL_AYAT) * 100); set("qtTadInfo", pc > 0 ? "ورد اليوم · " + toArabicDigits(pc) + "٪" : "ورد اليوم"); }
   const h = getHifz();
-  set("qtHifzInfo", h ? toArabicDigits(h.pos) + " آية" : "ابدأ");
+  if (!h) set("qtHifzInfo", "ابدأ");
+  else if (h.last === todayKey()) set("qtHifzInfo", "✓ اليوم");
+  else set("qtHifzInfo", "ورد اليوم");
 }
 
 function setMushafTab(t){
@@ -3010,34 +3015,83 @@ function mushafLineCenters(p){
   const out = gs.map(med);
   return (_lineCache[p] = out);
 }
+/* نموذج كل سطر في الصفحة: خط مستقيم y = c + m·(x−500) مُطابَق على كل أجزاء السطر
+   (صفحات المصحف مصوّرة فقد يميل السطر قليلًا، فيتبع التظليل ميل السطر نفسه بلا تعرّج) */
+var _lineModels = {};
+function mushafLineModels(p){
+  if (_lineModels[p]) return _lineModels[p];
+  const d = MUSHAF_AYAT[p]; if (!d) return [];
+  const dy = d[1], pts = [];
+  d[2].forEach(it => { const f = it[2]; for (let i = 0; i < f.length; i += 4) {
+    const L = Math.max(1, f[i+1] - f[i]); pts.push({ x: (f[i] + f[i+1]) / 2, y: (f[i+2] + f[i+3]) / 2, w: L });
+  } });
+  const centers = mushafLineCenters(p);
+  const groups = centers.map(() => []);
+  pts.forEach(pt => { let bi = -1, bd = Infinity; centers.forEach((c, i) => { const e = Math.abs(c - pt.y); if (e < bd) { bd = e; bi = i; } }); if (bi >= 0 && bd <= dy * 0.7) groups[bi].push(pt); });
+  const fit = g => {   // انحدار موزون بطول الأجزاء
+    let W = 0, X = 0, Y = 0; g.forEach(q => { W += q.w; X += q.w * q.x; Y += q.w * q.y; });
+    const mx = X / W, my = Y / W; let sxx = 0, sxy = 0;
+    g.forEach(q => { sxx += q.w * (q.x - mx) ** 2; sxy += q.w * (q.x - mx) * (q.y - my); });
+    const span = Math.max(...g.map(q => q.x)) - Math.min(...g.map(q => q.x));
+    return { mx, my, m: sxx > 0 && span >= 300 ? sxy / sxx : null };
+  };
+  const fits = groups.map(g => g.length ? fit(g) : null);
+  const slopes = fits.filter(f => f && f.m !== null).map(f => f.m).sort((x, y) => x - y);
+  const pageM = slopes.length ? slopes[Math.floor(slopes.length / 2)] : 0;   // ميل الصفحة (الوسيط)
+  // ميل واحد للصفحة كلها (الصفحة المصوّرة تميل كتلةً واحدة)، وارتفاع كل سطر من بياناته هو
+  const m = Math.max(-0.05, Math.min(0.05, pageM));
+  const out = centers.map((c, i) => {
+    const g = groups[i]; if (!g.length) return { c, m };
+    const vals = g.map(q => ({ v: q.y - m * (q.x - 500), w: q.w })).sort((x, y) => x.v - y.v);
+    const W = vals.reduce((t, q) => t + q.w, 0); let acc = 0, med = vals[0].v;
+    for (const q of vals) { acc += q.w; if (acc >= W / 2) { med = q.v; break; } }   // وسيط موزون: لا يتأثر بأشكال الحروف
+    return { c: med, m };
+  });
+  return (_lineModels[p] = out);
+}
+/* أشرطة تظليل آية في صفحة: شريط مستقيم واحد لكل سطر، على ميل السطر */
+function ayahBands(p, f){
+  const d = MUSHAF_AYAT[p], dy = d[1], lines = mushafLineModels(p);
+  const rows = new Map();
+  for (let i = 0; i < f.length; i += 4) {
+    const [l, r, yl, yr] = [f[i], f[i+1], f[i+2], f[i+3]];
+    const x = (l + r) / 2, y = (yl + yr) / 2;
+    let bi = -1, bd = Infinity;
+    lines.forEach((L, k) => { const e = Math.abs(L.c + L.m * (x - 500) - y); if (e < bd) { bd = e; bi = k; } });
+    const key = bd <= dy * 0.7 ? "L" + bi : "Y" + Math.round(y);
+    const row = rows.get(key) || { l: Infinity, r: -Infinity, line: bd <= dy * 0.7 ? lines[bi] : { c: y, m: 0, raw: true }, y };
+    row.l = Math.min(row.l, l); row.r = Math.max(row.r, r);
+    rows.set(key, row);
+  }
+  const bh = dy * 0.9;
+  return [...rows.values()].map(row => {
+    const L = row.line, l = row.l - 4, r = row.r + 4, cx = (l + r) / 2;
+    const cy = L.raw ? row.y : L.c + L.m * (cx - 500);
+    const ang = Math.atan(L.m) * 180 / Math.PI;
+    const half = (r - l) / 2 * Math.abs(Math.sin(Math.atan(L.m)));
+    return { x: l, w: Math.max(8, r - l), cx, cy, h: bh, ang, top: cy - bh / 2 - half, bottom: cy + bh / 2 + half };
+  });
+}
+function bandRectSvg(b, cls){
+  return `<rect x="${b.x.toFixed(1)}" y="${(b.cy - b.h / 2).toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" rx="6" ry="6"${cls ? ` class="${cls}"` : ""} transform="rotate(${b.ang.toFixed(3)} ${b.cx.toFixed(1)} ${b.cy.toFixed(1)})"/>`;
+}
+
 function highlightAyah(s, a){
   clearHighlight();
   const item = findAyahOnPage(mushafPage, s, a);
   const svg = document.getElementById("mrHl");
   if (!item || !svg) return;
-  const dy = MUSHAF_AYAT[mushafPage][1], hd = dy * 0.47, f = item[2];
   let top = Infinity, bottom = -Infinity;
-  // تظليل أفقي مستقيم: تُجمع أجزاء الآية في كل سطر في شريط واحد على محور السطر الموحّد في الصفحة
-  const bh = dy * 0.9;
-  const lines = mushafLineCenters(mushafPage);
-  const snap = y => { let best = y, d = Infinity; for (const c of lines) { const e = Math.abs(c - y); if (e < d) { d = e; best = c; } } return d <= dy * 0.7 ? best : y; };
-  const rows = new Map();
-  for (let i = 0; i < f.length; i += 4) {
-    const [l, r, yl, yr] = [f[i], f[i+1], f[i+2], f[i+3]];
-    const yc = snap((yl + yr) / 2);
-    const k = Math.round(yc);
-    const row = rows.get(k) || { l: Infinity, r: -Infinity, y: yc };
-    row.l = Math.min(row.l, l); row.r = Math.max(row.r, r);
-    rows.set(k, row);
-  }
-  rows.forEach(row => {
+  // تظليل مستقيم: شريط واحد لكل سطر يتبع ميل السطر في الصفحة المصوّرة
+  ayahBands(mushafPage, item[2]).forEach(b => {
     const rc = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rc.setAttribute("x", row.l - 4); rc.setAttribute("width", Math.max(8, row.r - row.l + 8));
-    rc.setAttribute("y", row.y - bh / 2); rc.setAttribute("height", bh);
+    rc.setAttribute("x", b.x); rc.setAttribute("width", b.w);
+    rc.setAttribute("y", b.cy - b.h / 2); rc.setAttribute("height", b.h);
     rc.setAttribute("rx", 6); rc.setAttribute("ry", 6);
+    rc.setAttribute("transform", `rotate(${b.ang} ${b.cx} ${b.cy})`);
     rc.setAttribute("class", "hl-in");
     svg.appendChild(rc);
-    top = Math.min(top, row.y - bh / 2); bottom = Math.max(bottom, row.y + bh / 2);
+    top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom);
   });
   // في وضع التكبير: نحرّك الصفحة لتبقى الآية ظاهرة
   const r = document.getElementById("mushafReader");
@@ -3323,6 +3377,33 @@ function closeSheet(){
   if (tafsirState.open) { tafsirState.open = false; if (!recite.active) clearHighlight(); else if (recite.phase === "ayah") highlightAyah(recite.s, recite.a); }
 }
 function escHtml(t){ return String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+
+/* 💬 نافذة تأكيد داخل التطبيق (بدل نافذة المتصفح التي تُظهر عنوان الموقع) */
+function appDialog(msg, opts = {}){
+  document.querySelector(".app-dlg")?.remove();
+  const T = x => (typeof tr === "function" ? tr(x) : x);
+  const d = document.createElement("div");
+  d.className = "app-dlg";
+  d.innerHTML = `<div class="app-dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="appDlgMsg">
+      <p id="appDlgMsg"></p>
+      <div class="app-dlg-btns">
+        ${opts.cancel === false ? "" : `<button class="app-dlg-no"></button>`}
+        <button class="app-dlg-yes ${opts.danger ? "danger" : ""}"></button>
+      </div></div>`;
+  d.querySelector("#appDlgMsg").textContent = T(msg);
+  d.querySelector(".app-dlg-yes").textContent = T(opts.yes || "حسنًا");
+  const no = d.querySelector(".app-dlg-no"); if (no) no.textContent = T(opts.no || "تراجع");
+  const close = () => { d.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") { close(); opts.onNo && opts.onNo(); } };
+  d.querySelector(".app-dlg-yes").onclick = () => { close(); opts.onYes && opts.onYes(); };
+  if (no) no.onclick = () => { close(); opts.onNo && opts.onNo(); };
+  d.onclick = e => { if (e.target === d && opts.cancel !== false) { close(); opts.onNo && opts.onNo(); } };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(d);
+  (no || d.querySelector(".app-dlg-yes")).focus();
+}
+function appConfirm(msg, yes, onYes){ appDialog(msg, { yes, onYes, danger: true }); }
+function appAlert(msg, onOk){ appDialog(msg, { cancel: false, onYes: onOk }); }
 
 /* =========================================================
    📘 تفسير السعدي
@@ -3629,7 +3710,7 @@ function openKhatmaEdit(){
     <div class="rp-grid"><label>قرأت حتى صفحة <input type="number" id="khReached" min="0" max="604" value="${k.reached}" inputmode="numeric"></label></div>
     <div class="sheet-actions">
       <button class="primary" onclick="setKhatmaReached()">حفظ</button>
-      <button onclick="if(confirmKhatmaReset())closeSheet()">إلغاء الختمة</button>
+      <button onclick="confirmKhatmaReset()">إلغاء الختمة</button>
     </div>`);
 }
 function setKhatmaReached(){
@@ -3638,8 +3719,7 @@ function setKhatmaReached(){
   saveKhatma(k); closeSheet(); renderKhatmaCard();
 }
 function confirmKhatmaReset(){
-  if (!confirm(typeof tr === "function" ? tr("هل تريد إلغاء الختمة الحالية؟") : "هل تريد إلغاء الختمة الحالية؟")) return false;
-  saveKhatma(null); renderKhatmaCard(); return true;
+  appConfirm("هل تريد إلغاء الختمة الحالية؟", "نعم، ألغِ الختمة", () => { saveKhatma(null); renderKhatmaCard(); closeSheet(); });
 }
 /* يُستدعى عند فتح أي صفحة: نحسب القراءة بالترتيب فقط (لا يُحسب القفز بعيدًا) */
 function khatmaOnPage(p){
@@ -3997,7 +4077,7 @@ function openTadEdit(){
     ${tadCountBlock("changeTadUnit", tadPageUnit(t.unit) || t.unit === "half" ? 3 : tadN(t))}
     <div class="sheet-actions">
       <button onclick="tadBack()">▶ الرجوع للورد السابق</button>
-      <button onclick="if(confirm(tr('هل تريد إلغاء ختمة التدبّر؟'))){saveTad(null);closeSheet();renderTadabburCard();}">إلغاء ختمة التدبّر</button>
+      <button onclick="appConfirm('هل تريد إلغاء ختمة التدبّر؟','نعم، ألغِ الختمة',()=>{saveTad(null);closeSheet();renderTadabburCard();})">إلغاء ختمة التدبّر</button>
     </div>`);
 }
 async function changeTadUnit(unit){
@@ -4210,12 +4290,10 @@ function mushafCrops(list, opts = {}){
     const hd = dy * 0.47;
     let top = Infinity, bottom = -Infinity, polys = "";
     items.forEach(([s, a]) => {
-      const f = findAyahOnPage(p, s, a)[2];
-      for (let i = 0; i < f.length; i += 4) {
-        const [l, r, yl, yr] = [f[i], f[i+1], f[i+2], f[i+3]];
-        polys += `<polygon points="${l},${yl-hd} ${r},${yr-hd} ${r},${yr+hd} ${l},${yl+hd}"/>`;
-        top = Math.min(top, yl - hd, yr - hd); bottom = Math.max(bottom, yl + hd, yr + hd);
-      }
+      ayahBands(p, findAyahOnPage(p, s, a)[2]).forEach(b => {
+        polys += bandRectSvg(b);
+        top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom);
+      });
     });
     if (opts.whole) { top = 0; bottom = H; }
     top = Math.max(0, top - dy * 0.35); bottom = Math.min(H, bottom + dy * 0.35);
@@ -4343,7 +4421,7 @@ async function startHifz(){
   const unit = readHifzUnit("hzUnit");
   const farPages = +document.getElementById("hzFar").value;
   const pre = +document.getElementById("hzPre").value;
-  try { await loadAyatData(); buildAyatIndex(); } catch (e) { alert("تعذّر تحميل بيانات المصحف. تأكد من الاتصال."); return; }
+  try { await loadAyatData(); buildAyatIndex(); } catch (e) { appAlert("تعذّر تحميل بيانات المصحف. تأكد من الاتصال."); return; }
   hifzPrep();
   const h = { dir, from, unit, farPages, pos: 0, far: 0, hist: [], start: todayKey(), last: "", days: 0, streak: 0 };
   if (pre) {   // السور المحفوظة مسبقًا تدخل في المراجعة البعيدة
@@ -4413,7 +4491,7 @@ function openHifzEdit(){
     <div class="sheet-actions">
       <button class="primary" onclick="saveHifzEdit()">حفظ التعديل</button>
       <button onclick="hifzBack()">▶ الرجوع للورد السابق</button>
-      <button onclick="if(confirm(tr('هل تريد إلغاء خطة الحفظ؟'))){saveHifz(null);closeSheet();renderHifzCard();}">إلغاء خطة الحفظ</button>
+      <button onclick="appConfirm('هل تريد إلغاء خطة الحفظ؟','نعم، ألغِ الخطة',()=>{saveHifz(null);closeSheet();renderHifzCard();})">إلغاء خطة الحفظ</button>
     </div>`);
 }
 function saveHifzEdit(){
@@ -4548,21 +4626,21 @@ function exportBackup(){
 function importBackup(input){
   const f = input.files && input.files[0];
   if (!f) return;
-  if (f.size > 5 * 1024 * 1024) { alert("الملف غير صالح. اختر ملف النسخة الاحتياطية الذي حفظته من التطبيق."); input.value = ""; return; }
+  if (f.size > 5 * 1024 * 1024) { appAlert("الملف غير صالح. اختر ملف النسخة الاحتياطية الذي حفظته من التطبيق."); input.value = ""; return; }
   const r = new FileReader();
   r.onload = () => {
     try {
       const j = JSON.parse(r.result);
       if (!j || j.app !== "quran-app" || typeof j.data !== "object") throw 0;
-      if (!confirm("سيتم استرجاع المفضلة والختمة والإعدادات من الملف. هل تريد المتابعة؟")) return;
       // حماية الاسترجاع: مفاتيح بأسماء سليمة فقط، وقيم نصية بلا وسوم HTML، وحجم معقول
       const entries = Object.entries(j.data).filter(([k, v]) =>
         /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/.test(k) && typeof v === "string" && v.length < 2000000 && !BACKUP_SKIP.test(k));
       if (!entries.length) throw 0;
-      entries.forEach(([k, v]) => localStorage.setItem(k, v.replace(/[<>]/g, "")));
-      alert("تم الاسترجاع بنجاح، وسيُعاد تحميل التطبيق.");
-      location.reload();
-    } catch (e) { alert("الملف غير صالح. اختر ملف النسخة الاحتياطية الذي حفظته من التطبيق."); }
+      appDialog("سيتم استرجاع المفضلة والختمة والإعدادات من الملف. هل تريد المتابعة؟", { yes: "استرجاع", onYes: () => {
+        entries.forEach(([k, v]) => localStorage.setItem(k, v.replace(/[<>]/g, "")));
+        appAlert("تم الاسترجاع بنجاح، وسيُعاد تحميل التطبيق.", () => location.reload());
+      } });
+    } catch (e) { appAlert("الملف غير صالح. اختر ملف النسخة الاحتياطية الذي حفظته من التطبيق."); }
     input.value = "";
   };
   r.readAsText(f);

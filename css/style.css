@@ -2323,3 +2323,14 @@ body.night .sp-fadl.on{ color:#f3d98b; background:rgba(212,160,23,.18); }
 .ayat-n-row input{ flex:1 1 auto; width:auto; }
 .ayat-n-row button{ flex:0 0 auto; width:auto !important; }
 .rp-grid.tad-from{ grid-template-columns:1fr; margin:0 0 10px; }
+.mcrop svg rect{ fill:rgba(250,204,21,.28); }
+
+/* v118: نافذة تأكيد داخل التطبيق */
+.app-dlg{ position:fixed; inset:0; z-index:10000; background:rgba(2,6,23,.45); display:flex; align-items:center; justify-content:center; padding:20px; animation:dlgIn .15s ease-out; }
+.app-dlg-box{ width:100%; max-width:360px; background:var(--card); color:var(--text); border-radius:18px; padding:20px 18px 16px; box-shadow:0 18px 50px rgba(0,0,0,.25); }
+.app-dlg-box p{ margin:0 0 16px; font-size:16px; line-height:1.7; text-align:center; }
+.app-dlg-btns{ display:flex; gap:10px; }
+.app-dlg-btns button{ flex:1; min-height:44px; border-radius:12px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; border:1px solid rgba(15,118,110,.3); background:transparent; color:var(--text); }
+.app-dlg-btns .app-dlg-yes{ background:var(--accent); color:#fff; border-color:transparent; }
+.app-dlg-btns .app-dlg-yes.danger{ background:#b91c1c; }
+@keyframes dlgIn{ from{ opacity:0; } to{ opacity:1; } }
