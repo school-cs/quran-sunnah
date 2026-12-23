@@ -3038,38 +3038,72 @@ function mushafLineModels(p){
   const fits = groups.map(g => g.length ? fit(g) : null);
   const slopes = fits.filter(f => f && f.m !== null).map(f => f.m).sort((x, y) => x - y);
   const pageM = slopes.length ? slopes[Math.floor(slopes.length / 2)] : 0;   // ميل الصفحة (الوسيط)
-  // ميل واحد للصفحة كلها (الصفحة المصوّرة تميل كتلةً واحدة)، وارتفاع كل سطر من بياناته هو
+  // ميل واحد للصفحة كلها (الصفحة المصوّرة تميل كتلةً واحدة)
   const m = Math.max(-0.05, Math.min(0.05, pageM));
-  const out = centers.map((c, i) => {
-    const g = groups[i]; if (!g.length) return { c, m };
-    const vals = g.map(q => ({ v: q.y - m * (q.x - 500), w: q.w })).sort((x, y) => x.v - y.v);
-    const W = vals.reduce((t, q) => t + q.w, 0); let acc = 0, med = vals[0].v;
-    for (const q of vals) { acc += q.w; if (acc >= W / 2) { med = q.v; break; } }   // وسيط موزون: لا يتأثر بأشكال الحروف
-    return { c: med, m };
-  });
+  // بعد إزالة الميل تتجمّع أجزاء السطر الواحد متقاربة، ثم نجمعها أسطرًا (بلا خلط سطرين)
+  const vals = pts.map(q => ({ v: q.y - m * (q.x - 500), w: q.w })).sort((x, y) => x.v - y.v);
+  let cl = [], cur = [];
+  vals.forEach(q => { if (cur.length && q.v - cur[cur.length - 1].v > dy * 0.4) { cl.push(cur); cur = []; } cur.push(q); });
+  if (cur.length) cl.push(cur);
+  const wmed = g => { const W = g.reduce((t, q) => t + q.w, 0); let acc = 0; for (const q of g) { acc += q.w; if (acc >= W / 2) return q.v; } return g[0].v; };
+  const wsum = g => g.reduce((t, q) => t + q.w, 0);
+  const join = (i, j) => { cl.splice(Math.min(i, j), 2, cl[Math.min(i, j)].concat(cl[Math.max(i, j)]).sort((x, y) => x.v - y.v)); };
+  for (let changed = true; changed;) {   // جزءان من سطر واحد تباعدا قليلًا: يُدمجان (الأسطر الحقيقية متباعدة نحو سطر كامل)
+    changed = false;
+    for (let i = 1; i < cl.length; i++) if (wmed(cl[i]) - wmed(cl[i - 1]) < dy * 0.7) { join(i - 1, i); changed = true; break; }
+  }
+  for (let changed = true; changed && cl.length > 1;) {   // مجموعة صغيرة جدًا (جزء شاذ) تُضم لأقرب سطر
+    changed = false;
+    const ws = cl.map(wsum), medW = ws.slice().sort((x, y) => x - y)[Math.floor(ws.length / 2)];
+    for (let i = 0; i < cl.length; i++) if (ws[i] < medW * 0.2) {
+      const up = i > 0 ? wmed(cl[i]) - wmed(cl[i - 1]) : Infinity, dn = i < cl.length - 1 ? wmed(cl[i + 1]) - wmed(cl[i]) : Infinity;
+      if (Math.min(up, dn) < dy * 0.75) { join(i, up <= dn ? i - 1 : i + 1); changed = true; break; }
+    }
+  }
+  const out = cl.map(g => ({ c: wmed(g), m }));   // وسيط موزون: لا يتأثر بأشكال الحروف الصاعدة والنازلة
   return (_lineModels[p] = out);
 }
-/* أشرطة تظليل آية في صفحة: شريط مستقيم واحد لكل سطر، على ميل السطر */
+/* أسطر الآية كما في البيانات: الأجزاء مرتبة من اليسار لليمين داخل السطر، وبداية سطر جديد حين يعود x للخلف */
+function ayahRows(f, dy){
+  const rows = []; let cur = null;
+  for (let i = 0; i < f.length; i += 4) {
+    const seg = { l: f[i], r: f[i+1], x: (f[i] + f[i+1]) / 2, y: (f[i+2] + f[i+3]) / 2, w: Math.max(1, f[i+1] - f[i]) };
+    // سطر جديد: عاد x للخلف، أو قفز الارتفاع قفزة سطر (آية تنتهي يسار سطر وتكمل يمين الذي يليه)
+    if (!cur || seg.l < cur.r - 20 || (dy && seg.y - cur.y > dy * 0.6)) { cur = { segs: [] }; rows.push(cur); }
+    cur.segs.push(seg); cur.r = seg.r; cur.y = seg.y;
+  }
+  return rows;
+}
+function mushafLattice(p){ const L = mushafLineModels(p); return { m: L.length ? L[0].m : 0, c0: 0, sp: MUSHAF_AYAT[p][1] }; }   // للفحص فقط
+/* أشرطة تظليل آية في صفحة: شريط مستقيم واحد لكل سطر من أسطر الآية، على ميل الصفحة.
+   أسطر الآية متتالية دائمًا؛ فإن جاءت بيانات سطر غير دقيقة (تكرار أو قفز) نضبطها على أسطر متتالية */
 function ayahBands(p, f){
   const d = MUSHAF_AYAT[p], dy = d[1], lines = mushafLineModels(p);
-  const rows = new Map();
-  for (let i = 0; i < f.length; i += 4) {
-    const [l, r, yl, yr] = [f[i], f[i+1], f[i+2], f[i+3]];
-    const x = (l + r) / 2, y = (yl + yr) / 2;
-    let bi = -1, bd = Infinity;
-    lines.forEach((L, k) => { const e = Math.abs(L.c + L.m * (x - 500) - y); if (e < bd) { bd = e; bi = k; } });
-    const key = bd <= dy * 0.7 ? "L" + bi : "Y" + Math.round(y);
-    const row = rows.get(key) || { l: Infinity, r: -Infinity, line: bd <= dy * 0.7 ? lines[bi] : { c: y, m: 0, raw: true }, y };
-    row.l = Math.min(row.l, l); row.r = Math.max(row.r, r);
-    rows.set(key, row);
+  const m = lines.length ? lines[0].m : 0, C = lines.map(L => L.c);
+  const rows = ayahRows(f, dy);
+  const vs = rows.map(r => { const a = r.segs.map(q => ({ v: q.y - m * (q.x - 500), w: q.w })).sort((x, y) => x.v - y.v);
+    const W = a.reduce((t, q) => t + q.w, 0); let acc = 0; for (const q of a) { acc += q.w; if (acc >= W / 2) return q.v; } return a[0].v; });
+  const near = v => { let bi = -1, bd = Infinity; C.forEach((c, k) => { const e = Math.abs(c - v); if (e < bd) { bd = e; bi = k; } }); return bd <= dy * 0.5 ? bi : -1; };
+  let idx = vs.map(near);
+  const consecutive = idx.every((k, i) => k >= 0 && (i === 0 || k === idx[i - 1] + 1));
+  if (!consecutive && C.length >= rows.length) {
+    let best = -1, bc = Infinity;
+    for (let j = 0; j + rows.length <= C.length; j++) { const c = vs.reduce((t, v, i) => t + Math.abs(v - C[j + i]), 0); if (c < bc) { bc = c; best = j; } }
+    if (best >= 0 && bc / rows.length < dy * 0.5) idx = vs.map((v, i) => best + i);
   }
-  const bh = dy * 0.9;
-  return [...rows.values()].map(row => {
-    const L = row.line, l = row.l - 4, r = row.r + 4, cx = (l + r) / 2;
-    const cy = L.raw ? row.y : L.c + L.m * (cx - 500);
-    const ang = Math.atan(L.m) * 180 / Math.PI;
-    const half = (r - l) / 2 * Math.abs(Math.sin(Math.atan(L.m)));
-    return { x: l, w: Math.max(8, r - l), cx, cy, h: bh, ang, top: cy - bh / 2 - half, bottom: cy + bh / 2 + half };
+  const bh = dy * 0.8;   // أرفع قليلًا: لا يلامس السطر المجاور
+  const ang = Math.atan(m) * 180 / Math.PI;
+  const bands = new Map();
+  rows.forEach((r, i) => {
+    const key = idx[i] >= 0 ? "L" + idx[i] : "Y" + Math.round(vs[i]);
+    const b = bands.get(key) || { l: Infinity, r: -Infinity, c: idx[i] >= 0 ? C[idx[i]] : vs[i] };
+    r.segs.forEach(q => { b.l = Math.min(b.l, q.l); b.r = Math.max(b.r, q.r); });
+    bands.set(key, b);
+  });
+  return [...bands.values()].map(b => {
+    const l = b.l - 4, rr = b.r + 4, cx = (l + rr) / 2, cy = b.c + m * (cx - 500);
+    const half = (rr - l) / 2 * Math.abs(Math.sin(Math.atan(m)));
+    return { x: l, w: Math.max(8, rr - l), cx, cy, h: bh, ang, top: cy - bh / 2 - half, bottom: cy + bh / 2 + half };
   });
 }
 function bandRectSvg(b, cls){
