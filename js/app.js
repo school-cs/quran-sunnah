@@ -4601,7 +4601,7 @@ function renderWeekCard(){
    ========================================================= */
 function shareApp(){
   const url = location.origin + location.pathname;
-  const text = "تطبيق «القرآن الكريم والسنة النبوية»: المصحف الشريف مع التلاوة والتفسير، والأذكار والأدعية، وأحاديث الفضائل من الصحيحين، ويعمل دون إنترنت.";
+  const text = "تطبيق «القرآن الكريم والسنة النبوية»: المصحف الشريف مع التلاوة والتفسير، والأذكار والأدعية، وأحاديث نبوية من صحيح البخاري ومسلم، ويعمل دون إنترنت.";
   if (navigator.share) {
     navigator.share({ title: "القرآن الكريم والسنة النبوية", text, url }).catch(err => {
       if (err && err.name !== "AbortError") copyToClipboard(text + "\n" + url);
