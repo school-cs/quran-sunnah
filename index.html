@@ -186,6 +186,7 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
     <div class="mushaf-tabs" role="tablist">
       <button id="mushafTabSurah" class="active" onclick="setMushafTab('surah')">السور</button>
       <button id="mushafTabJuz" onclick="setMushafTab('juz')">الأجزاء</button>
+      <button id="mushafTabHizb" onclick="setMushafTab('hizb')">الأحزاب</button>
     </div>
     <div id="mushafList" class="mushaf-list"></div>
 
@@ -774,7 +775,8 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
     <button type="button" onclick="document.getElementById('backupFile').click()">استرجاع نسخة</button>
     <input type="file" id="backupFile" accept="application/json,.json" hidden onchange="importBackup(this)">
   </div>
-  <small class="backup-note">تحفظ المفضلة والختمة وختمة التدبّر والإعدادات في ملف، لاسترجاعها عند تغيير الجوال.</small>
+  <small class="backup-note">تحفظ المفضلة والختمة وخطة الحفظ وختمة التدبّر ودفتر التدبّر والإعدادات في ملف، لاسترجاعها عند تغيير الجوال.</small>
+  <small class="backup-info" id="backupInfo"></small>
 </div>
 
  <section class="info-section about-in-settings">

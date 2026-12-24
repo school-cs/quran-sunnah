@@ -2375,3 +2375,16 @@ body.night .tb-item{ background:rgba(94,234,212,.06); border-color:rgba(94,234,2
 .tad-book .tb-act{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
 .tad-book .tb-act button{ width:auto !important; margin:0 !important; padding:7px 4px; font-size:12.5px; white-space:nowrap; min-height:0; }
 @media (max-width:359px){ .tad-book .tb-act{ grid-template-columns:repeat(2,1fr); } }
+
+/* 📑 الأحزاب */
+.hizb-row{ margin-bottom:6px; }
+.hizb-q{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:4px 0 2px; }
+.hizb-q button{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 4px; border-radius:10px; font-size:12.5px; min-width:0; width:auto; margin:0; }
+.hizb-q button b{ font-weight:600; } .hizb-q button small{ font-size:11px; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+/* النسخة الاحتياطية */
+.backup-info{ display:block; margin-top:4px; font-size:12.5px; opacity:.75; }
+.backup-info.warn{ opacity:1; color:#b45309; }
+body.night .backup-info.warn{ color:#fbbf24; }
+/* تصدير الدفتر */
+.tb-export{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+.tb-export button{ width:auto !important; margin:0 !important; padding:8px 6px; border-radius:10px; font-size:13.5px; }

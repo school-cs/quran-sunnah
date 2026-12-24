@@ -999,6 +999,7 @@ if (id === "asma2") {
     renderCalendarToday();
     try { updateMushafOfflineInfo(); } catch (e) {}
     try { renderInstallCard(); } catch (e) {}
+    try { renderBackupInfo(); } catch (e) {}
     const lm = document.getElementById("langMode"); if (lm && typeof currentLang === "function") lm.value = currentLang();
 
   setMode("none");
@@ -2566,11 +2567,13 @@ function setMushafTab(t){
     const f0 = document.getElementById("mushafFilter"); if (f0) f0.style.display = "none";
     document.getElementById("mushafTabSurah")?.classList.remove("active");
     document.getElementById("mushafTabJuz")?.classList.remove("active");
+    document.getElementById("mushafTabHizb")?.classList.remove("active");
     runQuranSearch(); setTimeout(() => qs?.focus(), 50);
     return;
   }
   document.getElementById("mushafTabSurah")?.classList.toggle("active", t === "surah");
   document.getElementById("mushafTabJuz")?.classList.toggle("active", t === "juz");
+  document.getElementById("mushafTabHizb")?.classList.toggle("active", t === "hizb");
   const f = document.getElementById("mushafFilter");
   if (f) f.style.display = t === "surah" ? "" : "none";
   renderMushafList();
@@ -2584,6 +2587,7 @@ function renderMushafList(){
     ? normalizeAr(document.getElementById("mushafFilter")?.value || "")
     : (document.getElementById("mushafFilter")?.value || "").trim();
   const cur = localStorage.getItem("mushafLastPage") ? getMushafLast() : 0;
+  if (mushafTab === "hizb") { renderHizbList(box, cur); return; }
   const items = mushafTab === "surah"
     ? quranSurahs.map((x, i) => ({ no: i + 1, name: "سورة " + x.n, p: x.p, key: x.n }))
     : quranJuz.map((x, i) => ({ no: i + 1, name: x.n, p: x.p, key: x.n }));
@@ -2609,6 +2613,42 @@ function renderMushafList(){
     frag.appendChild(b);
   });
   box.appendChild(frag);
+}
+
+/* 📑 الأحزاب وأرباعها: كل حزب سطر، وتحته أرباعه (الربع، النصف، ثلاثة الأرباع) */
+function renderHizbList(box, cur){
+  box.innerHTML = "";
+  if (typeof quranHizbQ === "undefined") return;
+  const frag = document.createDocumentFragment();
+  const qName = ["", "ربع", "نصف", "ثلاثة أرباع"];
+  const go = (s, a, p) => { if (recite.index) openMushafAtAyah(s, a); else openMushaf(p); };
+  for (let h = 0; h < 60; h++) {
+    const q = quranHizbQ.slice(h * 4, h * 4 + 4), nextP = h < 59 ? quranHizbQ[(h + 1) * 4][2] : MUSHAF_PAGES + 1;
+    const wrap = document.createElement("div"); wrap.className = "hizb-row";
+    const b = document.createElement("button"); b.className = "mushaf-item";
+    if (cur && cur >= q[0][2] && cur < nextP) b.classList.add("current");
+    b.innerHTML = '<span class="mi-no"></span><span class="mi-name"></span><span class="mi-page"></span>';
+    b.querySelector(".mi-no").textContent = h + 1;
+    b.querySelector(".mi-name").textContent = "الحزب " + toArabicDigits(h + 1) + " · " + quranSurahs[q[0][0] - 1].n + " " + toArabicDigits(q[0][1]);
+    b.querySelector(".mi-page").textContent = "ص " + q[0][2];
+    b.onclick = () => go(q[0][0], q[0][1], q[0][2]);
+    wrap.appendChild(b);
+    const chips = document.createElement("div"); chips.className = "hizb-q";
+    for (let k = 1; k < 4; k++) {
+      const [s1, a1, p1] = q[k];
+      const c = document.createElement("button"); c.type = "button";
+      c.innerHTML = "<b></b><small></small>";
+      c.querySelector("b").textContent = qName[k];
+      c.querySelector("small").textContent = quranSurahs[s1 - 1].n + " " + toArabicDigits(a1) + " · ص " + toArabicDigits(p1);
+      c.onclick = () => go(s1, a1, p1);
+      chips.appendChild(c);
+    }
+    wrap.appendChild(chips);
+    frag.appendChild(wrap);
+  }
+  box.appendChild(frag);
+  // لتعمل الإشارة إلى بداية الربع في الصفحة
+  try { if (!recite.index) loadAyatData().then(() => buildAyatIndex()).catch(() => {}); } catch (e) {}
 }
 
 function goMushafPageInput(){
@@ -4109,6 +4149,7 @@ async function openTadBook(){
   try { await loadAyatData(); buildAyatIndex(); hifzPrep(); } catch (e) {}
   openSheet("📓 دفتر التدبّر", `<div class="tad-book">
     <input type="search" id="tbSearch" class="tb-search" placeholder="🔍 ابحث في ما كتبته أو باسم السورة" oninput="renderTadBook()" autocomplete="off">
+    ${tadNoteCount() ? `<div class="tb-export"><button onclick="tadBookShareAll()">📤 مشاركة الكل</button><button onclick="tadBookSaveFile()">💾 حفظ في ملف</button></div>` : ""}
     <div id="tbList"></div></div>`);
   renderTadBook();
 }
@@ -4133,6 +4174,29 @@ function renderTadBook(){
         <button onclick="tadBookEdit('${x.k}')">✏️ تعديل</button>
         <button onclick="tadBookDelete('${x.k}')">🗑️ حذف</button>
       </div></div>`).join("") : `<p class="tb-empty">لا توجد نتائج مطابقة</p>`);
+}
+/* نص الدفتر كاملًا بترتيب المصحف، للمشاركة أو الحفظ في ملف */
+function tadBookText(){
+  const notes = lsJSON("tadNotes", {}, isObj), dates = lsJSON("tadNotesDate", {}, isObj);
+  const items = Object.entries(notes).filter(([k, v]) => typeof v === "string" && v.trim())
+    .map(([k, v]) => ({ v: v.trim(), w: tadNoteWhere(k), d: dates[k] || "" })).filter(x => x.w).sort((a, b) => a.w.order - b.w.order);
+  return "📓 دفتر التدبّر\n\n" + items.map(x => "— " + x.w.label + (x.d ? " (" + toArabicDigits(x.d.split("-").reverse().join("/")) + ")" : "") + "\n" + x.v).join("\n\n");
+}
+async function tadBookShareAll(){
+  try { await loadAyatData(); buildAyatIndex(); hifzPrep(); } catch (e) {}
+  const t = tadBookText();
+  if (navigator.share) { try { await navigator.share({ title: "دفتر التدبّر", text: t }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(t); showToast("نُسخ الدفتر كاملًا"); } catch (e) { tadBookSaveFile(); }
+}
+async function tadBookSaveFile(){
+  try { await loadAyatData(); buildAyatIndex(); hifzPrep(); } catch (e) {}
+  const blob = new Blob(["\ufeff" + tadBookText()], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tadabbur-notebook-" + new Date().toISOString().slice(0, 10) + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  showToast("تم حفظ الدفتر في ملف على جهازك");
 }
 function tadBookOpen(k){
   const w = tadNoteWhere(k); if (!w) return;
@@ -4764,7 +4828,26 @@ function exportBackup(){
   a.download = "quran-app-backup-" + new Date().toISOString().slice(0, 10) + ".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try { localStorage.setItem("lastBackupAt", String(Date.now())); } catch (e) {}
+  renderBackupInfo();
   showToast("تم حفظ النسخة الاحتياطية في ملف على جهازك.");
+}
+/* تاريخ آخر نسخة احتياطية، وإشارة هادئة إذا مرّ شهر (داخل الإعدادات فقط، بلا تنبيهات) */
+function renderBackupInfo(){
+  const el = document.getElementById("backupInfo"); if (!el) return;
+  const keys = ["khatma", "tadabbur", "hifzPlan", "hifzSurahs", "tadNotes", "favorites", "mushafMarks", "customZikr"];
+  const hasData = keys.some(k => { const v = localStorage.getItem(k); return v && v !== "[]" && v !== "{}" && v !== "null"; });
+  const last = parseInt(localStorage.getItem("lastBackupAt") || "0", 10);
+  el.classList.remove("warn");
+  if (!last) {
+    el.textContent = hasData ? "لم تحفظ نسخة احتياطية بعد." : "";
+    if (hasData) el.classList.add("warn");
+    return;
+  }
+  const d = new Date(last), days = Math.floor((Date.now() - last) / 86400000);
+  el.textContent = "آخر نسخة: " + toArabicDigits(d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear())
+    + (days > 30 && hasData ? " · مرّ أكثر من شهر، ويُستحسن حفظ نسخة جديدة." : "");
+  if (days > 30 && hasData) el.classList.add("warn");
 }
 function importBackup(input){
   const f = input.files && input.files[0];
