@@ -907,7 +907,7 @@ function renderDuaPage() {
   if (!container || container.dataset.done) return;
   container.innerHTML = "";
   const secHead = (t, id, sub, cls) => { const s = document.createElement("h3"); s.className = "fadail-sec dua-sec " + (cls || ""); s.textContent = t; if (id) s.id = id; if (sub) { const sm = document.createElement("small"); sm.className = "dua-sec-sub"; sm.textContent = sub; s.appendChild(sm); } return s; };
-  const grpHead = t => { const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = t; return h; };
+  const grpHead = t => { const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = (typeof tr === "function" ? tr(t) : t); return h; };   // العنوان يُترجم في الواجهة الإنجليزية
   const item = (d, type, head, quran) => duaItem(d, type, head, quran);
   // 1) القرآن الكريم (مرتبة حسب الموضوع بلا عناوين فرعية)
   container.appendChild(secHead("أدعية من القرآن الكريم", "duaSecQuran", "", "sec-quran"));
