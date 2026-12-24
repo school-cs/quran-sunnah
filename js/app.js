@@ -1117,7 +1117,7 @@ function saveAzkarPos(key){
   const st = AZ[key];
   try{
     localStorage.setItem("azkarPos_" + key,
-      JSON.stringify({ i: st.i, c: st.c, d: localDayKey() }));
+      JSON.stringify({ i: st.i, c: st.c, d: localDayKey(), t: String((st.list[st.i] || {}).text || "").slice(0, 24) }));
   }catch(e){}
 }
 function clearAzkarPos(key){
@@ -1156,8 +1156,10 @@ function resumeAzkar(key){
   let saved = null;
   try{ saved = JSON.parse(localStorage.getItem("azkarPos_" + key) || "null"); }catch(e){}
   const st = AZ[key];
+  // لا نستكمل إن تغيّر ترتيب الأذكار بعد التحديث (نص الذكر المحفوظ لا يطابق موضعه)
   if (saved && saved.d === localDayKey() && saved.i < st.list.length
-      && (saved.i > 0 || saved.c > 0)){
+      && (saved.i > 0 || saved.c > 0)
+      && (saved.t === undefined ? false : saved.t === String((st.list[saved.i] || {}).text || "").slice(0, 24))){
     st.i = saved.i;
     st.c = saved.c;
     showToast("تم الاستكمال من حيث توقفت");
