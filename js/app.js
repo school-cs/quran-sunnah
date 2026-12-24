@@ -3067,7 +3067,9 @@ function mushafLineModels(p){
     }
   }
   // محور كل سطر: من الصورة إن وُجد سطر مقيس قريب، وإلا الوسيط الموزون من البيانات
-  const snap = c => { if (!IL) return c; let b = c, bd = dy * 0.45; IL[1].forEach(v => { const e = Math.abs(v - c); if (e < bd) { bd = e; b = v; } }); return b; };
+  // أسطر النص فقط (لا عنوان السورة ولا البسملة ولا رأس الصفحة) حتى لا يُلوَّن غير النص
+  const TC = IL ? (IL[2] && IL[2].length >= 3 ? IL[2].map(i => IL[1][i]) : IL[1]) : null;
+  const snap = c => { if (!TC) return c; let b = c, bd = dy * 0.45; TC.forEach(v => { const e = Math.abs(v - c); if (e < bd) { bd = e; b = v; } }); return b; };
   const out = cl.map(g => ({ c: snap(wmed(g)), m }));   // وسيط موزون: لا يتأثر بأشكال الحروف الصاعدة والنازلة
   return (_lineModels[p] = out);
 }
