@@ -923,12 +923,7 @@ function renderDuaPage() {
     group.items.forEach(d => list.appendChild(item(d, "الدعاء من السنة", "دعاء من السنة النبوية")));
     container.append(h, list);
   });
-  // 3) جوامع الدعاء مع المصدر
-  container.appendChild(secHead("جوامع الدعاء", "duaSecJawami", "أدعية مأثورة من كتب السنة الأخرى", "sec-jawami"));
-  const jl = document.createElement("ul");
-  jl.className = "dua-list dl-jawami";
-  jawamiDua.forEach(d => jl.appendChild(item(d, "جوامع الدعاء", "دعاء")));
-  container.appendChild(jl);
+  // (قسم «جوامع الدعاء» حُذف: الأدعية النبوية من البخاري ومسلم فقط)
   container.dataset.done = "1";
   if (typeof iconizeAll === "function") try { iconizeAll(container); } catch (e) {}
 }
