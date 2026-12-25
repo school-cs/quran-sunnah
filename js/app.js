@@ -1003,15 +1003,21 @@ function renderDuaPage() {
   // 1) القرآن الكريم (مرتبة حسب الموضوع بلا عناوين فرعية)
   container.appendChild(secHead("أدعية من القرآن الكريم", "duaSecQuran", "", "sec-quran"));
   const ul = document.createElement("ul"); ul.className = "dua-list quran-dua dl-quran";
-  quranDua.forEach(d => ul.appendChild(item(d, "الدعاء من القرآن", "دعاء من القرآن الكريم", true)));
+  const E = enTr();
+  const addEn = (li, blk) => { const tx = li.querySelector(":scope > div:not(.dua-occ):not(.dua-note)"); if (tx) tx.after(blk); else li.appendChild(blk); };
+  quranDua.forEach((d, i) => { const li = item(d, "الدعاء من القرآن", "دعاء من القرآن الكريم", true);
+    const q = E && E.quran && E.quran[i]; if (q) addEn(li, enBlock(q[0], EN_SRC.Q, q[2] ? "Translation of the full verse" : false, q[1]));
+    ul.appendChild(li); });
   container.appendChild(ul);
   // 2) السنة النبوية: الصحيحان فقط
   container.appendChild(secHead("أدعية من السنة النبوية", "duaSecSunnah", "من صحيح البخاري وصحيح مسلم", "sec-sunnah"));
-  sunnahDua.forEach(group => {
+  sunnahDua.forEach((group, gi) => {
     const h = grpHead(group.title);
     const list = document.createElement("ul");
     list.className = "dua-list dl-sunnah";
-    group.items.forEach(d => list.appendChild(item(d, "الدعاء من السنة", "دعاء من السنة النبوية")));
+    group.items.forEach((d, n) => { const li = item(d, "الدعاء من السنة", "دعاء من السنة النبوية");
+      const t = E && E.sunnah && E.sunnah[gi + ":" + n]; if (t) addEn(li, enBlock(t[0], EN_SRC[t[2]], t[1] === 1));
+      list.appendChild(li); });
     container.append(h, list);
   });
   // (قسم «جوامع الدعاء» حُذف: الأدعية النبوية من البخاري ومسلم فقط)
@@ -1234,11 +1240,14 @@ function clearAzkarPos(key){
 /* المصدر تحت الذكر كما في حصن المسلم (يُضغط لعرضه كاملًا) */
 /* 🌐 الترجمة الإنجليزية (الواجهة الإنجليزية فقط): تحت النص العربي، مع اسم المصدر */
 function enTr(){ return (typeof EN_TRANS !== "undefined" && typeof currentLang === "function" && currentLang() === "en") ? EN_TRANS : null; }
-const EN_SRC = { B: "Sahih al-Bukhari, trans. Muhammad Muhsin Khan", M: "Sahih Muslim, trans. Abdul Hamid Siddiqui", H: "Fortress of the Muslim (Osoul Foundation, 2025)" };
-function enBlock(text, src, full){
+const EN_SRC = { B: "Sahih al-Bukhari, trans. Muhammad Muhsin Khan", M: "Sahih Muslim, trans. Abdul Hamid Siddiqui", H: "Fortress of the Muslim (Osoul Foundation, 2025)", Q: "Rowwad Translation Center, QuranEnc.com (v1.0.22)" };
+function enBlock(text, src, full, notes){
   const d = document.createElement("div"); d.className = "en-trans"; d.dir = "ltr"; d.lang = "en"; d.setAttribute("data-noi18n", "");
-  if (full) { const f = document.createElement("div"); f.className = "en-full"; f.textContent = "Translation of the full hadith"; d.appendChild(f); }
-  const t = document.createElement("div"); t.className = "en-text"; t.textContent = text; d.appendChild(t);
+  if (full) { const f = document.createElement("div"); f.className = "en-full"; f.textContent = typeof full === "string" ? full : "Translation of the full hadith"; d.appendChild(f); }
+  // ترجمة القرآن: الحواشي تأتي بعد سطر جديد في النص نفسه أو في notes
+  let main = String(text || ""); if (!notes && main.includes("\n")) { const k = main.indexOf("\n"); notes = main.slice(k + 1); main = main.slice(0, k); }
+  const t = document.createElement("div"); t.className = "en-text"; t.textContent = main; d.appendChild(t);
+  if (notes) { const nt = document.createElement("div"); nt.className = "en-notes"; nt.textContent = notes; d.appendChild(nt); }
   if (src) { const s = document.createElement("div"); s.className = "en-src"; s.textContent = src; d.appendChild(s); }
   return d;
 }
@@ -1265,6 +1274,8 @@ function enForText(text){
     const L = AZ_LISTS();
     Object.keys(L).forEach(k => (L[k] || []).forEach((z, i) => { const t = E.azkar[k] && E.azkar[k][i]; if (t && !_enAny.has(nk(z.text))) _enAny.set(nk(z.text), [t, EN_SRC.H]); }));
     if (E.tasbih) Object.keys(E.tasbih).forEach(k => _enAny.set(nk(k), [E.tasbih[k][0], EN_SRC[E.tasbih[k][1]] || E.tasbih[k][1]]));
+    if (E.quran && typeof quranDua !== "undefined") quranDua.forEach((d, i) => { const q = E.quran[i]; if (q) _enAny.set(nk(d.text), [q[0] + (q[1] ? "\n" + q[1] : ""), EN_SRC.Q, q[2] ? "Translation of the full verse" : false]); });
+    if (E.sunnah && typeof sunnahDua !== "undefined") sunnahDua.forEach((g, gi) => g.items.forEach((d, n) => { const t = E.sunnah[gi + ":" + n]; if (t && !_enAny.has(nk(d.text))) _enAny.set(nk(d.text), [t[0], EN_SRC[t[2]], t[1] === 1]); }));
     if (hisnReady && E.hisn) { hisnMuslim.forEach((ch, ci) => ch.items.forEach((d, ii) => { const t = E.hisn[ci] && E.hisn[ci][ii]; if (t && !_enAny.has(nk(d.text))) _enAny.set(nk(d.text), [t, EN_SRC.H]); })); _enAnyHisn = true; }
   }
   return _enAny.get(nk(text)) || null;
@@ -3690,7 +3701,11 @@ async function openTafsir(s, a){
     const range = first === last ? "" : `<p class="tf-range">يشمل هذا التفسير الآيات ${first}–${last}</p>`;
     const cnt = recite.counts ? recite.counts[s] : d.i.length;
     const intro = d.v && d.v[k] ? `<details class="tf-intro"><summary>مقدمة المجلد من الكتاب</summary><div class="tf-text">${formatTafsir(d.v[k])}</div></details>` : "";
-    body.innerHTML = range + intro + `<div class="tf-text">${formatTafsir(d.t[k])}</div>
+    let enV = "";
+    if (enTr()) { try { if (!self.QURAN_EN) await loadScriptOnce("js/quran-en.js"); const v = self.QURAN_EN && self.QURAN_EN[s + ":" + a];
+      if (v) { const blk = enBlock(v[0], EN_SRC.Q, false, v[1] || ""); blk.classList.add("tf-en"); enV = blk.outerHTML; } } catch (e) {} }
+    if (tafsirState.s !== s || tafsirState.a !== a) return;
+    body.innerHTML = enV + range + intro + `<div class="tf-text">${formatTafsir(d.t[k])}</div>
       <div class="sheet-actions">
         <button onclick="tafsirStep(-1)" ${ (s === 1 && first === 1) ? "disabled" : "" }>▶ السابق</button>
         <button onclick="playFromTafsir()">🎧 استمع للآية</button>
@@ -5418,7 +5433,7 @@ function shareCardMeta(o){
 async function shareCardImage(o){
   if (!String(o.text || "").trim()) return;
   o = shareCardMeta(o);
-  if (!o.en) { try { const t = enForText(o.text); if (t) o = { ...o, en: t[0], enSrc: t[1], enFull: !!t[2] }; } catch (e) {} }
+  if (!o.en) { try { const t = enForText(o.text); if (t) o = { ...o, en: t[0], enSrc: t[1], enFull: t[2] || false }; } catch (e) {} }
   const wrap = document.createElement("div");
   wrap.className = "share-pick";
   wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div>'
@@ -5620,7 +5635,7 @@ async function renderShareCanvas(o){
     const enCentered = en.lines.length <= 3;
     ctx2.textAlign = enCentered ? "center" : "left";
     const ex = enCentered ? W / 2 : pad + tp;
-    if (o.enFull) { y += 30; ctx2.font = "700 22px 'IBM Plex Arabic', Arial, sans-serif"; ctx2.fillStyle = "#92400e"; ctx2.fillText("Translation of the full hadith", ex, y); y += 10; }
+    if (o.enFull) { y += 30; ctx2.font = "700 22px 'IBM Plex Arabic', Arial, sans-serif"; ctx2.fillStyle = "#92400e"; ctx2.fillText(typeof o.enFull === "string" ? o.enFull : "Translation of the full hadith", ex, y); y += 10; }
     y += en.ef; ctx2.font = `400 ${en.ef}px 'IBM Plex Arabic', Arial, sans-serif`; ctx2.fillStyle = "#1f2937";
     en.lines.forEach((l, k) => { ctx2.fillText(l, ex, y); if (k < en.lines.length - 1) y += en.el; });
     if (o.enSrc) { y += 40; ctx2.font = "500 21px 'IBM Plex Arabic', Arial, sans-serif"; ctx2.fillStyle = "#64748b"; ctx2.fillText(o.enSrc, ex, y); }

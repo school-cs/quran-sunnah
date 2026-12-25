@@ -2438,3 +2438,6 @@ html.lang-en #hisnGrid .hisn-tile .ht-t{ -webkit-line-clamp:4; }
 body.night .en-trans{ border-top-color:rgba(255,255,255,.18); }
 body.night .en-trans .en-full{ color:#fcd34d; background:rgba(245,158,11,.18); }
 body.night .zikr-en .en-trans{ background:rgba(255,255,255,.05); }
+.en-trans .en-notes{ white-space:pre-line; font-size:12px; opacity:.75; margin-top:6px; padding-top:6px; border-top:1px dotted rgba(100,116,139,.35); }
+.en-trans.tf-en{ border-top:none; margin:0 0 12px; padding:12px 14px; background:rgba(15,118,110,.06); border-radius:14px; }
+body.night .en-trans.tf-en{ background:rgba(255,255,255,.05); }
