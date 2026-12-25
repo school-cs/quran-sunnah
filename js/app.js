@@ -1306,7 +1306,7 @@ function zikrSrc(key, z){
   }
   const list = (z && z.src ? z.src : []).filter(t => !/^وإذا أمسى قال/.test(t));
   el.classList.remove("open");
-  el.textContent = list.length ? "المصدر: " + list.join(" ") : "";
+  el.textContent = list.length ? (typeof tr === "function" ? tr("المصدر:") : "المصدر:") + " " + list.join(" ") : "";
   el.hidden = !list.length;
 }
 /* يعرض حالة الذكر الحالي (النص + العداد + التقدم) */
@@ -1679,7 +1679,7 @@ function makeStar(item, onChange){
   b.className = "mini-btn star-btn";
   const paint = () => {
     const on = isFav(item.text);
-    b.textContent = on ? "★ في المفضلة" : "☆ أضف للمفضلة";
+    b.textContent = (typeof tr === "function" ? tr : x => x)(on ? "★ في المفضلة" : "☆ أضف للمفضلة");
     b.classList.toggle("on", on);
   };
   paint();
@@ -5189,6 +5189,9 @@ function shareApp(){
 }
 
 try { renderDailyHadith(); renderResumeCard(); renderInstallCard(); } catch (e) {}
+// اتجاهات البوصلة في الواجهة الإنجليزية
+try { if (typeof currentLang === "function" && currentLang() === "en") { const M = { "ش": "N", "ج": "S", "ق": "E", "غ": "W" };
+  document.querySelectorAll("#qiblaDial text").forEach(t => { const v = t.textContent.trim(); if (M[v]) t.textContent = M[v]; }); } } catch (e) {}
 // تحميل حصن المسلم في الخلفية بعد فتح التطبيق بقليل (لا يؤخّر الفتح)
 window.addEventListener("load", () => setTimeout(() => {
   const go = () => ensureHisn().catch(() => {});
@@ -5350,8 +5353,8 @@ function renderOccasionBar(){
 function makeImgBtn(dataOrFn){
   const b = document.createElement("button");
   b.className = "mini-btn img-btn";
-  b.textContent = "🖼️ صورة";
-  b.setAttribute("aria-label", "مشاركة كصورة");
+  b.textContent = (typeof tr === "function" ? tr : x => x)("🖼️ صورة");
+  b.setAttribute("aria-label", (typeof tr === "function" ? tr : x => x)("مشاركة كصورة"));
   b.addEventListener("click", e => {
     e.stopPropagation();
     shareCardImage(typeof dataOrFn === "function" ? dataOrFn() : dataOrFn);
