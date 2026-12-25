@@ -5048,7 +5048,8 @@ function renderWeekCard(){
    📤 مشاركة التطبيق
    ========================================================= */
 function shareApp(){
-  const url = location.origin + location.pathname;
+  // «?s=app» يجعل واتساب وتيليجرام يجلبان معاينة الرابط الحالية بدل نسخة قديمة محفوظة عندهم
+  const url = location.origin + location.pathname.replace(/index\.html$/, "") + "?s=app";
   const text = "تطبيق «القرآن الكريم والسنة النبوية»: المصحف الشريف مع التلاوة والتفسير، والأذكار والأدعية، وأحاديث نبوية من صحيح البخاري ومسلم، ويعمل دون إنترنت.";
   if (navigator.share) {
     navigator.share({ title: "القرآن الكريم والسنة النبوية", text, url }).catch(err => {
