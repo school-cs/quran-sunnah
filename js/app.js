@@ -4916,7 +4916,10 @@ function renderDailyHadith(){
   if (!items.length) { box.classList.add("hidden"); return; }
   // الأيام العادية: بدون أحاديث المواسم (الجمعة، رمضان، الاعتكاف، شوال، عرفة، عاشوراء، المحرم، العشر، التشريق)
   const SEASONAL = { siyam: ["(760)", "(1164)", "(1162)", "(1163)", "(1950)", "(2026)", "(759)", "(1901)", "(2017)", "(1079)", "(1174)"], hajj: ["(1348)", "(969)", "(1141)"] };
-  const normal = items.filter(x => x.cid !== "jumuah" && !(SEASONAL[x.cid] || []).some(r => x.ref.includes(r)));
+  // حديث اليوم للفضائل والأجر والتوحيد والصلاة فقط؛ أحاديث الحج تظهر في أيامه، وأدعية المواقف تبقى في صفحاتها
+  const DAILY_CATS = ["iman", "quran", "suwar", "salah", "siyam", "sadaqa", "duaa", "dhikr"];
+  const DAILY_SKIP = ["مسلم (1742)", "مسلم (3005)", "مسلم (2203)", "البخاري (3616)", "مسلم (2444)", "البخاري (4449)", "مسلم (963)", "البخاري (1284)", "مسلم (975)", "مسلم (899)", "مسلم (2055)", "البخاري (2049)", "مسلم (2718)", "البخاري (6361)", "مسلم (1967)", "البخاري (846)", "البخاري (2993)", "البخاري (1797)", "مسلم (1150)", "مسلم (920)", "مسلم (1434)"];
+  const normal = items.filter(x => DAILY_CATS.includes(x.cid) && !(SEASONAL[x.cid] || []).some(r => x.ref.includes(r)) && !DAILY_SKIP.some(r => x.ref.includes(r)));
   const it = themedDailyHadith() || normal[dailyHadithIndex(normal.length)];
   box.innerHTML = "";
   const head = document.createElement("div");
