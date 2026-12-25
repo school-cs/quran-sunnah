@@ -820,6 +820,8 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
     <ul>
       <li>نص الآيات في الأدعية والبحث من <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a>، والتفسير من مكتبة <a href="https://qul.tarteel.ai" target="_blank" rel="noopener">QUL</a>.</li>
       <li>التلاوة من <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah</a>، وعند تعذّرها تُحمَّل التلاوة نفسها من <a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a> أو <a href="https://alquran.cloud" target="_blank" rel="noopener">Islamic Network</a>.</li>
+      <li>ترجمة الأحاديث في الواجهة الإنجليزية: من صحيح البخاري بترجمة محمد محسن خان، وصحيح مسلم بترجمة عبد الحميد صديقي، بنفس رقم الحديث، كما هي منشورة في موقع <a href="https://sunnah.com" target="_blank" rel="noopener">Sunnah.com</a>. وعبارة «ترجمة الحديث كاملًا» تعني أن الترجمة للرواية كاملة، والنص العربي الظاهر جزء منها.</li>
+      <li>ترجمة حصن المسلم وأذكار الصباح والمساء والصلاة والنوم وعناوين أبواب حصن المسلم: من الترجمة الإنجليزية لكتاب «حصن المسلم» (Fortress of the Muslim)، الصادرة عن مؤسسة أصول للمحتوى الدعوي، 2025.</li>
       <li>مواقيت الصلاة تُحسب داخل الجوال بطريقة أم القرى، والتاريخ الهجري بتقويم أم القرى.</li>
     </ul>
 
@@ -866,6 +868,9 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
     <ul>
       <li>The Quran text for supplications and search is from <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a>; the tafsir is from the <a href="https://qul.tarteel.ai" target="_blank" rel="noopener">QUL</a> library.</li>
       <li>Recitation is from <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah</a>; if it is unavailable, the same recitation is loaded from <a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a> or <a href="https://alquran.cloud" target="_blank" rel="noopener">Islamic Network</a>.</li>
+      <li>Hadith translations: Sahih al-Bukhari, trans. Muhammad Muhsin Khan, and Sahih Muslim, trans. Abdul Hamid Siddiqui, by the same hadith number, as published on <a href="https://sunnah.com" target="_blank" rel="noopener">Sunnah.com</a>. “Translation of the full hadith” marks a translation of the complete narration when the Arabic shows part of it.</li>
+      <li>Hisn al-Muslim and the morning, evening, prayer and bedtime adhkar: “Fortress of the Muslim: Invocations from the Quran and Sunnah”, English translation, Osoul Foundation for Dawah Content, 2025.</li>
+      <li>Hisn al-Muslim chapter titles: from the same translation.</li>
       <li>Prayer times are calculated on your device using the Umm al-Qura method; the Hijri date uses the Umm al-Qura calendar.</li>
       <li>Fonts: IBM Plex Sans Arabic, Amiri Quran and Amiri, bundled with the app under the SIL Open Font License.</li>
     </ul>
@@ -939,6 +944,8 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
 </div>
   <script src="js/icons.js"></script>
   <script src="js/data.js"></script>
+  <!-- الترجمة الإنجليزية: تُحمَّل في الواجهة الإنجليزية فقط -->
+  <script>try{if(localStorage.getItem("lang")==="en")document.write('<script src="js/en-trans.js"><\/script>');}catch(e){}</script>
 <script src="js/app.js"></script>
 
 </body>

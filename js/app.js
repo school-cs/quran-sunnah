@@ -898,10 +898,15 @@ const HISN_IC = [[/الاستيقاظ/,"alarm-clock"],[/الخلاء|الوضو�
   [/الطعام|الصائم|سقاه|الثمر|ماله/,"utensils"],[/العطاس|التعجب/,"smile"],[/الزوجة/,"heart"],[/السفر|المسافر|منزل/,"plane"],[/السلام|سببته|مدح/,"message-circle"],[/الديك/,"bell"],
   [/المحرم|الركن|الصفا|المشعر|الجمار/,"landmark"],[/الاستغفار/,"repeat"],[/التسبيح/,"tasbeeh"],[/الآداب/,"book-heart"],[/الهم|الكرب|العدو|خاف|الشك|الوسوسة|الشيطان|الغضب|الدجال|يرضاه/,"shield"]];
 function hisnIcon(t){ for (const [re, ic] of HISN_IC) if (re.test(t)) return ic; return "hisn"; }
-function hisnItemsList(items, title){
+function hisnItemsList(items, title, ci){
   const ul = document.createElement("ul"); ul.className = "dua-list dl-hisn";
+  const E = enTr();
   items.forEach(d => {
     const li = duaItem({ occ: d.occ, text: d.text, source: (d.src || []).join(" "), note: d.count > 1 ? "التكرار: " + d.count : "" }, "حصن المسلم" + (title ? " · " + title : ""), "حصن المسلم" + (title ? " · " + title : ""));
+    if (E && ci != null && E.hisn[ci]) {
+      const t = E.hisn[ci][hisnMuslim[ci].items.indexOf(d)];
+      if (t) { const tx = li.querySelector(":scope > div:not(.dua-occ):not(.dua-note)"); if (tx) tx.after(enBlock(t, EN_SRC.H)); else li.appendChild(enBlock(t, EN_SRC.H)); }
+    }
     ul.appendChild(li);
   });
   return ul;
@@ -923,7 +928,8 @@ function hisnOpenChapter(i){
   const box = document.getElementById("hisnContent");
   box.innerHTML = "";
   const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = hisnTitle(i);
-  box.append(h, hisnItemsList(ch.items, ch.title));
+  if (hisnTitle(i) !== ch.title) { h.dir = "ltr"; h.style.textAlign = "left"; }
+  box.append(h, hisnItemsList(ch.items, ch.title, i));
   document.getElementById("hisnGrid").classList.add("hidden");
   document.getElementById("hisnChapter").classList.remove("hidden");
   document.getElementById("hisn").scrollIntoView({ block: "start" });
@@ -939,7 +945,8 @@ function hisnSearchRun(q){
     if (!items.length) return;
     n += items.length;
     const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = hisnTitle(ci);
-    box.append(h, hisnItemsList(items, ch.title));
+    if (hisnTitle(ci) !== ch.title) { h.dir = "ltr"; h.style.textAlign = "left"; }
+    box.append(h, hisnItemsList(items, ch.title, ci));
   });
   if (!n) box.innerHTML = '<div class="empty-state">لا توجد نتائج. جرّبي كلمة أخرى مثل: سفر، مطر، مريض.</div>';
   document.getElementById("hisnGrid").classList.add("hidden");
@@ -1196,7 +1203,40 @@ function clearAzkarPos(key){
 }
 
 /* المصدر تحت الذكر كما في حصن المسلم (يُضغط لعرضه كاملًا) */
+/* 🌐 الترجمة الإنجليزية (الواجهة الإنجليزية فقط): تحت النص العربي، مع اسم المصدر */
+function enTr(){ return (typeof EN_TRANS !== "undefined" && typeof currentLang === "function" && currentLang() === "en") ? EN_TRANS : null; }
+const EN_SRC = { B: "Sahih al-Bukhari, trans. Muhammad Muhsin Khan", M: "Sahih Muslim, trans. Abdul Hamid Siddiqui", H: "Fortress of the Muslim (Osoul Foundation, 2025)" };
+function enBlock(text, src, full){
+  const d = document.createElement("div"); d.className = "en-trans"; d.dir = "ltr"; d.lang = "en"; d.setAttribute("data-noi18n", "");
+  if (full) { const f = document.createElement("div"); f.className = "en-full"; f.textContent = "Translation of the full hadith"; d.appendChild(f); }
+  const t = document.createElement("div"); t.className = "en-text"; t.textContent = text; d.appendChild(t);
+  if (src) { const s = document.createElement("div"); s.className = "en-src"; s.textContent = src; d.appendChild(s); }
+  return d;
+}
+let _enHadMap = null;
+function enHadithByText(text){
+  const E = enTr(); if (!E) return null;
+  if (!_enHadMap) {
+    _enHadMap = new Map();
+    [["fadail", typeof fadail !== "undefined" ? fadail : []], ["adab", typeof adab !== "undefined" ? adab : []], ["tarhib", typeof tarhib !== "undefined" ? tarhib : []]]
+      .forEach(([pg, cats]) => cats.forEach(c => c.items.forEach((it, n) => { const v = E.hadith[pg + ":" + c.id + ":" + n]; if (v) _enHadMap.set(it.text, v); })));
+  }
+  return _enHadMap.get(text) || null;
+}
+const AZ_LISTS = () => ({ morning: azkarMorning, evening: azkarEvening, sleep: azkarSleep, prayer: azkarPrayer });
+function zikrEn(key, z){
+  const E = enTr(); if (!E || !E.azkar[key]) return;
+  const box = document.getElementById(key + "ZikrBox"); if (!box) return;
+  let el = document.getElementById(key + "ZikrEn");
+  if (!el) { el = document.createElement("div"); el.id = key + "ZikrEn"; el.className = "zikr-en"; box.insertAdjacentElement("afterend", el); }
+  const i = (AZ_LISTS()[key] || []).indexOf(z);
+  const t = i >= 0 ? E.azkar[key][i] : null;
+  el.innerHTML = "";
+  if (t) el.appendChild(enBlock(t, EN_SRC.H));
+  el.hidden = !t;
+}
 function zikrSrc(key, z){
+  try { zikrEn(key, z); } catch (e) {}
   const box = document.getElementById(key + "ZikrBox");
   if (!box) return;
   let el = document.getElementById(key + "ZikrSrc");
@@ -2352,6 +2392,8 @@ function buildFadail(key){
       card.dataset.src = src;
       card.dataset.q = normAr(it.text + " " + it.ref);
       card.append(t);
+      { const E = enTr(), tr0 = E && E.hadith[P.pre + ":" + cat.id + ":" + n];
+        if (tr0) card.appendChild(enBlock(tr0[0], EN_SRC[tr0[2]], tr0[1] === 1)); }
       if (it.note){
         const nt = document.createElement("div");
         nt.className = "hadith-note";
@@ -5014,7 +5056,9 @@ function openDailyHadith(it){
   t.className = "hadith-text"; t.textContent = it.text;
   const r = document.createElement("div");
   r.className = "hadith-source"; r.textContent = it.ref;
-  wrap.append(t, r);
+  wrap.append(t);
+  { const tr0 = enHadithByText(it.text); if (tr0) wrap.appendChild(enBlock(tr0[0], EN_SRC[tr0[2]], tr0[1] === 1)); }
+  wrap.append(r);
   if (it.full) wrap.appendChild(fullHadithToggle(it));
   openSheet("📜 حديث نبوي", wrap);
 }

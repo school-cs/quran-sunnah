@@ -2426,3 +2426,13 @@ body.night #tasbeehUI .counter-buttons button.active{ background:#0f766e; color:
 #hisnGrid .ht-t[lang="en"]{ text-align:left; }
 html.lang-en #hisnGrid{ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
 html.lang-en #hisnGrid .hisn-tile .ht-t{ -webkit-line-clamp:4; }
+
+/* 🌐 الترجمة الإنجليزية تحت النص العربي (الواجهة الإنجليزية فقط) */
+.en-trans{ direction:ltr; text-align:left; margin-top:10px; padding-top:9px; border-top:1px dashed rgba(15,118,110,.25); font-size:14.5px; line-height:1.65; font-weight:400; }
+.en-trans .en-full{ display:inline-block; font-size:11.5px; font-weight:700; color:#92400e; background:rgba(245,158,11,.14); border-radius:8px; padding:2px 8px; margin-bottom:6px; }
+.en-trans .en-src{ font-size:11.5px; opacity:.65; margin-top:5px; }
+.zikr-en{ margin:8px 2px 0; }
+.zikr-en .en-trans{ border-top:none; margin-top:0; padding:10px 12px; background:rgba(15,118,110,.05); border-radius:14px; max-height:30vh; overflow:auto; }
+body.night .en-trans{ border-top-color:rgba(255,255,255,.18); }
+body.night .en-trans .en-full{ color:#fcd34d; background:rgba(245,158,11,.18); }
+body.night .zikr-en .en-trans{ background:rgba(255,255,255,.05); }
