@@ -65,6 +65,15 @@ function updateZikrFade(reset){
     window.addEventListener('resize', () => updateZikrFade());
   }
 }
+function tasbihEn(){
+  const E = enTr(); const z = document.getElementById('zikrText'); if (!z) return;
+  let el = document.getElementById('zikrTextEn');
+  if (!E || !E.tasbih) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'zikrTextEn'; el.className = 'zikr-en'; z.insertAdjacentElement('afterend', el); }
+  const t = E.tasbih[currentZikr];
+  el.innerHTML = ''; if (t) el.appendChild(enBlock(t[0], EN_SRC[t[1]] || t[1]));
+  el.hidden = !t;
+}
 function setTouchCount(n){
   if (!touchCountEl) return;
   touchCountEl.innerText = n;
@@ -497,6 +506,12 @@ function tasbeehRing(){
   const c = Number(count) || 0, m = curMax();
   t.style.setProperty("--p", m === Infinity ? (c % 100) / 100 : Math.min(c / m, 1));
 }
+/* الذكر القديم «اللهم اغفر لي ولوالدي…» استُبدل بآية إبراهيم: ٤١؛ يُنقل عدّاده مرة واحدة */
+try {
+  const _o = "اللهم اغفر لي ولوالدي ولجميع المسلمين والمسلمات والمؤمنين والمؤمنات الأحياء منهم والأموات.", _n = "﴿رَبَّنَا اغفِر لى وَلِوٰلِدَىَّ وَلِلمُؤمِنينَ يَومَ يَقومُ الحِسابُ﴾";
+  const v = localStorage.getItem(_o);
+  if (v !== null) { if (localStorage.getItem(_n) === null) localStorage.setItem(_n, v); localStorage.removeItem(_o); }
+} catch (e) {}
 function changeZikr(){
   updateCustomDeleteBtn();
   updateZikrShareBtn();
@@ -516,6 +531,7 @@ function changeZikr(){
   countEl.innerText = count;
   setTouchCount(count);
   document.getElementById('zikrText').innerText = currentZikr === FREE_COUNTER ? '' : currentZikr;
+  try { tasbihEn(); } catch (e) {}
   updateZikrFade(true);
   updateMaxUI();
   tasbeehRing();
@@ -533,7 +549,7 @@ const TASBIH_SRC = {
   "الحمد لله حمدًا كثيرًا طيبًا مباركًا فيه.": ["ذكر", "صحيح مسلم (600)"],
   "لا حول ولا قوة إلا بالله.": ["ذكر", "صحيح البخاري (6384) وصحيح مسلم (2704)"],
   "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه.": ["استغفار", "رواه الترمذي (3577)"],
-  "اللهم اغفر لي ولوالدي ولجميع المسلمين والمسلمات والمؤمنين والمؤمنات الأحياء منهم والأموات.": ["دعاء", ""],
+  "﴿رَبَّنَا اغفِر لى وَلِوٰلِدَىَّ وَلِلمُؤمِنينَ يَومَ يَقومُ الحِسابُ﴾": ["دعاء من القرآن", "سورة إبراهيم: ٤١"],
   "اللهم ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار.": ["دعاء", "صحيح البخاري (6389)"],
   "اللهم صل على محمد وعلى آل محمد كما صليت على آل إبراهيم وبارك على محمد وعلى آل محمد كما باركت على آل إبراهيم في العالمين إنك حميد مجيد.": ["الصلاة على النبي ﷺ", "صحيح مسلم (405)"],
   "اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد، اللهم بارك على محمد وعلى آل محمد كما باركت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد.": ["الصلاة على النبي ﷺ", "صحيح البخاري (3370)"],
