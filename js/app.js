@@ -5046,10 +5046,12 @@ function occasionsFor(now){
   const noFast = x => x && ((x.m === 10 && x.d === 1) || (x.m === 12 && x.d >= 10 && x.d <= 13));
   // pr: 0 وقت قائم الآن، 1 خاص باليوم، 2 الباقي — c: لون البطاقة
   // الثلث الأخير من الليل (من المغرب إلى الفجر)
+  let inLastThird = false;
   try {
     const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
     const night = (P.Fajr + 1440 - P.Maghrib) % 1440, start = (P.Fajr - Math.round(night / 3) + 1440) % 1440;
     const inLast = start < P.Fajr ? (mins >= start && mins < P.Fajr) : (mins >= start || mins < P.Fajr);
+    inLastThird = inLast;
     if (inLast) list.push({ ic:"evening", t:"الثلث الأخير من الليل", s:"وقت نزول الرب واستجابة الدعاء", c:"purple", pr: 0, go: () => navigate("h-fadail-duaa-19") });
   } catch (e) {}
   // الجمعة وليلتها: بطاقة واحدة تجمع كل ما يتعلق بها
@@ -5058,6 +5060,15 @@ function occasionsFor(now){
   try { const P = dayPrayerMins(), mins = h * 60 + now.getMinutes(); friOn = (w === 4 && mins >= P.Maghrib) || (w === 5 && mins < P.Maghrib); } catch (e) { friOn = w === 5 || (w === 4 && h >= 18); }
   if (friOn) list.push({ ic:"prayer", t: w === 5 ? "يوم الجمعة" : "ليلة الجمعة", s:"قراءة سورة الكهف، والإكثار من الصلاة على النبي ﷺ والدعاء", c:"teal", pr: 1, wide: true, go: () => openFridaySheet(w === 5) });
   if (h >= 20 || h < 3) list.push({ ic:"sleep", t:"سورة الملك", s:"قراءتها قبل النوم", c:"purple", go: () => openMushaf(562) });
+  // صلوات النافلة في أوقاتها (روابط لأحاديث الصحيحين في قسم الصلاة)
+  try {
+    const P = dayPrayerMins(), mins = h * 60 + now.getMinutes();
+    const pc = getCachedPrayers() || {}, sr = pc.Sunrise ? toMinutes(pc.Sunrise) : NaN;
+    const sunrise = isNaN(sr) ? P.Fajr + 90 : sr;
+    if (mins >= sunrise + 15 && mins < P.Dhuhr - 10) list.push({ ic:"sun", t:"صلاة الضحى", s:"«ويجزئ من ذلك ركعتان يركعهما من الضحى»", c:"amber", go: () => navigate(hadithRoute("salah", "(720)")) });
+    if (mins >= P.Dhuhr + 5 && mins < P.Asr) list.push({ ic:"prayer", t:"السنن الرواتب", s:"ثنتا عشرة ركعة في اليوم: «إلا بنى الله له بيتًا في الجنة»", c:"teal", go: () => navigate(hadithRoute("salah", "(728)")) });
+    if ((mins >= P.Isha + 10 || mins < P.Fajr) && !inLastThird) list.push({ ic:"star", t:"صلاة الوتر", s:"«اجعلوا آخر صلاتكم بالليل وترًا»", c:"blue", go: () => navigate(hadithRoute("salah", "(751)")) });
+  } catch (e) {}
   if (H) {
     if (H.m === 9) list.push({ ic:"evening", t:"رمضان", s: H.d >= 21 ? "الاجتهاد في العشر الأواخر، وبركة السحور" : "بركة السحور، وتعجيل الفطر", c:"teal", pr: 1, wide: true, go: () => openSeasonSheet("ramadan", H) });
     if (H.m === 10 && H.d === 1) list.push({ ic:"party-popper", t:"عيد الفطر مبارك", s:"تقبّل الله منا ومنكم", c:"amber", pr: 1 });
@@ -5083,19 +5094,28 @@ function occasionsFor(now){
       if (t) list.push({ ic:"leaf", t, s, c, pr: 1, go: siyam });
     }
   } catch (e) {}
-  // لا يوجد تذكير مرتبط بالوقت: ذكر من أحاديث الصحيحين (قسم فضل الذكر) يتغيّر كل يوم
-  if (!list.length) {
+  // ذكر اليوم من أحاديث الصحيحين (يتغيّر كل يوم) — يظهر إذا قلّت التذكيرات
+  if (list.length < 2) {
     const D = [
-      { t:"سبحان الله العظيم، سبحان الله وبحمده", s:"«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان»", r:"(6406)" },
+      { t:"سبحان الله وبحمده، سبحان الله العظيم", s:"«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان»", r:"(6406)" },
       { t:"لا حول ولا قوة إلا بالله", s:"«كنز من كنوز الجنة»", r:"(6384)" },
       { t:"سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر", s:"«أحب الكلام إلى الله»", r:"(2137)" },
       { t:"الصلاة على النبي ﷺ", s:"«من صلى علي واحدة صلى الله عليه عشرًا»", r:"(408)" },
       { t:"سبحان الله وبحمده، مئة مرة", s:"«حطت خطاياه وإن كانت مثل زبد البحر»", r:"(6405)" },
-      { t:"الاستغفار", s:"كان النبي ﷺ يستغفر الله ويتوب إليه في اليوم أكثر من سبعين مرة", r:"(6307)" }
+      { t:"الاستغفار", s:"«والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة»", r:"(6307)" },
+      { t:"لا إله إلا الله وحده لا شريك له… مئة مرة", s:"«كانت له عدل عشر رقاب، وكتبت له مئة حسنة»", r:"(2691)" },
+      { t:"سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته", s:"أربع كلمات ثلاث مرات «لو وزنت بما قلت منذ اليوم لوزنتهن»", r:"(2726)" },
+      { t:"سيد الاستغفار", s:"«من قالها من النهار موقنًا بها، فمات من يومه قبل أن يمسي، فهو من أهل الجنة»", r:"(6306)" },
+      { t:"التسبيح دبر كل صلاة", s:"ثلاثًا وثلاثين وتمام المائة: «غفرت خطاياه وإن كانت مثل زبد البحر»", r:"(597)", cat:"salah" },
+      { t:"سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر", s:"«أحب إلي مما طلعت عليه الشمس»", r:"(2695)" },
+      { t:"مئة تسبيحة", s:"«أيعجز أحدكم أن يكسب كل يوم ألف حسنة؟»", r:"(2698)" },
+      { t:"التوبة", s:"«يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مئة مرة»", r:"(2702)" },
+      { t:"ذكر الله", s:"«أنا عند ظن عبدي بي، وأنا معه إذا ذكرني»", r:"(2675)" },
+      { t:"ذكر الله", s:"«مثل الذي يذكر ربه والذي لا يذكر، مثل الحي والميت»", r:"(6407)" }
     ];
     let day = 0; try { day = hadithDayNumber(); } catch (e) {}
     const d = D[((day % D.length) + D.length) % D.length];
-    list.push({ ic:"tasbeeh", t:d.t, s:d.s, c:"teal", go: () => navigate(hadithRoute("dhikr", d.r)) });
+    list.push({ ic:"tasbeeh", t:d.t, s:d.s, c:"teal", go: () => navigate(hadithRoute(d.cat || "dhikr", d.r)) });
   }
   return list.map((o, i) => ({ o, i })).sort((a, b) => ((a.o.pr ?? 2) - (b.o.pr ?? 2)) || a.i - b.i).map(x => x.o);
 }
