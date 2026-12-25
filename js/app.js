@@ -948,7 +948,7 @@ function hisnOpenChapter(i){
   box.append(h, hisnItemsList(ch.items, ch.title, i));
   document.getElementById("hisnGrid").classList.add("hidden");
   document.getElementById("hisnChapter").classList.remove("hidden");
-  document.getElementById("hisn").scrollIntoView({ block: "start" });
+  pageTop();
 }
 function hisnSearchRun(q){
   const nq = normalizeAr(q || "");
@@ -1019,6 +1019,16 @@ function renderDuaPage() {
   if (typeof iconizeAll === "function") try { iconizeAll(container); } catch (e) {}
 }
 
+function pageTop(){
+  const go = () => { try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } };
+  go(); requestAnimationFrame(go);
+  // بعض الصفحات تكتمل بعد لحظة (خطوط/ارتفاعات): نتأكد مرة أخيرة ما لم يمرّر المستخدم بنفسه
+  const y0 = Date.now(); let touched = false;
+  const mark = () => { touched = true; };
+  window.addEventListener("touchstart", mark, { once: true, passive: true });
+  window.addEventListener("wheel", mark, { once: true, passive: true });
+  setTimeout(() => { if (!touched && Date.now() - y0 < 400) go(); window.removeEventListener("touchstart", mark); window.removeEventListener("wheel", mark); }, 160);
+}
 function openView(id) {
   if (id === "sunnahDua" || id === "jawamiDua") id = "dua";
 // ✅ مزامنة الرابط مع الصفحة
@@ -1060,6 +1070,9 @@ if (!page) return;
 
 page.classList.remove("hidden");
 page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
+
+// ✅ كل صفحة تُفتح من بدايتها (يلغي قفز المتصفح إلى عنصر الرابط # أسفل الشريط العلوي)
+pageTop();
 
  // ✅ تحميل جوامع الدعاء عند فتح الصفحة
   if (id === "dua") {
@@ -1172,7 +1185,7 @@ function backHome() {
   try { renderOccasionBar(); renderDailyHadith(); renderResumeCard(); renderInstallCard(); markAzkarDone(); } catch (e) {}
   showAyahBar();
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  pageTop();
 }
 
 function backLibrary(){
@@ -1238,6 +1251,23 @@ function enHadithByText(text){
       .forEach(([pg, cats]) => cats.forEach(c => c.items.forEach((it, n) => { const v = E.hadith[pg + ":" + c.id + ":" + n]; if (v) _enHadMap.set(it.text, v); })));
   }
   return _enHadMap.get(text) || null;
+}
+/* ترجمة أي نص مشارَك (حديث، ذكر، حصن المسلم، السبحة) للبطاقة المصوّرة في الواجهة الإنجليزية */
+let _enAny = null, _enAnyHisn = false;
+function enForText(text){
+  const E = enTr(); if (!E) return null;
+  const nk = t => String(t || "").replace(/\s+/g, " ").trim();
+  const hisnReady = typeof hisnMuslim !== "undefined";
+  if (!_enAny || (hisnReady && !_enAnyHisn)) {
+    _enAny = new Map();
+    [["fadail", typeof fadail !== "undefined" ? fadail : []], ["adab", typeof adab !== "undefined" ? adab : []], ["tarhib", typeof tarhib !== "undefined" ? tarhib : []]]
+      .forEach(([pg, cats]) => cats.forEach(c => c.items.forEach((it, n) => { const v = E.hadith[pg + ":" + c.id + ":" + n]; if (v) _enAny.set(nk(it.text), [v[0], EN_SRC[v[2]], v[1] === 1]); })));
+    const L = AZ_LISTS();
+    Object.keys(L).forEach(k => (L[k] || []).forEach((z, i) => { const t = E.azkar[k] && E.azkar[k][i]; if (t && !_enAny.has(nk(z.text))) _enAny.set(nk(z.text), [t, EN_SRC.H]); }));
+    if (E.tasbih) Object.keys(E.tasbih).forEach(k => _enAny.set(nk(k), [E.tasbih[k][0], EN_SRC[E.tasbih[k][1]] || E.tasbih[k][1]]));
+    if (hisnReady && E.hisn) { hisnMuslim.forEach((ch, ci) => ch.items.forEach((d, ii) => { const t = E.hisn[ci] && E.hisn[ci][ii]; if (t && !_enAny.has(nk(d.text))) _enAny.set(nk(d.text), [t, EN_SRC.H]); })); _enAnyHisn = true; }
+  }
+  return _enAny.get(nk(text)) || null;
 }
 const AZ_LISTS = () => ({ morning: azkarMorning, evening: azkarEvening, sleep: azkarSleep, prayer: azkarPrayer });
 function zikrEn(key, z){
@@ -5388,6 +5418,7 @@ function shareCardMeta(o){
 async function shareCardImage(o){
   if (!String(o.text || "").trim()) return;
   o = shareCardMeta(o);
+  if (!o.en) { try { const t = enForText(o.text); if (t) o = { ...o, en: t[0], enSrc: t[1], enFull: !!t[2] }; } catch (e) {} }
   const wrap = document.createElement("div");
   wrap.className = "share-pick";
   wrap.innerHTML = '<div class="sp-prev"><img alt="معاينة الصورة"></div>'
@@ -5513,14 +5544,22 @@ async function renderShareCanvas(o){
       fd = { ff, fl, lines: fls, src: fsl };
       fb = 46 + 46 + 18 + ff + (fls.length - 1) * fl + (fsl.length ? 26 + fsl.length * 38 : 0) + 8;
     }
-    return { fs: f, lh: l2, lines: ls, srcBlock: sb, fd, cardH: tp + lead + f + (ls.length - 1) * l2 + Math.round(f * 0.45) + exBlock + sb + fb + tp };
+    let en = null, eb = 0;
+    if (o.en) {
+      const ef = Math.max(24, Math.min(34, Math.round(f * 0.62))), el = Math.round(ef * 1.5);
+      ctx.font = `400 ${ef}px 'IBM Plex Arabic', Arial, sans-serif`;
+      const els = wrapText(ctx, String(o.en).replace(/\s+/g, " ").trim(), inner - tp * 2);
+      en = { ef, el, lines: els };
+      eb = Math.round(f * 0.5) + 34 + (o.enFull ? 40 : 0) + ef + (els.length - 1) * el + (o.enSrc ? 44 : 0) + 10;
+    }
+    return { fs: f, lh: l2, lines: ls, srcBlock: sb, fd, en, cardH: tp + lead + f + (ls.length - 1) * l2 + Math.round(f * 0.45) + exBlock + eb + sb + fb + tp };
   };
   let L = layout(wantFs);
   if (fixedH) {   // تصغير الخط تلقائيًا حتى يتسع النص في المقاس الثابت
     const room = fixedH - topA - footA;
     while (L.cardH > room && L.fs > 22) L = layout(L.fs - 2);
   }
-  const { fs, lh, lines, srcBlock, cardH, fd } = L;
+  const { fs, lh, lines, srcBlock, cardH, fd, en } = L;
   c._shrunk = fs < wantFs;
   const H = fixedH ? Math.max(fixedH, topA + cardH + footA) : Math.max(1080, topA + cardH + footA);
   c.width = W; c.height = H;
@@ -5573,6 +5612,20 @@ async function renderShareCanvas(o){
   if (exEv.length) {
     y += 30; ctx2.textAlign = "center"; ctx2.fillStyle = "#3b2f17"; ctx2.font = `400 ${exFs}px 'Amiri Quran', 'IBM Plex Arabic'`;
     exEv.forEach(l => { y += exLh; ctx2.fillText(l, W / 2, y); });
+  }
+  if (en) {   // الترجمة الإنجليزية تحت النص العربي (الواجهة الإنجليزية)
+    y += Math.round(fs * 0.5) + 34;
+    ctx2.fillStyle = "rgba(212,160,23,.35)"; ctx2.fillRect(pad + tp, y - 26, inner - tp * 2, 2);
+    ctx2.save(); ctx2.direction = "ltr";
+    const enCentered = en.lines.length <= 3;
+    ctx2.textAlign = enCentered ? "center" : "left";
+    const ex = enCentered ? W / 2 : pad + tp;
+    if (o.enFull) { y += 30; ctx2.font = "700 22px 'IBM Plex Arabic', Arial, sans-serif"; ctx2.fillStyle = "#92400e"; ctx2.fillText("Translation of the full hadith", ex, y); y += 10; }
+    y += en.ef; ctx2.font = `400 ${en.ef}px 'IBM Plex Arabic', Arial, sans-serif`; ctx2.fillStyle = "#1f2937";
+    en.lines.forEach((l, k) => { ctx2.fillText(l, ex, y); if (k < en.lines.length - 1) y += en.el; });
+    if (o.enSrc) { y += 40; ctx2.font = "500 21px 'IBM Plex Arabic', Arial, sans-serif"; ctx2.fillStyle = "#64748b"; ctx2.fillText(o.enSrc, ex, y); }
+    ctx2.restore();
+    y += 10;
   }
   if (srcLines.length){
     const divY = y + Math.round(fs * 0.8) + 10;
