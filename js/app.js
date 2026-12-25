@@ -39,18 +39,17 @@ const isArr = Array.isArray;
 function cntTxt(c, r){ return (typeof currentLang === "function" && currentLang() === "en") ? `${c} of ${r}` : `${c} من ${r}`; }
 // ✅ تسجيل الراوتر مبكرًا: لو تعطل جزء لاحق تبقى أزرار الأقسام تعمل
 window.addEventListener("hashchange", () => handleRoute());
-let max = localStorage.getItem('max') === 'inf' ? Infinity : parseInt(localStorage.getItem('max') || '100');
-if (!(max > 0)) max = 100;
+/* العدد اختياري: بدون اختيار يستمر العدّ بلا نهاية مع اهتزاز خفيف عند كل ١٠٠ */
+const TASBIH_COUNTS = [10, 33, 100, 500, 1000];
+let max = parseInt(localStorage.getItem('max'), 10);
+if (!TASBIH_COUNTS.includes(max)) max = null;
 /* العدّاد الرقمي: بدون ذكر وبدون حد */
 const FREE_COUNTER = "العدّاد الرقمي";
-function curMax(){ return currentZikr === FREE_COUNTER ? Infinity : max; }
-function maxText(){ const m = curMax(); return m === Infinity ? (typeof tr === "function" ? tr("بلا حد") : "بلا حد") : m; }
+function curMax(){ return (currentZikr === FREE_COUNTER || !max) ? Infinity : max; }
 function updateMaxUI(){
-  const label = document.getElementById('maxLabel');
-  if (label) label.innerText = maxText();
-  document.querySelectorAll('#tasbeehUI .count-btn').forEach(b => {
-    const m = b.textContent.trim() === '∞' ? Infinity : Number(b.textContent.trim());
-    b.classList.toggle('active', currentZikr !== FREE_COUNTER && m === max);
+  document.querySelectorAll('#tasbeehUI .count-btn:not(.zikr-share-ic)').forEach(b => {
+    const on = currentZikr !== FREE_COUNTER && Number(b.textContent.trim()) === max;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   const v = document.getElementById('tasbeeh');
   if (v) v.classList.toggle('free-mode', currentZikr === FREE_COUNTER);
@@ -471,8 +470,9 @@ function setMax(v){
   // ✅ حماية: منع القيم غير الصحيحة
   if (v <= 0 || isNaN(v)) return;
 
-  max = v;
-  localStorage.setItem('max', v === Infinity ? 'inf' : v);
+  // الضغط على العدد المختار مرة ثانية يلغيه (عدّ مفتوح)
+  max = (max === v) ? null : v;
+  localStorage.setItem('max', max || 'open');
 
   updateMaxUI();
   tasbeehRing();
@@ -482,7 +482,9 @@ function setMax(v){
 /* حلقة التقدّم حول زر التسبيح */
 function tasbeehRing(){
   const t = touchCountEl && touchCountEl.closest(".touch");
-  if (t) t.style.setProperty("--p", Math.min((Number(count) || 0) / (Number(curMax()) || 1), 1));
+  if (!t) return;
+  const c = Number(count) || 0, m = curMax();
+  t.style.setProperty("--p", m === Infinity ? (c % 100) / 100 : Math.min(c / m, 1));
 }
 function changeZikr(){
   updateCustomDeleteBtn();
@@ -660,6 +662,14 @@ if (!currentZikr || currentZikr.trim() === '') {
   showStats();
 
   // 📳 اهتزاز قصير عند كل ٣٣ في عدّ المائة
+  if (max === Infinity) {
+    // عدّ مفتوح: تنبيه خفيف عند كل ١٠٠ ثم يكمل
+    if (count % 100 === 0) {
+      if (completionMode === 'vibrate' && navigator.vibrate) navigator.vibrate(120);
+      if (completionMode === 'sound') playBeep(660, 0.15);
+    }
+    return;
+  }
   if (completionMode === 'vibrate' && navigator.vibrate && Number(max) >= 99 && count % 33 === 0 && count < Number(max)) {
     navigator.vibrate(60);
   }

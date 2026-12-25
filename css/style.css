@@ -2396,22 +2396,24 @@ html.booting body.night{ background:#020617; }
 html.booting body::before{ content:""; position:fixed; inset:0; margin:auto; width:96px; height:96px; border-radius:22px;
   background:url(../icon-192-v2.png) center/cover no-repeat; box-shadow:0 6px 24px rgba(15,118,110,.25); z-index:99999; }
 
-/* ===== v143: السبحة — عدّاد أكبر يملأ المساحة، وأزرار الحد تحته ===== */
-#tasbeeh{ --th: clamp(190px, calc(100dvh - 420px), 400px); }
-#tasbeeh.free-mode{ --th: clamp(230px, calc(100dvh - 300px), 460px); }
+/* ===== v144: السبحة — الذكر ثم العدّاد الكبير ثم الأعداد (اختيارية) ===== */
+#tasbeeh{ --th: clamp(200px, calc(100dvh - 400px), 420px); }
 #tasbeeh .center{ padding:6px 0 4px; padding-bottom:4px; }
 #tasbeeh .touch{ height:var(--th) !important; min-height:var(--th) !important; max-width:none; width:100%; border-radius:28px; }
-#tasbeeh .touch::before{ width:min(calc(var(--th) * .8), 300px); height:min(calc(var(--th) * .8), 300px);
+#tasbeeh .touch::before{ width:min(calc(var(--th) * .8), 320px); height:min(calc(var(--th) * .8), 320px);
   -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
           mask:radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px)); }
-#tasbeeh .touch-count{ font-size:clamp(48px, calc(var(--th) * .24), 92px); line-height:1.05; font-variant-numeric:tabular-nums; }
-#tasbeeh .touch-count.len4{ font-size:clamp(40px, calc(var(--th) * .19), 74px); }
-#tasbeeh .touch-count.len5{ font-size:clamp(32px, calc(var(--th) * .15), 58px); }
-#tasbeeh .current-limit{ margin:6px 0 0; }
-#tasbeeh.free-mode #zikrText, #tasbeeh.free-mode .current-limit .x{ display:none !important; }
+#tasbeeh .touch-count{ font-size:clamp(48px, calc(var(--th) * .24), 96px); line-height:1.05; font-variant-numeric:tabular-nums; }
+#tasbeeh .touch-count.len4{ font-size:clamp(40px, calc(var(--th) * .19), 78px); }
+#tasbeeh .touch-count.len5{ font-size:clamp(32px, calc(var(--th) * .15), 62px); }
 #tasbeehUI .tasbeeh-controls{ margin-top:6px; }
-#tasbeehUI .counter-buttons{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; margin:6px 0 8px; }
-#tasbeehUI .counter-buttons button{ max-width:none; min-height:44px; padding:8px 0; font-size:15px; border-radius:14px; }
+#tasbeehUI .counter-buttons{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:6px; margin:6px 0 10px; }
+#tasbeehUI .counter-buttons button{ max-width:none; min-height:46px; padding:8px 0; font-size:15px; border-radius:14px; display:flex; align-items:center; justify-content:center; }
+#tasbeehUI .counter-buttons button[hidden]{ display:none !important; }
 #tasbeehUI .counter-buttons button.active{ background:var(--primary); color:#fff; border-color:var(--primary); }
 body.night #tasbeehUI .counter-buttons button.active{ background:#0f766e; color:#fff; }
-#tasbeeh.free-mode .counter-buttons, #tasbeeh.free-mode .custom-max{ opacity:.45; pointer-events:none; }
+#tasbeehUI .zikr-share-ic .ui-ic{ width:21px; height:21px; }
+/* العدّاد الرقمي: العدّاد وحده يملأ الصفحة */
+#tasbeeh.free-mode{ --th: clamp(260px, calc(100dvh - 215px), 640px); }
+#tasbeeh.free-mode #zikrText, #tasbeeh.free-mode .tasbeeh-controls, #tasbeeh.free-mode #zikrFadl{ display:none !important; }
+#tasbeeh.free-mode .touch-label{ display:none; }

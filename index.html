@@ -541,7 +541,7 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
     
 <select id="zikr" onchange="changeZikr()">
   <option value="">اختر الذكر</option>
-  <option value="العدّاد الرقمي">🔢 العدّاد الرقمي (بدون ذكر ولا عدد)</option>
+  <option value="العدّاد الرقمي">العدّاد الرقمي</option>
   <option>لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.</option>
   <option>لا إله إلا الله وحده لا شريك له، الله أكبر كبيرًا، والحمد لله كثيرًا، سبحان الله رب العالمين، لا حول ولا قوة إلا بالله العزيز الحكيم.</option>
   <option>سبحان الله العظيم وبحمده.</option>
@@ -560,10 +560,6 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
 </select>
 
       <div id="zikrText" class="zikrText"></div>
-      <button type="button" id="zikrShareBtn" class="mini-btn zikr-share" hidden onclick="shareTasbihZikr()">🖼️ مشاركة الذكر صورة</button>
-    <div class="current-limit">
-  الحد: <span id="maxLabel">100</span>
-</div>
    <div class="center">
   <div class="touch-wrapper">
     <div class="touch"
@@ -587,16 +583,12 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
 
 <div class="tasbeeh-controls">
      <div class="counter-buttons">
-  <button class="count-btn" onclick="setMax(10)" aria-label="العدد 10">10</button>
-  <button class="count-btn" onclick="setMax(33)" aria-label="العدد 33">33</button>
-  <button class="count-btn" onclick="setMax(100)" aria-label="العدد 100">100</button>
-  <button class="count-btn" onclick="setMax(500)" aria-label="العدد 500">500</button>
-  <button class="count-btn" onclick="setMax(1000)" aria-label="العدد 1000">1000</button>
-  <button class="count-btn" onclick="setMax(Infinity)" aria-label="بلا حد">∞</button>
-</div>
-<div class="custom-row custom-max">
-  <input id="customMax" type="number" min="1" inputmode="numeric" placeholder="عدد مخصص">
-  <button class="mini-btn" onclick="setCustomMax()">تعيين</button>
+  <button class="count-btn" onclick="setMax(10)" aria-label="العدد 10" aria-pressed="false">10</button>
+  <button class="count-btn" onclick="setMax(33)" aria-label="العدد 33" aria-pressed="false">33</button>
+  <button class="count-btn" onclick="setMax(100)" aria-label="العدد 100" aria-pressed="false">100</button>
+  <button class="count-btn" onclick="setMax(500)" aria-label="العدد 500" aria-pressed="false">500</button>
+  <button class="count-btn" onclick="setMax(1000)" aria-label="العدد 1000" aria-pressed="false">1000</button>
+  <button type="button" id="zikrShareBtn" class="count-btn zikr-share-ic" hidden onclick="shareTasbihZikr()" aria-label="مشاركة الذكر صورة" title="مشاركة الذكر صورة"><span data-ic="share"></span></button>
 </div>
 
     <div class="custom-row">
