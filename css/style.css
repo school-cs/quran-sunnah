@@ -2388,3 +2388,10 @@ body.night .backup-info.warn{ color:#fbbf24; }
 /* تصدير الدفتر */
 .tb-export{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
 .tb-export button{ width:auto !important; margin:0 !important; padding:8px 6px; border-radius:10px; font-size:13.5px; }
+
+/* شاشة البداية: تُخفى الصفحة حتى تكتمل تهيئتها بدل ظهورها ناقصة ثم تمددها */
+html.booting body > *:not(script){ visibility:hidden !important; }
+html.booting body{ background:#f8fafc; }
+html.booting body.night{ background:#020617; }
+html.booting body::before{ content:""; position:fixed; inset:0; margin:auto; width:96px; height:96px; border-radius:22px;
+  background:url(../icon-192-v2.png) center/cover no-repeat; box-shadow:0 6px 24px rgba(15,118,110,.25); z-index:99999; }

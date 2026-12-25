@@ -764,7 +764,7 @@ function setFontSize(size){
 }  
 
 
-window.onload = () => {
+function appInit(){
  try {
 
   /* ✅ التحقق من يوم جديد */
@@ -816,7 +816,15 @@ window.onload = () => {
 } catch (e) { console.error(e); }
 handleRoute(); // ✅ تفعيل الراوتر عند تحميل الصفحة
 
-};
+}
+/* التهيئة فور جاهزية الصفحة دون انتظار تحميل كل الصور والملفات، ثم إظهارها مكتملة */
+let appInited = false;
+function appBoot(){
+  if (appInited) return; appInited = true;
+  try { appInit(); } catch (e) { console.error(e); }
+  requestAnimationFrame(() => document.documentElement.classList.remove("booting"));
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", appBoot); else appBoot();
 
 
 

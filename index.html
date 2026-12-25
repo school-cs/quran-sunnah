@@ -5,6 +5,13 @@
 
   <!-- ✅ الترميز والعنوان -->
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* تجهيز حجم الخط قبل ظهور الصفحة، وإخفاؤها حتى تكتمل (مع حد أقصى للأمان) */
+(function(){ var d=document.documentElement; d.className+=" booting";
+ try { var f={small:["14px","20px","12px"],large:["18px","26px","16px"],xlarge:["21px","29px","18px"]}[localStorage.getItem("fontSize")]||["16px","22px","14px"];
+  d.style.setProperty("--font-base",f[0]); d.style.setProperty("--font-title",f[1]); d.style.setProperty("--font-small",f[2]); } catch(e){}
+ var off=function(){ d.classList.remove("booting"); };
+ window.addEventListener("load", function(){ setTimeout(off, 50); }); setTimeout(off, 15000); })();</script>
 
   <!-- 🔒 الحماية: سياسة أمان المحتوى (يمنع تحميل أي سكربت أو إطار من مواقع أخرى) -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
@@ -42,7 +49,6 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"القرآن الكريم والسنة النبوية","url":"https://school-cs.github.io/quran-sunnah/","inLanguage":"ar","applicationCategory":"ReferenceApplication","operatingSystem":"Android, iOS, Windows","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"},"description":"المصحف الشريف بصفحات مصحف المدينة مع تلاوة الحصري وتفسير السعدي، والأذكار والأدعية، والأحاديث النبوية من صحيحي البخاري ومسلم، وأسماء الله الحسنى، والسبحة ومواقيت الصلاة، ويعمل دون إنترنت"}</script>
 
   <!-- ✅ الجوال -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- ✅ PWA -->
 <link rel="manifest" href="manifest.json">
@@ -58,6 +64,9 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
   
 </head>
 <body>
+<script>/* الوضع الليلي من أول لحظة */
+(function(){ try { var m=localStorage.getItem("themeMode"); if(!m){ var o=localStorage.getItem("night"); m=o==="1"?"dark":o==="0"?"light":"auto"; }
+ if(m==="dark"||(m==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)){ document.body.classList.add("night"); var t=document.querySelector('meta[name="theme-color"]'); if(t) t.content="#020617"; } } catch(e){} })();</script>
 <h1 class="sr-only">
 القرآن الكريم والسنة النبوية – تطبيق إسلامي بدون إنترنت
 </h1>
