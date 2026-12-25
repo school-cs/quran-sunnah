@@ -54,6 +54,17 @@ function updateMaxUI(){
   const v = document.getElementById('tasbeeh');
   if (v) v.classList.toggle('free-mode', currentZikr === FREE_COUNTER);
 }
+/* ظل خفيف أسفل مربع الذكر إذا كان فيه تكملة تحت (يختفي عند الوصول للنهاية) */
+function updateZikrFade(reset){
+  const z = document.getElementById('zikrText'); if (!z) return;
+  if (reset) z.scrollTop = 0;
+  z.classList.toggle('has-more', z.scrollHeight - z.scrollTop - z.clientHeight > 4);
+  if (!z.dataset.fadeOn) {
+    z.dataset.fadeOn = "1";
+    z.addEventListener('scroll', () => updateZikrFade(), { passive: true });
+    window.addEventListener('resize', () => updateZikrFade());
+  }
+}
 function setTouchCount(n){
   if (!touchCountEl) return;
   touchCountEl.innerText = n;
@@ -505,6 +516,7 @@ function changeZikr(){
   countEl.innerText = count;
   setTouchCount(count);
   document.getElementById('zikrText').innerText = currentZikr === FREE_COUNTER ? '' : currentZikr;
+  updateZikrFade(true);
   updateMaxUI();
   tasbeehRing();
 }
@@ -899,11 +911,18 @@ function hisnShowGrid(){
   document.getElementById("hisnChapter").classList.add("hidden");
   const q = document.getElementById("hisnSearch"); if (q) q.value = "";
 }
+/* عنوان الباب: بالإنجليزية في الواجهة الإنجليزية، ونص الأذكار يبقى بالعربية */
+function hisnTitle(i){
+  const ch = hisnMuslim[i];
+  if (typeof currentLang === "function" && currentLang() === "en" && typeof hisnTitlesEn !== "undefined" && hisnTitlesEn[i])
+    return (i ? i + ". " : "") + hisnTitlesEn[i];
+  return ch ? ch.title : "";
+}
 function hisnOpenChapter(i){
   const ch = hisnMuslim[i]; if (!ch) return;
   const box = document.getElementById("hisnContent");
   box.innerHTML = "";
-  const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = ch.title;
+  const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = hisnTitle(i);
   box.append(h, hisnItemsList(ch.items, ch.title));
   document.getElementById("hisnGrid").classList.add("hidden");
   document.getElementById("hisnChapter").classList.remove("hidden");
@@ -914,12 +933,12 @@ function hisnSearchRun(q){
   if (nq.length < 2) { hisnShowGrid(); return; }
   const box = document.getElementById("hisnContent"); box.innerHTML = "";
   let n = 0;
-  hisnMuslim.forEach(ch => {
-    const hitT = normalizeAr(ch.title).includes(nq);
+  hisnMuslim.forEach((ch, ci) => {
+    const hitT = normalizeAr(ch.title).includes(nq) || (typeof hisnTitlesEn !== "undefined" && String(hisnTitlesEn[ci] || "").toLowerCase().includes(String(q).trim().toLowerCase()));
     const items = ch.items.filter(d => hitT || normalizeAr(d.text).includes(nq));
     if (!items.length) return;
     n += items.length;
-    const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = ch.title;
+    const h = document.createElement("h3"); h.className = "dua-group-title"; h.textContent = hisnTitle(ci);
     box.append(h, hisnItemsList(items, ch.title));
   });
   if (!n) box.innerHTML = '<div class="empty-state">لا توجد نتائج. جرّبي كلمة أخرى مثل: سفر، مطر، مريض.</div>';
@@ -941,7 +960,8 @@ function renderHisn() {
   hisnMuslim.forEach((ch, i) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "hisn-tile";
     b.innerHTML = '<span class="ht-t"></span>';
-    b.querySelector(".ht-t").textContent = ch.title;
+    b.querySelector(".ht-t").textContent = hisnTitle(i);
+    if (hisnTitle(i) !== ch.title) { b.querySelector(".ht-t").dir = "ltr"; b.querySelector(".ht-t").lang = "en"; }
     b.onclick = () => hisnOpenChapter(i);
     grid.appendChild(b);
   });
@@ -1032,6 +1052,7 @@ page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
   if (id === "favorites") {
     renderFavorites();
   }
+  if (id === "tasbeeh") setTimeout(() => { try { updateZikrFade(); } catch (e) {} }, 60);
   if (id === "quran") {
     renderMushafHome();
   }

@@ -2417,3 +2417,12 @@ body.night #tasbeehUI .counter-buttons button.active{ background:#0f766e; color:
 #tasbeeh.free-mode{ --th: clamp(260px, calc(100dvh - 215px), 640px); }
 #tasbeeh.free-mode #zikrText, #tasbeeh.free-mode .tasbeeh-controls, #tasbeeh.free-mode #zikrFadl{ display:none !important; }
 #tasbeeh.free-mode .touch-label{ display:none; }
+
+/* ظل خفيف أسفل مربع الذكر في السبحة عندما يكون فيه تكملة */
+#tasbeeh #zikrText.has-more{
+  -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 26px), rgba(0,0,0,.15) 100%);
+          mask-image:linear-gradient(to bottom, #000 calc(100% - 26px), rgba(0,0,0,.15) 100%);
+}
+#hisnGrid .ht-t[lang="en"]{ text-align:left; }
+html.lang-en #hisnGrid{ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+html.lang-en #hisnGrid .hisn-tile .ht-t{ -webkit-line-clamp:4; }
