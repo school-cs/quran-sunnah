@@ -5954,8 +5954,34 @@ try { applyElderMode(); } catch (e) {}
 /* =========================================================
    🕋 اتجاه القبلة
    ========================================================= */
+// إزاحة الشمال المغناطيسي عن الجغرافي — النموذج المغناطيسي العالمي WMM2025 (NOAA/BGS)، صالح 2025–2030
+const WMM_C=[-29351.8,0,12,0,-1410.8,4545.4,9.7,-21.5,-2556.6,0,-11.6,0,2951.1,-3133.6,-5.2,-27.7,1649.3,-815.1,-8,-12.1,1361,0,-1.3,0,-2404.1,-56.6,-4.2,4,1243.8,237.5,0.4,-0.3,453.6,-549.5,-15.6,-4.1,895,0,-1.6,0,799.5,278.6,-2.4,-1.1,55.7,-133.9,-6,4.1,-281.1,212,5.6,1.6,12.1,-375.6,-7,-4.4,-233.2,0,0.6,0,368.9,45.4,1.4,-0.5,187.2,220.2,0,2.2,-138.7,-122.9,0.6,0.4,-142,43,2.2,1.7,20.9,106.1,0.9,1.9,64.4,0,-0.2,0,63.8,-18.4,-0.4,0.3,76.9,16.8,0.9,-1.6,-115.7,48.8,1.2,-0.4,-40.9,-59.8,-0.9,0.9,14.9,10.9,0.3,0.7,-60.7,72.7,0.9,0.9,79.5,0,-0,0,-77,-48.9,-0.1,0.6,-8.8,-14.4,-0.1,0.5,59.3,-1,0.5,-0.8,15.8,23.4,-0.1,0,2.5,-7.4,-0.8,-1,-11.1,-25.1,-0.8,0.6,14.2,-2.3,0.8,-0.2,23.2,0,-0.1,0,10.8,7.1,0.2,-0.2,-17.5,-12.6,0,0.5,2,11.4,0.5,-0.4,-21.7,-9.7,-0.1,0.4,16.9,12.7,0.3,-0.5,15,0.7,0.2,-0.6,-16.8,-5.2,-0,0.3,0.9,3.9,0.2,0.2,4.6,0,-0,0,7.8,-24.8,-0.1,-0.3,3,12.2,0.1,0.3,-0.2,8.3,0.3,-0.3,-2.5,-3.3,-0.3,0.3,-13.1,-5.2,0,0.2,2.4,7.2,0.3,-0.1,8.6,-0.6,-0.1,-0.2,-8.7,0.8,0.1,0.4,-12.9,10,-0.1,0.1,-1.3,0,0.1,0,-6.4,3.3,0,0,0.2,0,0.1,-0,2,2.4,0.1,-0.2,-1,5.3,-0,0.1,-0.6,-9.1,-0.3,-0.1,-0.9,0.4,0,0.1,1.5,-4.2,-0.1,0,0.9,-3.8,-0.1,-0.1,-2.7,0.9,-0,0.2,-3.9,-9.1,-0,-0,2.9,0,0,0,-1.5,0,-0,-0,-2.5,2.9,0,0.1,2.4,-0.6,0,-0,-0.6,0.2,0,0.1,-0.1,0.5,-0.1,-0,-0.6,-0.3,0,-0,-0.1,-1.2,-0,0.1,1.1,-1.7,-0.1,-0,-1,-2.9,-0.1,0,-0.2,-1.8,-0.1,0,2.6,-2.3,-0.1,0,-2,0,0,0,-0.2,-1.3,0,-0,0.3,0.7,-0,0,1.2,1,-0,-0.1,-1.3,-1.4,-0,0.1,0.6,-0,-0,-0,0.6,0.6,0.1,-0,0.5,-0.1,-0,-0,-0.1,0.8,0,0,-0.4,0.1,0,-0,-0.2,-1,-0.1,-0,-1.3,0.1,-0,0,-0.7,0.2,-0.1,-0.1];
+function magDeclination(lat,lon,year){
+  const N=12,r=Math.PI/180,a=6378.137,b=6356.7523142,re=6371.2,dt=Math.max(-1,Math.min(6,year-2025));
+  const g=[],h=[];for(let n=0;n<=N;n++){g.push(new Array(N+1).fill(0));h.push(new Array(N+1).fill(0));}
+  let k=0;for(let n=1;n<=N;n++)for(let m=0;m<=n;m++){g[n][m]=WMM_C[k]+dt*WMM_C[k+2];h[n][m]=WMM_C[k+1]+dt*WMM_C[k+3];k+=4;}
+  const ph=lat*r,a2=a*a,b2=b*b,sp=Math.sin(ph),cp=Math.cos(ph);
+  const q=Math.sqrt(a2-(a2-b2)*sp*sp),q1=a2/q,q2=b2/q;
+  const p=q1*cp,z=q2*sp,rr=Math.sqrt(p*p+z*z),st=z/rr,ct=p/rr;
+  const P=[],dP=[];for(let n=0;n<=N;n++){P.push(new Array(N+1).fill(0));dP.push(new Array(N+1).fill(0));}
+  P[0][0]=1;
+  for(let n=1;n<=N;n++)for(let m=0;m<=n;m++){
+    if(n===m){const f=n===1?1:Math.sqrt((2*n-1)/(2*n));P[n][m]=f*ct*P[n-1][m-1];dP[n][m]=f*(ct*dP[n-1][m-1]-st*P[n-1][m-1]);}
+    else{const k1=(2*n-1)/Math.sqrt(n*n-m*m),k2=n>1?Math.sqrt(((n-1)*(n-1)-m*m))/Math.sqrt(n*n-m*m):0;
+      P[n][m]=k1*st*P[n-1][m]-(n>1?k2*P[n-2][m]:0);dP[n][m]=k1*(st*dP[n-1][m]+ct*P[n-1][m])-(n>1?k2*dP[n-2][m]:0);}
+  }
+  let X=0,Y=0,Z=0;const lm=lon*r;
+  for(let n=1;n<=N;n++){const ar=Math.pow(re/rr,n+2);
+    for(let m=0;m<=n;m++){const cm=Math.cos(m*lm),sm=Math.sin(m*lm);
+      X+=-ar*(g[n][m]*cm+h[n][m]*sm)*dP[n][m];
+      Y+=ar*m*(g[n][m]*sm-h[n][m]*cm)*P[n][m]/(ct||1e-9);
+      Z-=(n+1)*ar*(g[n][m]*cm+h[n][m]*sm)*P[n][m];}}
+  const psi=Math.asin(st)-ph;
+  const Xg=X*Math.cos(psi)-Z*Math.sin(psi);
+  return Math.atan2(Y,Xg)/r;
+}
 const KAABA = { lat: 21.4225, lon: 39.8262 };
-const qiblaState = { bearing: null, heading: null, on: false, aligned: false };
+const qiblaState = { bearing: null, heading: null, on: false, aligned: false, decl: 0 };
 function qiblaBearing(lat, lon){
   const r = Math.PI / 180;
   const p1 = lat * r, p2 = KAABA.lat * r, dl = (KAABA.lon - lon) * r;
@@ -5978,6 +6004,7 @@ function renderQibla(){
     return;
   }
   qiblaState.bearing = qiblaBearing(loc.lat, loc.lon);
+  try { const d = new Date(); const dec = magDeclination(loc.lat, loc.lon, d.getFullYear() + d.getMonth() / 12); qiblaState.decl = isFinite(dec) ? dec : 0; } catch (e) { qiblaState.decl = 0; }
   if (info) info.textContent = "القبلة على بُعد " + Math.round(qiblaState.bearing) + "° من الشمال باتجاه عقارب الساعة";
   if (btn) {
     btn.textContent = qiblaState.on ? "⏹ إيقاف البوصلة" : "🧭 تشغيل البوصلة";
@@ -6016,7 +6043,8 @@ function onQiblaOrient(e){
   else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
   if (h == null) return;
   const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-  qiblaState.heading = (h + so + 360) % 360;
+  // البوصلة تعطي الشمال المغناطيسي في آيفون وأندرويد؛ نضيف الانحراف ليصبح شمالًا جغرافيًا
+  qiblaState.heading = (h + so + (qiblaState.decl || 0) + 720) % 360;
   drawQibla();
 }
 function qiblaPermHelp(){
