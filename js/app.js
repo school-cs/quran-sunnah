@@ -2229,7 +2229,7 @@ function getNextPrayer(prayers) {
 /* =========================================================
    🌟 بناء صفحات فضائل الأعمال والأذكار من البيانات
    ========================================================= */
-const FADAIL_ORDER = ["iman", "quran", "suwar", "salah", "jumuah", "siyam", "sadaqa", "hajj", "duaa", "dhikr", "yawm"];
+const FADAIL_ORDER = ["iman", "quran", "suwar", "salah", "jumuah", "siyam", "sadaqa", "hajj", "duaa", "dhikr"];
 const ADAB_ORDER = ["mahasin", "muamalat", "yawmi"];
 const TARHIB_ORDER = ["all"];
 /* صفحات الأحاديث: فضائل الأعمال، والأخلاق والآداب (نفس طريقة العرض والبحث) */
