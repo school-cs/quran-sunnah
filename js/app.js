@@ -926,6 +926,14 @@ function hisnSearchRun(q){
   document.getElementById("hisnGrid").classList.add("hidden");
   document.getElementById("hisnChapter").classList.remove("hidden");
 }
+/* حصن المسلم في ملف مستقل: يُحمَّل عند فتح القسم أو البحث، ومحفوظ في الجهاز للعمل دون إنترنت */
+let hisnLoad = null;
+function ensureHisn(){
+  if (typeof hisnMuslim !== "undefined") return Promise.resolve();
+  if (!hisnLoad) hisnLoad = loadScriptOnce("js/hisn.js").then(() => { searchIndex = null; searchVocab = null; })
+    .catch(e => { hisnLoad = null; throw e; });
+  return hisnLoad;
+}
 function renderHisn() {
   const grid = document.getElementById("hisnGrid");
   if (!grid || grid.dataset.done || typeof hisnMuslim === "undefined") return;
@@ -1018,7 +1026,8 @@ page.style.display = page.classList.contains("dashboard") ? "grid" : "block";
     setTimeout(() => document.getElementById("homeSearch")?.focus(), 80);
   }
   if (id === "hisn") {
-    renderHisn(); hisnShowGrid();
+    ensureHisn().then(() => { renderHisn(); hisnShowGrid(); })
+      .catch(() => showToast("تعذّر تحميل حصن المسلم، تحقّق من الاتصال"));
   }
   if (id === "favorites") {
     renderFavorites();
@@ -1398,7 +1407,7 @@ if (window.matchMedia){
 }
 
 /* =========================================================
-   📿 السبحة: ذكر خاص + عدد مخصص
+   📿 السبحة: ذكر خاص
    ========================================================= */
 function getCustomZikr(){
   try { return lsJSON("customZikr", [], v => isArr(v) && v.every(x => typeof x === "string")); }
@@ -1454,14 +1463,6 @@ function updateCustomDeleteBtn(){
   if (!sel || !btn) return;
   const opt = sel.options[sel.selectedIndex];
   btn.style.display = opt && opt.dataset.custom ? "inline-block" : "none";
-}
-function setCustomMax(){
-  const input = document.getElementById("customMax");
-  const v = parseInt(input.value, 10);
-  if (!v || v < 1){ showToast("اكتب عددًا صحيحًا"); return; }
-  setMax(v);
-  input.value = "";
-  showToast(`تم تعيين الحد: ${v}`);
 }
 
 /* =========================================================
@@ -1716,6 +1717,7 @@ async function doHomeSearch(q){
   const nq = normalizeAr(q || "");
   if (nq.length < 2) { box.innerHTML = ""; setHomeSearching(false); return; }
   setHomeSearching(true);
+  try { await ensureHisn(); } catch (e) {}
   if (!searchIndex) searchIndex = buildSearchIndex();
   const words = nq.split(" ").filter(Boolean).map(w => w.length > 4 ? w.replace(/^ال/, "") : w);
   const found = searchIndex.filter(it => words.every(w => it.n.includes(w)));
@@ -1888,7 +1890,7 @@ function handleRoute() {
     const n = +route.split("-")[1];
     const i = route.startsWith("hisnb-") ? n : (HISN_OLD[n] ?? n);
     openView("hisn");
-    setTimeout(() => { try { hisnOpenChapter(i); } catch (e) {} }, 60);
+    setTimeout(() => { ensureHisn().then(() => { renderHisn(); hisnOpenChapter(i); }).catch(() => {}); }, 60);
     return;
   }
   if (route.startsWith("fadail-")) {
@@ -5061,6 +5063,11 @@ function shareApp(){
 }
 
 try { renderDailyHadith(); renderResumeCard(); renderInstallCard(); } catch (e) {}
+// تحميل حصن المسلم في الخلفية بعد فتح التطبيق بقليل (لا يؤخّر الفتح)
+window.addEventListener("load", () => setTimeout(() => {
+  const go = () => ensureHisn().catch(() => {});
+  if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 4000 }); else go();
+}, 2500));
 
 
 /* =========================================================
