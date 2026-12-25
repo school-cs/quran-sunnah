@@ -39,8 +39,29 @@ const isArr = Array.isArray;
 function cntTxt(c, r){ return (typeof currentLang === "function" && currentLang() === "en") ? `${c} of ${r}` : `${c} من ${r}`; }
 // ✅ تسجيل الراوتر مبكرًا: لو تعطل جزء لاحق تبقى أزرار الأقسام تعمل
 window.addEventListener("hashchange", () => handleRoute());
-let max = parseInt(localStorage.getItem('max') || '100');
+let max = localStorage.getItem('max') === 'inf' ? Infinity : parseInt(localStorage.getItem('max') || '100');
 if (!(max > 0)) max = 100;
+/* العدّاد الرقمي: بدون ذكر وبدون حد */
+const FREE_COUNTER = "العدّاد الرقمي";
+function curMax(){ return currentZikr === FREE_COUNTER ? Infinity : max; }
+function maxText(){ const m = curMax(); return m === Infinity ? (typeof tr === "function" ? tr("بلا حد") : "بلا حد") : m; }
+function updateMaxUI(){
+  const label = document.getElementById('maxLabel');
+  if (label) label.innerText = maxText();
+  document.querySelectorAll('#tasbeehUI .count-btn').forEach(b => {
+    const m = b.textContent.trim() === '∞' ? Infinity : Number(b.textContent.trim());
+    b.classList.toggle('active', currentZikr !== FREE_COUNTER && m === max);
+  });
+  const v = document.getElementById('tasbeeh');
+  if (v) v.classList.toggle('free-mode', currentZikr === FREE_COUNTER);
+}
+function setTouchCount(n){
+  if (!touchCountEl) return;
+  touchCountEl.innerText = n;
+  const L = String(n).length;
+  touchCountEl.classList.toggle('len4', L === 4);
+  touchCountEl.classList.toggle('len5', L >= 5);
+}
 let count = 0, currentZikr = '';
 const today = new Date().toLocaleDateString('en-CA'); // ✅ تاريخ محلي وليس UTC
 const stats = lsJSON('stats', {}, isObj);
@@ -451,10 +472,9 @@ function setMax(v){
   if (v <= 0 || isNaN(v)) return;
 
   max = v;
-  localStorage.setItem('max', v);
+  localStorage.setItem('max', v === Infinity ? 'inf' : v);
 
-  const label = document.getElementById('maxLabel');
-  if (label) label.innerText = v;
+  updateMaxUI();
   tasbeehRing();
 
   playBeep(420);
@@ -462,7 +482,7 @@ function setMax(v){
 /* حلقة التقدّم حول زر التسبيح */
 function tasbeehRing(){
   const t = touchCountEl && touchCountEl.closest(".touch");
-  if (t) t.style.setProperty("--p", Math.min((Number(count) || 0) / (Number(max) || 1), 1));
+  if (t) t.style.setProperty("--p", Math.min((Number(count) || 0) / (Number(curMax()) || 1), 1));
 }
 function changeZikr(){
   updateCustomDeleteBtn();
@@ -473,7 +493,7 @@ function changeZikr(){
   if (!s.value) {
     currentZikr = '';
     document.getElementById('zikrText').innerText = '';
-    count = 0; touchCountEl.innerText = 0; tasbeehRing();
+    count = 0; setTouchCount(0); updateMaxUI(); tasbeehRing();
     return;
   }
 
@@ -481,8 +501,9 @@ function changeZikr(){
   count = parseInt(localStorage.getItem(currentZikr)) || 0;
 
   countEl.innerText = count;
-touchCountEl.innerText = count;
-  document.getElementById('zikrText').innerText = currentZikr;
+  setTouchCount(count);
+  document.getElementById('zikrText').innerText = currentZikr === FREE_COUNTER ? '' : currentZikr;
+  updateMaxUI();
   tasbeehRing();
 }
 /* مشاركة أذكار السبحة الجاهزة صورة (الذكر الخاص لا يُشارك) */
@@ -627,8 +648,9 @@ if (!currentZikr || currentZikr.trim() === '') {
   count++;
   localStorage.setItem(currentZikr, count);
   countEl.innerText = count;
-touchCountEl.innerText = count;
-  touchCountEl.closest(".touch").style.setProperty("--p", Math.min(count / max, 1));
+  setTouchCount(count);
+  tasbeehRing();
+  const max = curMax();
 
   // ✅ تحديث إحصائيات اليوم
   if (!stats[today]) stats[today] = {};
@@ -657,7 +679,7 @@ if (count >= Number(max)) {
     count = 0;
     localStorage.setItem(currentZikr, 0);
     countEl.innerText = 0;
-    touchCountEl.innerText = 0;
+    setTouchCount(0);
     touchCountEl.closest(".touch").style.setProperty("--p", 0);
   }, 300);
 
@@ -789,7 +811,7 @@ function appInit(){
   try { updateZikrShareBtn(); updateZikrFadl(); } catch (e) {}
 
   /* ✅ تهيئة القيم الأساسية */
-  document.getElementById('maxLabel').innerText = max;
+  updateMaxUI();
   showAyahBar();
 
   /* ✅ مزامنة تنبيه الاكتمال */
