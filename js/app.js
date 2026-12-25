@@ -1253,7 +1253,7 @@ const NAV_TABS = {
 };
 function setActiveNav(route){
   const tab = NAV_TABS[route || "home"] ||
-    (String(route).startsWith("fadail-") || String(route).startsWith("h-") || String(route).startsWith("hisn-") ? "more" :
+    (String(route).startsWith("fadail-") || String(route).startsWith("h-") || /^hisnb?-/.test(String(route)) ? "more" :
      String(route).startsWith("mushaf-") ? "quran" : "");
   document.querySelectorAll("#bottomNav button").forEach(b =>
     b.classList.toggle("active", b.dataset.tab === tab));
@@ -1849,9 +1849,12 @@ function handleRoute() {
     setTimeout(() => openHadithLink(pg, cat, +n), 350);
     return;
   }
-  // 🔗 رابط مباشر لباب من حصن المسلم: #hisn-<رقم الباب>
-  if (/^hisn-\d+$/.test(route)) {
-    const i = +route.slice(5);
+  // 🔗 رابط مباشر لباب من حصن المسلم: #hisnb-<رقم الباب>
+  // الروابط القديمة #hisn-<رقم> كانت بترقيب المختارات السابق، فتُحوَّل إلى الباب نفسه في الكتاب الكامل
+  if (/^hisnb?-\d+$/.test(route)) {
+    const HISN_OLD = [1, 6, 9, 12, 15, 16, 17, 18, 19, 22, 23, 24, 26, 31, 34, 35, 36, 38, 39, 40, 41, 42, 45, 46, 48, 49, 51, 53, 54, 55, 57, 60, 61, 63, 64, 65, 66, 70, 71, 72, 74, 75, 76, 77, 81, 82, 88, 90, 96, 102, 103, 104, 105, 107, 108, 109, 110, 112, 113, 115, 116, 118, 120, 121, 122, 124, 126, 127, 129, 130, 132];
+    const n = +route.split("-")[1];
+    const i = route.startsWith("hisnb-") ? n : (HISN_OLD[n] ?? n);
     openView("hisn");
     setTimeout(() => { try { hisnOpenChapter(i); } catch (e) {} }, 60);
     return;
