@@ -3685,6 +3685,31 @@ function formatTafsir(t){
     .replace(/\{([^{}]+)\}/g, '<span class="tf-q">﴿$1﴾</span>')
     .split(/\n+/).map(p => "<p>" + p + "</p>").join("");
 }
+/* تفسير الآية المختارة فقط: السعدي يفسّر أحيانًا عدة آيات في مقطع واحد، وفيه علامة {رقم} عند بداية كل آية،
+   فنعرض جزء الآية وحدها (أو الآيات التي فسّرها معًا) دون تغيير أي كلمة من النص */
+function tafsirPart(d, a, s){
+  const k = d.i[a - 1], t = d.t[k] || "";
+  const segFirst = d.i.indexOf(k) + 1, segLast = d.i.lastIndexOf(k) + 1;
+  const re = /(^|\n)[^\S\n]*\{(\d+)(?:\s*[-ـ–]\s*(\d+))?\}/g; const ms = []; let m;
+  while ((m = re.exec(t))) ms.push({ pos: m.index + m[1].length, x: +m[2], y: m[3] ? +m[3] : +m[2] });
+  if (!ms.length || segFirst === segLast) return { text: t, first: segFirst, last: segLast, k, note: "" };
+  const cut = j => t.slice(j === 0 ? 0 : ms[j].pos, j + 1 < ms.length ? ms[j + 1].pos : t.length).trim();
+  let j = ms.findIndex(o => a >= o.x && a <= o.y);
+  if (j >= 0) return { text: cut(j), first: ms[j].x, last: ms[j].y, k, note: "" };
+  // الآية بلا علامة خاصة (نادر): نبحث عن الجزء الذي يقتبس أول كلماتها، وإلا نعرض المقطع كاملًا
+  try {
+    const row = s && self.QURAN_TEXT && self.QURAN_TEXT.find(x => x[0] === s && x[1] === a);
+    if (row) {
+      const w = normalizeAr(row[2]).split(" ").slice(0, 2).join(" ");
+      j = ms.findIndex((o, i) => (cut(i).match(/\{[^{}]+\}/g) || []).some(q => normalizeAr(q.slice(1, -1)).startsWith(w)));
+      if (j >= 0 && w.length > 3) {
+        const o = ms[j], lab = o.x === o.y ? "الآية " + o.x : "الآيات " + o.x + "–" + o.y;
+        return { text: cut(j), first: a, last: a, k, note: "فسّر الشيخ هذه الآية ضمن تفسير " + lab + "." };
+      }
+    }
+  } catch (e) {}
+  return { text: t, first: segFirst, last: segLast, k, note: "" };
+}
 async function openTafsir(s, a){
   if (!s || !a) return;
   try { await loadAyatData(); buildAyatIndex(); } catch (e) {}
@@ -3695,17 +3720,23 @@ async function openTafsir(s, a){
   try {
     const d = await loadTafsir(s);
     if (tafsirState.s !== s || tafsirState.a !== a) return;
-    const k = d.i[a - 1];
-    // الآيات التي يشملها هذا المقطع من التفسير
-    const first = d.i.indexOf(k) + 1, last = d.i.lastIndexOf(k) + 1;
-    const range = first === last ? "" : `<p class="tf-range">يشمل هذا التفسير الآيات ${first}–${last}</p>`;
+    try { if (!self.QURAN_TEXT) await loadScriptOnce("js/quran-text.js"); } catch (e) {}
+    if (tafsirState.s !== s || tafsirState.a !== a) return;
+    const P = tafsirPart(d, a, s), k = P.k;
+    // الآيات التي يشملها هذا الجزء من التفسير (آية واحدة غالبًا)
+    const first = P.first, last = P.last;
+    const range = P.note ? `<p class="tf-range">${escHtml(P.note)}</p>` : first === last ? "" : `<p class="tf-range">يشمل هذا التفسير الآيات ${first}–${last}، فسّرها الشيخ معًا</p>`;
     const cnt = recite.counts ? recite.counts[s] : d.i.length;
     const intro = d.v && d.v[k] ? `<details class="tf-intro"><summary>مقدمة المجلد من الكتاب</summary><div class="tf-text">${formatTafsir(d.v[k])}</div></details>` : "";
     let enV = "";
-    if (enTr()) { try { if (!self.QURAN_EN) await loadScriptOnce("js/quran-en.js"); const v = self.QURAN_EN && self.QURAN_EN[s + ":" + a];
-      if (v) { const blk = enBlock(v[0], EN_SRC.Q, false, v[1] || ""); blk.classList.add("tf-en"); enV = blk.outerHTML; } } catch (e) {} }
+    if (enTr()) { try { if (!self.QURAN_EN) await loadScriptOnce("js/quran-en.js"); const QE = self.QURAN_EN || {};
+      const ays = []; for (let x = first; x <= last; x++) ays.push(x);
+      const vs = ays.map(x => QE[s + ":" + x]).filter(Boolean);
+      if (vs.length) { const multi = vs.length > 1;
+        const blk = enBlock(vs.map((v, i) => (multi ? "(" + ays[i] + ") " : "") + v[0]).join(" "), EN_SRC.Q, false, vs.map((v, i) => v[1] ? (multi ? "(" + ays[i] + ") " : "") + v[1] : "").filter(Boolean).join("\n"));
+        blk.classList.add("tf-en"); enV = blk.outerHTML; } } catch (e) {} }
     if (tafsirState.s !== s || tafsirState.a !== a) return;
-    body.innerHTML = enV + range + intro + `<div class="tf-text">${formatTafsir(d.t[k])}</div>
+    body.innerHTML = enV + range + intro + `<div class="tf-text">${formatTafsir(P.text)}</div>
       <div class="sheet-actions">
         <button onclick="tafsirStep(-1)" ${ (s === 1 && first === 1) ? "disabled" : "" }>▶ السابق</button>
         <button onclick="playFromTafsir()">🎧 استمع للآية</button>
@@ -3736,8 +3767,7 @@ async function shareTafsir(){
       .map(x => x[2] + " (" + toArabicDigits(x[1]) + ")");
     if (parts.length) ayat = "﴿ " + parts.join(" ") + " ﴾\n[سورة " + quranSurahs[s - 1].n + ": " + toArabicDigits(first) + (last > first ? "–" + toArabicDigits(last) : "") + "]\n\n";
   } catch (e) {}
-  const k = d.i[first - 1];
-  const text = ayat + "تفسير السعدي:\n" + tafsirPlain(d.t[k]) + "\n\nالمصدر: تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبد الرحمن بن ناصر السعدي.";
+  const text = ayat + "تفسير السعدي:\n" + tafsirPlain(tafsirPart(d, first, s).text) + "\n\nالمصدر: تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبد الرحمن بن ناصر السعدي.";
   handleDuaCopy(text, "تفسير السعدي · سورة " + quranSurahs[s - 1].n);
 }
 async function tafsirStep(dir){
