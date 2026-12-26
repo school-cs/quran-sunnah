@@ -2452,3 +2452,22 @@ body.night .en-trans.tf-en{ background:rgba(255,255,255,.05); }
 body.elder #home .smart-card .smart-title{ font-size:19px; }
 #ayahBar .ayah-text, #ayahBar .ayah-line, #ayahBar .ayah-ref{ text-align:center !important; }
 #ayahBar .ayah-text{ direction:rtl; }
+
+/* ===== v155: اتجاه النص الصحيح في الواجهة الإنجليزية ===== */
+/* النصوص العربية (الحديث ومصدره) من اليمين لليسار حتى داخل الواجهة الإنجليزية */
+html.lang-en .daily-text, html.lang-en .hadith-text, html.lang-en .hadith-source, html.lang-en .hadith-note, html.lang-en .hf-text, html.lang-en .hf-src{ direction:rtl; text-align:right; unicode-bidi:isolate; }
+html.lang-en .daily-card .hadith-source, html.lang-en .hadith-card .hadith-source{ text-align:right; }
+/* النصوص الإنجليزية داخل حاويات عربية: من اليسار لليمين */
+html.lang-en .occ-tick, html.lang-en .occ-tick b, html.lang-en .occ-tick small{ direction:ltr; unicode-bidi:isolate; }
+html.lang-en .dua-sec, html.lang-en .fadail-sec{ direction:ltr; text-align:left; }
+html.lang-en .dua-list .mini-btn, html.lang-en .card-tools .mini-btn{ direction:ltr; }
+html.lang-en #prayersTime .zikrText{ direction:ltr; text-align:center; }
+html.lang-en .zikr-src{ unicode-bidi:plaintext; }
+html.lang-en #duaContent .dua-group-title{ direction:ltr; text-align:left; }
+html.lang-en #names .fs-title{ direction:rtl; text-align:right; }
+html.lang-en #home .card-tools .mini-btn{ white-space:normal; line-height:1.15; font-size:11px; padding-left:4px; padding-right:4px; overflow:visible; text-overflow:clip; }
+/* أزرار البطاقات لا تُقص في الشاشات الصغيرة (٣٢٠ بكسل) بالواجهتين */
+@media (max-width:380px){
+  .card-tools .mini-btn, .asma-card .mini-btn{ white-space:normal; line-height:1.15; overflow:visible; text-overflow:clip; padding-left:4px !important; padding-right:4px !important; }
+}
+.hadith-card .card-tools .mini-btn, .daily-card .card-tools .mini-btn, .asma-card .card-tools .mini-btn, #home .card-tools .mini-btn{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; }
