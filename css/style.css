@@ -2471,3 +2471,8 @@ html.lang-en #home .card-tools .mini-btn{ white-space:normal; line-height:1.15; 
   .card-tools .mini-btn, .asma-card .mini-btn{ white-space:normal; line-height:1.15; overflow:visible; text-overflow:clip; padding-left:4px !important; padding-right:4px !important; }
 }
 .hadith-card .card-tools .mini-btn, .daily-card .card-tools .mini-btn, .asma-card .card-tools .mini-btn, #home .card-tools .mini-btn{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; }
+/* شريط التذكيرات في الإنجليزية: من اليسار لليمين، والحركة نحو اليسار (يدخل الجديد من اليمين) */
+html.lang-en .occ-ticker{ direction:ltr; }
+html.lang-en .occ-ticker.moving .occ-track{ animation-name:occMoveL; }
+@keyframes occMoveL{ from{ transform:translateX(0); } to{ transform:translateX(calc(-1 * var(--dist))); } }
+html.lang-en .occ-ticker:not(.static) .occ-tick::after, html.lang-en .occ-ticker.static .occ-tick:not(:last-child)::after{ left:auto; right:-2px; }
