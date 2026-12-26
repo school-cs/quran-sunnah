@@ -2514,3 +2514,16 @@ body.night .about-src > summary{ color:#5eead4; }
 .about-in-settings a{ color:#0f766e; }
 body.night .about-in-settings a{ color:#5eead4; }
 .about-src a[href*="alquran.cloud"], .about-src a[href*="quranicaudio"]{ white-space:nowrap; }
+/* اسم السورة أعلى المصحف في الشاشات الضيقة: لا يُقص */
+@media (max-width:430px){
+  html:not(.lang-en) #mrSurah{ font-size:14px; white-space:normal; line-height:1.2; overflow:visible; text-overflow:clip; }
+  .mr-top{ gap:3px; padding-left:6px; padding-right:6px; }
+  .mr-top button:not(.mr-title){ width:38px !important; min-width:38px; }
+  .mr-top .mr-title{ padding:2px 2px; }
+}
+@media (max-width:340px){
+  .mr-top button:not(.mr-title){ width:33px !important; min-width:33px; }
+  .mr-top .mr-lbl{ font-size:9px; }
+  html:not(.lang-en) #mrSurah{ font-size:13px; }
+  #mrJuz{ font-size:10.5px; }
+}

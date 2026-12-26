@@ -1739,7 +1739,12 @@ function renderItemList(container, items, opts = {}){
     if (it.type){
       const t = document.createElement("small");
       t.className = "item-type";
-      t.textContent = it.type;
+      if (currentLang() === "en") {
+        const one = x => { const y = tr(x); if (y !== x) return y;
+          const hi = typeof hisnMuslim !== "undefined" ? hisnMuslim.findIndex(c => c.title === x) : -1;   // عنوان باب من حصن المسلم
+          return hi >= 0 ? hisnTitle(hi) : x; };
+        t.textContent = String(it.type).split(" · ").map(one).join(" · "); t.dir = "ltr";
+      } else t.textContent = it.type;
       li.appendChild(t);
     }
     const p = document.createElement("div");
@@ -1752,6 +1757,7 @@ function renderItemList(container, items, opts = {}){
       src.textContent = it.source;
       li.appendChild(src);
     }
+    if (currentLang() === "en") { try { const v = enForText(it.text); if (v) li.appendChild(enBlock(v[0], v[1], v[2])); } catch (e) {} } // الترجمة في الواجهة الإنجليزية
     li.appendChild(makeStar(it, opts.onStar));
     const fk = /أسماء/.test(it.type || "") ? "asma" : /دعاء|أدعية|حصن/.test(it.type || "") ? "dua" : /أذكار/.test(it.type || "") ? "dua" : "hadith";
     li.appendChild(makeImgBtn(() => {
@@ -2740,11 +2746,12 @@ function renderMushafHome(){
     else { t.textContent = "القراءة"; i.textContent = "من سورة الفاتحة"; }
   }
   const ri = document.getElementById("qtReadInfo");
-  if (ri) ri.textContent = last ? "صفحة " + toArabicDigits(getMushafLast()) : "الفاتحة";
+  const EN = currentLang() === "en";
+  if (ri) ri.textContent = last ? (EN ? "Page " + getMushafLast() : "صفحة " + toArabicDigits(getMushafLast())) : (EN ? "Al-Fatiha" : "الفاتحة");
   const mk = getMushafMark();
   const mi = document.getElementById("mushafMarkInfo");
   const mkN = getMushafMarks().length;
-  if (mi) mi.textContent = !mkN ? "لا توجد" : mkN === 1 ? "صفحة " + toArabicDigits(mk) : toArabicDigits(mkN) + " علامات";
+  if (mi) mi.textContent = !mkN ? (EN ? "None" : "لا توجد") : mkN === 1 ? (EN ? "Page " + mk : "صفحة " + toArabicDigits(mk)) : (EN ? mkN + " bookmarks" : toArabicDigits(mkN) + " علامات");
   renderMushafList();
   renderKhatmaCard();
   renderTadabburCard();
@@ -2991,7 +2998,7 @@ function showMushafPage(p, fromRecite){
 
   const names = surahsOnPage(p).map(s => s.n).join(" · ");
   const sEl = document.getElementById("mrSurah");
-  if (sEl) sEl.textContent = "سورة " + names;
+  if (sEl) sEl.textContent = (window.innerWidth < 430 && currentLang() !== "en") ? names : "سورة " + names; // الشاشة الضيقة: اسم السورة فقط حتى لا يُقص
   const jEl = document.getElementById("mrJuz");
   if (jEl) jEl.textContent = juzOfPage(p).n;
   const range = document.getElementById("mrRange");
