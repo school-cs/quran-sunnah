@@ -5696,6 +5696,8 @@ async function shareCardImage(o){
   await draw();
 }
 
+/* رمز QR ثابت لرابط التطبيق (https://school-cs.github.io/quran-sunnah/) — مولَّد مسبقًا، كل سطر بالست عشري */
+const SHARE_QR = ["1fd2487f","10511341","175ca25d","174c8b5d","1751de5d","104ac441","1fd5557f","000ae600","13f86f97","0d1d6e36","184f7044","1c164c89","17f21161","08946c7f","1cf5b715","07016245","1e42c1a8","1084a716","1bf12309","1a14809c","1966bdfe","0013ed18","1fd8a358","1059b913","1754a3fa","17547081","174f66b7","1046c26d","1fd97378"];
 async function renderShareCanvas(o){
   if (o.kind === "asma") o = { ...o, head: "أسماء الله الحسنى" };
   if (!o.kind) o = { ...o, kind: /دعاء|أدعية|أذكار/.test(o.head || "") ? "dua" : "hadith" };
@@ -5848,10 +5850,27 @@ async function renderShareCanvas(o){
       fd.src.forEach(l => { fy += 38; ctx2.fillText(l, W / 2, fy); });
     }
   }
-  // التذييل
-  ctx2.textAlign = "center"; ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)";
-  ctx2.font = "700 32px 'IBM Plex Arabic'";
-  ctx2.fillText("تطبيق القرآن الكريم والسنة النبوية", W / 2, H - footA + 100);
+  // التذييل: رمز QR صغير يفتح الموقع مباشرة، وبجانبه الاسم والرابط مكتوبًا (لمن يشاهد الصورة على جواله نفسه)
+  {
+    const q = 3, qn = SHARE_QR.length, quiet = 8, box = qn * q + quiet * 2;   // ٣ نقاط لكل مربع: أصغر حجم يبقى مقروءًا بعد ضغط الواتساب
+    const nameTxt = "القرآن الكريم والسنة النبوية", linkTxt = "school-cs.github.io/quran-sunnah";
+    const fName = "500 19px 'IBM Plex Arabic'", fLink = "500 19px 'IBM Plex Arabic', Roboto, 'Segoe UI', Arial, sans-serif";
+    ctx2.font = fName; const nameW = ctx2.measureText(nameTxt).width;
+    ctx2.font = fLink; const linkW = ctx2.measureText(linkTxt).width;
+    const tw = Math.max(nameW, linkW), gap = 14, gw = box + gap + tw;
+    const cyF = H - footA / 2 + (size === "story" ? -40 : 0);
+    const gx = (W - gw) / 2, qx = Math.round(gx), qy = Math.round(cyF - box / 2);
+    roundRect(ctx2, qx, qy, box, box, 8); ctx2.fillStyle = "#fff"; ctx2.fill();
+    ctx2.fillStyle = "#0b3b36";
+    SHARE_QR.forEach((h, r) => { const bits = parseInt(h, 16).toString(2).padStart(qn, "0").slice(-qn);
+      for (let k = 0; k < qn; k++) if (bits[k] === "1") { const x0 = Math.round(qx + quiet + k * q), y0 = Math.round(qy + quiet + r * q); ctx2.fillRect(x0, y0, Math.round(qx + quiet + (k + 1) * q) - x0, Math.round(qy + quiet + (r + 1) * q) - y0); } });
+    const tcx = gx + box + gap + tw / 2;   // السطران في وسط مساحتهما بجانب الرمز
+    ctx2.save(); ctx2.globalAlpha = 0.62;   // لون أخف لا يزاحم النص الأصلي
+    ctx2.fillStyle = pal.f || "rgba(255,255,255,.9)"; ctx2.textAlign = "center";
+    ctx2.direction = "rtl"; ctx2.font = fName; ctx2.fillText(nameTxt, tcx, cyF - 5);
+    ctx2.direction = "ltr"; ctx2.font = fLink; ctx2.fillText(linkTxt, tcx, cyF + 21);
+    ctx2.restore(); ctx2.direction = "rtl";
+  }
   return c;
 }
 
