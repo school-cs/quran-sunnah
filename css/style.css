@@ -2498,3 +2498,7 @@ html.lang-en #morning .zikr-en, html.lang-en #evening .zikr-en, html.lang-en #sl
 html.lang-en #morning .zikr-en .en-trans, html.lang-en #evening .zikr-en .en-trans, html.lang-en #sleep .zikr-en .en-trans, html.lang-en #prayer .zikr-en .en-trans{
   flex:1 1 auto; height:100%; max-height:none !important; overflow:auto; margin:0; box-sizing:border-box; }
 html.lang-en #morning .zikrText, html.lang-en #evening .zikrText, html.lang-en #sleep .zikrText, html.lang-en #prayer .zikrText{ overflow:auto; box-sizing:border-box; }
+/* v163: صفحة المصحف بمقاس إطار موحّد — بلا ظل أو حواف حول الصورة لأن أطرافها البيضاء قد تُقص */
+.mr-page.framed{ box-shadow:none !important; border-radius:0 !important; background:transparent; }
+.mr-page.framed img{ border-radius:0 !important; }
+.mr-page.framed{ background:#fff; }
