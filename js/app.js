@@ -1970,6 +1970,7 @@ function navigate(id) {
 function handleRoute() {
   const route = location.hash.replace("#", "");
   if (route === "asma2") { location.replace("#names"); return; } // القسم حُذف مؤقتًا
+  if (route === "more") { location.replace("#home"); setTimeout(() => { try { openMoreSheet(); } catch (e) {} }, 120); return; } // «المزيد» نافذة وليست صفحة
   setActiveNav(route);
 
   // 📖 قارئ المصحف

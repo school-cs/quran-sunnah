@@ -2476,3 +2476,17 @@ html.lang-en .occ-ticker{ direction:ltr; }
 html.lang-en .occ-ticker.moving .occ-track{ animation-name:occMoveL; }
 @keyframes occMoveL{ from{ transform:translateX(0); } to{ transform:translateX(calc(-1 * var(--dist))); } }
 html.lang-en .occ-ticker:not(.static) .occ-tick::after, html.lang-en .occ-ticker.static .occ-tick:not(:last-child)::after{ left:auto; right:-2px; }
+
+/* ===== v157: مراجعة شاملة ===== */
+/* اسم السورة أعلى المصحف في الإنجليزية: سطران بدل القص */
+html.lang-en #mrSurah{ font-size:12.5px; white-space:normal; line-height:1.15; overflow:visible; text-overflow:clip; display:block; }
+/* الترجمة تحت الذكر (السبحة والأذكار) لا تدفع زر العدّ خارج الشاشة */
+.zikr-en .en-trans{ max-height:min(22vh, 170px) !important; overflow:auto; }
+#tasbeeh .zikr-en .en-trans{ max-height:min(16vh, 120px) !important; }
+html.lang-en #mrSurah{ font-size:11.5px; }
+/* الواجهة الإنجليزية: مربع الذكر أقصر قليلًا لتتسع الترجمة ويبقى زر العدّ ظاهرًا */
+html.lang-en #morning .zikrText, html.lang-en #evening .zikrText, html.lang-en #sleep .zikrText, html.lang-en #prayer .zikrText{
+  height:clamp(84px, calc(100svh - 640px), 260px) !important; }
+html.lang-en .zikr-en .en-trans{ max-height:min(18vh, 140px) !important; padding:8px 10px !important; font-size:13.5px; }
+.home-search input{ padding-inline-start:46px !important; padding-inline-end:14px !important; }
+html.lang-en .home-search input{ padding-inline-end:40px !important; }
