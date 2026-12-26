@@ -2502,3 +2502,15 @@ html.lang-en #morning .zikrText, html.lang-en #evening .zikrText, html.lang-en #
 .mr-page.framed{ box-shadow:none !important; border-radius:0 !important; background:transparent; }
 .mr-page.framed img{ border-radius:0 !important; }
 .mr-page.framed{ background:#fff; }
+/* v165: «عن التطبيق» المختصر — المصادر في قسم يُفتح عند الحاجة */
+.about-src{ margin:12px 0 4px; border:1px solid rgba(15,118,110,.18); border-radius:12px; padding:2px 10px 6px; background:rgba(15,118,110,.04); }
+.about-src > summary{ cursor:pointer; font-weight:700; color:#0f766e; padding:8px 2px; font-size:15px; }
+.about-src ul{ margin:4px 0; }
+.about-src li{ font-size:14px; line-height:1.8; }
+.about-src .about-h{ font-size:14px; margin:8px 0 2px; }
+.about-foot{ margin:12px 0 2px; font-size:13px; line-height:1.9; opacity:.8; }
+body.night .about-src{ border-color:rgba(148,163,184,.25); background:rgba(148,163,184,.06); }
+body.night .about-src > summary{ color:#5eead4; }
+.about-in-settings a{ color:#0f766e; }
+body.night .about-in-settings a{ color:#5eead4; }
+.about-src a[href*="alquran.cloud"], .about-src a[href*="quranicaudio"]{ white-space:nowrap; }
