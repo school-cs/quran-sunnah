@@ -2166,8 +2166,27 @@ function withAppLink(text){
   if (/https?:\/\//.test(t) || !/^https?:/.test(location.protocol)) return t;
   return t + "\n\n📲 " + appShareLink();
 }
+/* الواجهة الإنجليزية: إلحاق الترجمة بالنص المشارَك (العربي يبقى كما هو) */
+function withEnTrans(text){
+  try {
+    if (typeof currentLang !== "function" || currentLang() !== "en") return text;
+    const parts = String(text).split(/\n{2,}/);
+    for (const seg of parts) {
+      const cands = [seg, seg.replace(/^[^\n]*:\n/, ""), seg.replace(/^[^\n]*\n/, "")];
+      for (const c of cands) {
+        const v = c && c.length > 8 ? enForText(c) : null;
+        if (!v) continue;
+        const lab = v[2] === true ? "Translation of the full hadith" : (typeof v[2] === "string" ? v[2] : "English translation");
+        const add = "— " + lab + " —\n" + v[0] + (v[1] ? "\n(" + v[1] + ")" : "");
+        if (parts.length > 1 && /^https?:\/\//.test(parts[parts.length - 1].trim())) { const last = parts.pop(); return parts.join("\n\n") + "\n\n" + add + "\n\n" + last; }
+        return text + "\n\n" + add;
+      }
+    }
+  } catch (e) {}
+  return text;
+}
 function handleDuaCopy(text, title){
-  text = withAppLink(text);
+  text = withAppLink(withEnTrans(text));
 
   // ✅ محاولة المشاركة أولًا
   if (navigator.share) {
