@@ -713,9 +713,11 @@ if (count >= Number(max)) {
     playBeep(800, 0.4);
   }
 
+  // تبدأ الدورة الجديدة فورًا (فلا تضيع ضغطة سريعة بعد الإكمال)، ويبقى الرقم المكتمل ظاهرًا لحظة
+  count = 0;
+  localStorage.setItem(currentZikr, 0);
   setTimeout(() => {
-    count = 0;
-    localStorage.setItem(currentZikr, 0);
+    if (count !== 0) return; // ضغط المستخدم أثناء اللحظة: العدّاد يعرض الدورة الجديدة أصلًا
     countEl.innerText = 0;
     setTouchCount(0);
     touchCountEl.closest(".touch").style.setProperty("--p", 0);
