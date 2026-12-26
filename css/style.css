@@ -2490,3 +2490,6 @@ html.lang-en #morning .zikrText, html.lang-en #evening .zikrText, html.lang-en #
 html.lang-en .zikr-en .en-trans{ max-height:min(18vh, 140px) !important; padding:8px 10px !important; font-size:13.5px; }
 .home-search input{ padding-inline-start:46px !important; padding-inline-end:14px !important; }
 html.lang-en .home-search input{ padding-inline-end:40px !important; }
+/* روابط «عن التطبيق»: تبقى داخل السطر فلا تنزل النقطة وحدها في سطر */
+.about-in-settings li a{ display:inline; padding:4px 2px; margin:0; }
+#settings .about-in-settings li a, .about-in-settings li a{ display:inline !important; padding:2px 1px !important; margin:0 !important; }

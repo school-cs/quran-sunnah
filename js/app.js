@@ -1970,6 +1970,7 @@ function navigate(id) {
 function handleRoute() {
   const route = location.hash.replace("#", "");
   if (route === "asma2") { location.replace("#names"); return; } // القسم حُذف مؤقتًا
+  if (route === "about") { location.replace("#settings"); setTimeout(() => { try { const d = [...document.querySelectorAll("#settings details")].find(x => /عن التطبيق|About/.test(x.querySelector("summary")?.textContent || "")); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); } } catch (e) {} }, 250); return; } // «عن التطبيق» قسم داخل الإعدادات
   if (route === "more") { location.replace("#home"); setTimeout(() => { try { openMoreSheet(); } catch (e) {} }, 120); return; } // «المزيد» نافذة وليست صفحة
   setActiveNav(route);
 
@@ -3001,13 +3002,13 @@ function openMushafJump(){
   wrap.className = "jump-box";
   const mk = (label, sel) => { const l = document.createElement("label"); l.className = "jump-row"; const sp = document.createElement("span"); sp.textContent = label; l.append(sp, sel); return l; };
   const sSel = document.createElement("select");
-  quranSurahs.forEach((x, i) => { const o = document.createElement("option"); o.value = x.p; o.textContent = toArabicDigits(i + 1) + ". " + x.n; if (surahOfPage(cur) === x) o.selected = true; sSel.appendChild(o); });
+  quranSurahs.forEach((x, i) => { const o = document.createElement("option"); o.value = x.p; o.textContent = (currentLang() === "en" && typeof surahEnName === "function") ? (i + 1) + ". " + surahEnName(x.n) : toArabicDigits(i + 1) + ". " + x.n; if (surahOfPage(cur) === x) o.selected = true; sSel.appendChild(o); });
   sSel.onchange = () => { closeSheet(); openMushaf(sSel.value); };
   const jSel = document.createElement("select");
   quranJuz.forEach(x => { const o = document.createElement("option"); o.value = x.p; o.textContent = x.n; if (juzOfPage(cur) === x) o.selected = true; jSel.appendChild(o); });
   jSel.onchange = () => { closeSheet(); openMushaf(jSel.value); };
   const pr = document.createElement("div"); pr.className = "jump-page";
-  const pIn = document.createElement("input"); pIn.type = "number"; pIn.min = 1; pIn.max = MUSHAF_PAGES; pIn.inputMode = "numeric"; pIn.placeholder = "رقم الصفحة (1 - " + MUSHAF_PAGES + ")";
+  const pIn = document.createElement("input"); pIn.type = "number"; pIn.min = 1; pIn.max = MUSHAF_PAGES; pIn.inputMode = "numeric"; pIn.placeholder = currentLang() === "en" ? "Page number (1 - " + MUSHAF_PAGES + ")" : "رقم الصفحة (1 - " + MUSHAF_PAGES + ")";
   const pGo = document.createElement("button"); pGo.className = "mini-btn primary"; pGo.textContent = "انتقال";
   const goPage = () => { if (pIn.value) { closeSheet(); openMushaf(pIn.value); } };
   pGo.onclick = goPage; pIn.onkeydown = e => { if (e.key === "Enter") goPage(); };
@@ -6696,3 +6697,6 @@ function openSeasonSheet(kind, H){
   });
   openSheet(title, wrap);
 }
+
+// خيار «اختر الذكر» في قائمة السبحة بالإنجليزية (أسماء الأذكار نفسها تبقى بالعربية)
+try { if (typeof currentLang === "function" && currentLang() === "en") { const o = document.querySelector('#zikr option[value=""]'); if (o) o.textContent = "Choose a dhikr"; const f = [...document.querySelectorAll('#zikr option')].find(x => x.value === FREE_COUNTER); if (f) f.textContent = "Digital counter"; } } catch (e) {}
