@@ -2493,3 +2493,8 @@ html.lang-en .home-search input{ padding-inline-end:40px !important; }
 /* روابط «عن التطبيق»: تبقى داخل السطر فلا تنزل النقطة وحدها في سطر */
 .about-in-settings li a{ display:inline; padding:4px 2px; margin:0; }
 #settings .about-in-settings li a, .about-in-settings li a{ display:inline !important; padding:2px 1px !important; margin:0 !important; }
+/* v162: الأذكار بالإنجليزية — مربعا العربي والترجمة بالتساوي، والعدّاد ثابت أسفل الشاشة */
+html.lang-en #morning .zikr-en, html.lang-en #evening .zikr-en, html.lang-en #sleep .zikr-en, html.lang-en #prayer .zikr-en{ display:flex; flex-direction:column; overflow:hidden; }
+html.lang-en #morning .zikr-en .en-trans, html.lang-en #evening .zikr-en .en-trans, html.lang-en #sleep .zikr-en .en-trans, html.lang-en #prayer .zikr-en .en-trans{
+  flex:1 1 auto; height:100%; max-height:none !important; overflow:auto; margin:0; box-sizing:border-box; }
+html.lang-en #morning .zikrText, html.lang-en #evening .zikrText, html.lang-en #sleep .zikrText, html.lang-en #prayer .zikrText{ overflow:auto; box-sizing:border-box; }

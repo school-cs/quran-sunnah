@@ -1310,7 +1310,44 @@ function zikrSrc(key, z){
   el.classList.remove("open");
   el.textContent = list.length ? (typeof tr === "function" ? tr("المصدر:") : "المصدر:") + " " + list.join(" ") : "";
   el.hidden = !list.length;
+  azkarEnLayout(key); requestAnimationFrame(() => azkarEnLayout(key)); setTimeout(() => azkarEnLayout(key), 120);
 }
+/* الواجهة الإنجليزية في الأذكار: الشاشة الظاهرة تُقسم بالتساوي بين مربع الذكر العربي ومربع الترجمة،
+   والعدّاد ثابت ملاصق لأسفل الشاشة الظاهرة (فوق الشريط السفلي) في كل ذكر */
+function azkarEnLayout(key){
+  try {
+    if (currentLang() !== "en" || !["morning", "evening", "sleep", "prayer"].includes(key)) return;
+    const ar = document.getElementById(key + "ZikrBox"), en = document.getElementById(key + "ZikrEn"), ctr = document.querySelector("#" + key + " .touch");
+    if (!ar || !ctr || !ar.offsetParent || !ctr.offsetParent) return;
+    const nav = document.getElementById("bottomNav");
+    const ns = nav ? getComputedStyle(nav) : null; const navTop = ns && ns.display !== "none" ? window.innerHeight - nav.offsetHeight - (parseFloat(ns.bottom) || 0) : window.innerHeight; // مكان الشريط السفلي الثابت (لا يتأثر بحركته)
+    const docTop = el => { let t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }; // لا يتأثر بالحركة ولا التمرير
+    const SRC = 36; // مكان سطر المصدر تحت العدّاد
+    const hasEn = en && !en.hidden;
+    const setH = h => { h = Math.max(64, Math.round(h)); ar.style.setProperty("height", h + "px", "important"); ar.style.setProperty("max-height", "none", "important");
+      if (hasEn) { en.style.height = h + "px"; } };
+    if (en && !hasEn) en.style.height = "";
+    // الارتفاع يُحسب مرة لكل مقاس شاشة ثم يُثبَّت، فلا يتحرك العدّاد بين الأذكار (ولا يتأثر بحركة الضغط)
+    const ck = key + "|" + window.innerWidth + "x" + window.innerHeight + "|" + hasEn + "|" + document.documentElement.style.getPropertyValue("--font-base");
+    azkarEnLayout.c = azkarEnLayout.c || {};
+    void ck;
+    const gapEnAr = hasEn ? (en.getBoundingClientRect().top - ar.getBoundingClientRect().bottom) : 0;
+    let h = hasEn ? (ar.offsetHeight) : ar.offsetHeight;
+    for (let k = 0; k < 5; k++) {
+      const bottom = docTop(ctr) + ctr.offsetHeight;
+      const diff = (navTop - SRC) - bottom;
+      if (Math.abs(diff) < 1) break;
+      h += hasEn ? diff / 2 : diff;
+      setH(h);
+    }
+    if (!hasEn && en) en.style.height = "";
+    void gapEnAr;
+  } catch (e) {}
+}
+const _azLay = () => { try { const k = location.hash.slice(1); if (["morning", "evening", "sleep", "prayer"].includes(k)) azkarEnLayout(k); } catch (e) {} };
+window.addEventListener("hashchange", () => { setTimeout(_azLay, 60); setTimeout(_azLay, 400); });
+window.addEventListener("load", () => setTimeout(_azLay, 300));
+window.addEventListener("resize", () => { try { const k = location.hash.slice(1); if (["morning", "evening", "sleep", "prayer"].includes(k)) azkarEnLayout(k); } catch (e) {} });
 /* يعرض حالة الذكر الحالي (النص + العداد + التقدم) */
 function renderAzkar(key){
   const st = AZ[key];
