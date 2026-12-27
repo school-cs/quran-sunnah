@@ -743,13 +743,18 @@ localStorage.removeItem('lastStatsDay');
   });
 
   count = 0;
-  currentZikr = '';
-
-  document.getElementById('zikr').value = '';
-  document.getElementById('zikrText').innerText = '';
-  updateZikrShareBtn(); updateZikrFadl();
- countEl.innerText = '0';
-touchCountEl.innerText = '0';
+  // يبقى الذكر المختار (ومنه العدّاد الرقمي) كما هو، ويبدأ العدّ والدائرة من الصفر دون اختياره من جديد
+  const keep = currentZikr && Array.from(select.options).some(o => o.value === currentZikr) ? currentZikr : '';
+  currentZikr = keep;
+  select.value = keep;
+  if (keep) { changeZikr(); }
+  else {
+    document.getElementById('zikrText').innerText = '';
+    updateZikrShareBtn(); updateZikrFadl();
+    countEl.innerText = '0';
+    touchCountEl.innerText = '0';
+    try { setTouchCount(0); tasbeehRing(); } catch (e) {}
+  }
   showStats();
 }
 
